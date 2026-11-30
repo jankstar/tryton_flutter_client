@@ -233,6 +233,69 @@ void main() {
     });
   });
 
+  group('dict buttons (Python dictionary.py _set_button_sensitive)', () {
+    FakeFormRpc dictServer(String fieldAttrs, {bool readonly = false}) => server(
+      '<form><field name="attrs" $fieldAttrs/></form>',
+      {
+        'attrs': {
+          'type': 'dict',
+          'string': 'Attributes',
+          'schema_model': 'test.attribute',
+          'domain': '[]',
+          'readonly': readonly,
+        },
+      },
+      {
+        'attrs': {'size': 3},
+      },
+      {
+        'model.test.attribute.search_get_keys': (p) => [
+          {'name': 'size', 'string': 'Size', 'type': 'integer', 'sequence': 1},
+        ],
+      },
+    );
+
+    bool removeEnabled(WidgetTester tester) =>
+        tester.widget<IconButton>(find.byKey(const ValueKey('dict-remove-size'))).onPressed != null;
+    bool addEnabled(WidgetTester tester) =>
+        tester.widget<IconButton>(find.byKey(const ValueKey('dict-add-attrs'))).onPressed != null;
+    bool searchEnabled(WidgetTester tester) =>
+        tester.widget<TextField>(find.byKey(const ValueKey('dict-search-attrs'))).enabled ?? true;
+
+    testWidgets('read only: search, add and remove shown but disabled', (tester) async {
+      await pumpForm(tester, dictServer('', readonly: true), model: 'test.form', recordId: 1);
+      expect(find.byKey(const ValueKey('dict-remove-size')), findsOneWidget);
+      expect(find.byKey(const ValueKey('dict-add-attrs')), findsOneWidget);
+      expect(find.byKey(const ValueKey('dict-search-attrs')), findsOneWidget);
+      expect(removeEnabled(tester), isFalse);
+      expect(addEnabled(tester), isFalse);
+      expect(searchEnabled(tester), isFalse);
+      final size = find.descendant(of: find.byKey(const ValueKey('dict-attrs-size')), matching: find.byType(TextField));
+      expect(tester.widget<TextField>(size).readOnly, isTrue, reason: 'values stay read only');
+    });
+
+    testWidgets('editable: all enabled', (tester) async {
+      await pumpForm(tester, dictServer(''), model: 'test.form', recordId: 1);
+      expect(removeEnabled(tester), isTrue);
+      expect(addEnabled(tester), isTrue);
+      expect(searchEnabled(tester), isTrue);
+    });
+
+    testWidgets('create="0" disables search and add only', (tester) async {
+      await pumpForm(tester, dictServer('create="0"'), model: 'test.form', recordId: 1);
+      expect(addEnabled(tester), isFalse);
+      expect(searchEnabled(tester), isFalse);
+      expect(removeEnabled(tester), isTrue);
+    });
+
+    testWidgets('delete="0" disables remove only', (tester) async {
+      await pumpForm(tester, dictServer('delete="0"'), model: 'test.form', recordId: 1);
+      expect(removeEnabled(tester), isFalse);
+      expect(addEnabled(tester), isTrue);
+      expect(searchEnabled(tester), isTrue);
+    });
+  });
+
   testWidgets('multiselection with a selection method and '
       'selection_change_with (billing unit „Konditionstyp“): options loaded, '
       'value checked, a click writes the list', (tester) async {

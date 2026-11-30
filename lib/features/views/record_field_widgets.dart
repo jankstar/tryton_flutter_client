@@ -954,9 +954,25 @@ class _RecordPysonInputState extends State<RecordPysonInput> {
 
 // ─── dict (spec 9.2.4, 5.6) ──────────────────────────────────────────────────
 
+/// Orders two `sequence` values of dict keys (Python `dictionary.py`:
+/// `self.field.keys[key]['sequence'] or 0`). trytond's `get_keys` sends
+/// `getattr(record, 'sequence', record.name)`: a number when the schema
+/// model has a `sequence` field, else the key name (e.g. the statement
+/// origin's `information`). Numbers come before names.
+int compareDictSequence(Object? x, Object? y) {
+  Object norm(Object? v) => v is num ? v : (v is String ? v : 0);
+  final a = norm(x), b = norm(y);
+  if (a is num && b is num) return a.compareTo(b);
+  if (a is String && b is String) return a.compareTo(b);
+  return a is num ? -1 : 1;
+}
+
 /// dict: one row per key (sorted by `sequence`) with an editor of the key
 /// type; keys added through a search on `schema_model` (`get_keys`),
-/// removed with a button. Changes are written at once.
+/// removed with a button. Changes are written at once. Search entry, add
+/// and remove buttons are always shown and only disabled (Python
+/// `_set_button_sensitive`): add/search need `create` (default on), remove
+/// needs `delete` (default on), both no read only state.
 class RecordDictField extends ConsumerStatefulWidget {
   final RecordFieldArgs args;
   const RecordDictField({super.key, required this.args});
@@ -1034,9 +1050,11 @@ class _RecordDictFieldState extends ConsumerState<RecordDictField> {
     final keys = [
       for (final k in value.keys)
         if (_field.keys.containsKey(k)) k
-    ]..sort((x, y) => ((_field.keys[x]!['sequence'] as num?) ?? 0)
-        .compareTo((_field.keys[y]!['sequence'] as num?) ?? 0));
+    ]..sort((x, y) => compareDictSequence(
+        _field.keys[x]!['sequence'], _field.keys[y]!['sequence']));
     final l = context.l10n;
+    final canCreate = !a.readOnly && (a.node.create ?? true);
+    final canDelete = !a.readOnly && (a.node.delete ?? true);
     return InputDecorator(
       decoration: a.decoration(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1059,33 +1077,32 @@ class _RecordDictFieldState extends ConsumerState<RecordDictField> {
                   onChanged: (v) => _set(key, v),
                 ),
               ),
-              if (!a.readOnly)
-                IconButton(
-                  key: ValueKey('dict-remove-$key'),
-                  icon: const Icon(Icons.remove_circle_outline, size: 18),
-                  tooltip: l.remove,
-                  onPressed: () => _remove(key),
-                ),
+              IconButton(
+                key: ValueKey('dict-remove-$key'),
+                icon: const Icon(Icons.remove_circle_outline, size: 18),
+                tooltip: l.remove,
+                onPressed: canDelete ? () => _remove(key) : null,
+              ),
             ]),
           ),
-        if (!a.readOnly)
-          Row(children: [
-            Expanded(
-              child: TextField(
-                key: ValueKey('dict-search-${a.node.name}'),
-                controller: _search,
-                decoration: InputDecoration(
-                    isDense: true, hintText: l.search, border: InputBorder.none),
-                onSubmitted: (_) => _add(),
-              ),
+        Row(children: [
+          Expanded(
+            child: TextField(
+              key: ValueKey('dict-search-${a.node.name}'),
+              controller: _search,
+              enabled: canCreate,
+              decoration: InputDecoration(
+                  isDense: true, hintText: l.search, border: InputBorder.none),
+              onSubmitted: (_) => _add(),
             ),
-            IconButton(
-              key: ValueKey('dict-add-${a.node.name}'),
-              icon: const Icon(Icons.add, size: 18),
-              tooltip: l.addValue,
-              onPressed: _add,
-            ),
-          ]),
+          ),
+          IconButton(
+            key: ValueKey('dict-add-${a.node.name}'),
+            icon: const Icon(Icons.add, size: 18),
+            tooltip: l.addValue,
+            onPressed: canCreate ? _add : null,
+          ),
+        ]),
       ]),
     );
   }
