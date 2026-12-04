@@ -1158,4 +1158,30 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get controlsSize => 'Säätimien koko';
+
+  @override
+  String get updates => 'Päivitykset';
+
+  @override
+  String get updateCheck => 'Etsi päivityksiä';
+
+  @override
+  String get updateIncludeBeta => 'Sisällytä testiversiot (beta)';
+
+  @override
+  String get updateCheckNow => 'Tarkista nyt';
+
+  @override
+  String get updateNone => 'Päivityksiä ei ole saatavilla';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Uusi versio $version saatavilla';
+  }
+
+  @override
+  String get updateDownload => 'Lataa';
+
+  @override
+  String get updateCheckFailed => 'Päivitysten tarkistus epäonnistui';
 }

@@ -1159,4 +1159,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlsSize => 'Размер элементов управления';
+
+  @override
+  String get updates => 'Обновления';
+
+  @override
+  String get updateCheck => 'Проверять обновления';
+
+  @override
+  String get updateIncludeBeta => 'Включать тестовые версии (бета)';
+
+  @override
+  String get updateCheckNow => 'Проверить сейчас';
+
+  @override
+  String get updateNone => 'Обновлений нет';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Доступна новая версия $version';
+  }
+
+  @override
+  String get updateDownload => 'Скачать';
+
+  @override
+  String get updateCheckFailed => 'Не удалось проверить обновления';
 }

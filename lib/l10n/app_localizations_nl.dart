@@ -1161,4 +1161,30 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get controlsSize => 'Grootte van de bedieningselementen';
+
+  @override
+  String get updates => 'Updates';
+
+  @override
+  String get updateCheck => 'Controleren op updates';
+
+  @override
+  String get updateIncludeBeta => 'Testversies (bèta) meenemen';
+
+  @override
+  String get updateCheckNow => 'Nu controleren';
+
+  @override
+  String get updateNone => 'Geen update beschikbaar';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Nieuwe versie $version beschikbaar';
+  }
+
+  @override
+  String get updateDownload => 'Downloaden';
+
+  @override
+  String get updateCheckFailed => 'Kan niet controleren op updates';
 }

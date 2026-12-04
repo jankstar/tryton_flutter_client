@@ -1156,4 +1156,30 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get controlsSize => 'Rozmiar elementów sterujących';
+
+  @override
+  String get updates => 'Aktualizacje';
+
+  @override
+  String get updateCheck => 'Sprawdzaj aktualizacje';
+
+  @override
+  String get updateIncludeBeta => 'Uwzględnij wersje testowe (beta)';
+
+  @override
+  String get updateCheckNow => 'Sprawdź teraz';
+
+  @override
+  String get updateNone => 'Brak dostępnych aktualizacji';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Dostępna nowa wersja $version';
+  }
+
+  @override
+  String get updateDownload => 'Pobierz';
+
+  @override
+  String get updateCheckFailed => 'Nie udało się sprawdzić aktualizacji';
 }

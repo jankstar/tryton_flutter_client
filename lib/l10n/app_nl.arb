@@ -607,5 +607,13 @@
   "menuSizeLarge": "Groot",
   "menuSizeXLarge": "Zeer groot",
   "menuSizeHint": "Automatisch: groot op tablets en telefoons, normaal op de desktop.",
-  "controlsSize": "Grootte van de bedieningselementen"
+  "controlsSize": "Grootte van de bedieningselementen",
+  "updates": "Updates",
+  "updateCheck": "Controleren op updates",
+  "updateIncludeBeta": "Testversies (bèta) meenemen",
+  "updateCheckNow": "Nu controleren",
+  "updateNone": "Geen update beschikbaar",
+  "updateAvailable": "Nieuwe versie {version} beschikbaar",
+  "updateDownload": "Downloaden",
+  "updateCheckFailed": "Kan niet controleren op updates"
 }

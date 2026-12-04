@@ -607,5 +607,13 @@
   "menuSizeLarge": "Groß",
   "menuSizeXLarge": "Sehr groß",
   "menuSizeHint": "Automatisch: groß auf Tablets und Telefonen, normal auf dem Desktop.",
-  "controlsSize": "Größe der Bedienelemente"
+  "controlsSize": "Größe der Bedienelemente",
+  "updates": "Updates",
+  "updateCheck": "Nach Updates suchen",
+  "updateIncludeBeta": "Testversionen (Beta) einbeziehen",
+  "updateCheckNow": "Jetzt prüfen",
+  "updateNone": "Kein Update verfügbar",
+  "updateAvailable": "Neue Version {version} verfügbar",
+  "updateDownload": "Herunterladen",
+  "updateCheckFailed": "Die Suche nach Updates ist fehlgeschlagen"
 }

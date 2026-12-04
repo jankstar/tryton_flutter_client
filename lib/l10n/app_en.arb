@@ -1160,5 +1160,43 @@
   "controlsSize": "Size of the controls",
   "@controlsSize": {
     "description": "Appearance dialog: heading of the size of icons and buttons in forms, lists and toolbars"
+  },
+  "updates": "Updates",
+  "@updates": {
+    "description": "Appearance dialog: heading of the update settings"
+  },
+  "updateCheck": "Check for updates",
+  "@updateCheck": {
+    "description": "Appearance dialog: switch for the automatic update check (once a day after the login)"
+  },
+  "updateIncludeBeta": "Include test versions (beta)",
+  "@updateIncludeBeta": {
+    "description": "Appearance dialog: switch to announce test versions (pre-releases) too"
+  },
+  "updateCheckNow": "Check now",
+  "@updateCheckNow": {
+    "description": "Appearance dialog: button that checks for a new version at once"
+  },
+  "updateNone": "No update available",
+  "@updateNone": {
+    "description": "Result of „Check now“: no newer version"
+  },
+  "updateAvailable": "New version {version} available",
+  "@updateAvailable": {
+    "description": "Bar at the top of the main window and result of „Check now“: a newer version of the client exists",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "8.0.1"
+      }
+    }
+  },
+  "updateDownload": "Download",
+  "@updateDownload": {
+    "description": "Button of the update bar: opens the download of the new version"
+  },
+  "updateCheckFailed": "Could not check for updates",
+  "@updateCheckFailed": {
+    "description": "Result of „Check now“: GitHub could not be reached or refused the request"
   }
 }

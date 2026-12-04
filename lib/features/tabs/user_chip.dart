@@ -15,6 +15,7 @@ import '../shell/tab_manager.dart';
 import '../views/record_menu.dart';
 import '../../core/theme/tryton_sizes.dart';
 import 'menu_scale.dart';
+import '../updates/update_banner.dart';
 import '../shell/about_dialog.dart';
 import '../actions/action_service.dart' show DialogActionUi;
 
@@ -262,8 +263,8 @@ class _Avatar extends StatelessWidget {
 
 // ─── Appearance dialog ────────────────────────────────────────────────────────
 
-/// „Appearance…“ of the user menu: the theme, the menu size and the size
-/// of the controls (local settings). They change the app at once (live
+/// „Appearance…“ of the user menu: the theme, the menu size, the size
+/// of the controls and the update check (local settings). They change the app at once (live
 /// preview); the theme is saved when chosen, the sizes when the dialog
 /// closes.
 Future<void> showAppearanceDialog(BuildContext context) async {
@@ -334,6 +335,8 @@ class _AppearanceDialog extends ConsumerWidget {
                   style: TextStyle(fontSize: 12, color: cs.outline),
                 ),
               ),
+              const SizedBox(height: 12),
+              UpdateSettingsSection(heading: heading),
             ],
           ),
         ),

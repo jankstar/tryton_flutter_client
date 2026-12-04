@@ -607,5 +607,13 @@
   "menuSizeLarge": "Большой",
   "menuSizeXLarge": "Очень большой",
   "menuSizeHint": "Автоматически: большой на планшетах и телефонах, обычный на компьютере.",
-  "controlsSize": "Размер элементов управления"
+  "controlsSize": "Размер элементов управления",
+  "updates": "Обновления",
+  "updateCheck": "Проверять обновления",
+  "updateIncludeBeta": "Включать тестовые версии (бета)",
+  "updateCheckNow": "Проверить сейчас",
+  "updateNone": "Обновлений нет",
+  "updateAvailable": "Доступна новая версия {version}",
+  "updateDownload": "Скачать",
+  "updateCheckFailed": "Не удалось проверить обновления"
 }

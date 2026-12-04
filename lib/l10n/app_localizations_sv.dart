@@ -1159,4 +1159,30 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get controlsSize => 'Storlek på kontrollerna';
+
+  @override
+  String get updates => 'Uppdateringar';
+
+  @override
+  String get updateCheck => 'Sök efter uppdateringar';
+
+  @override
+  String get updateIncludeBeta => 'Inkludera testversioner (beta)';
+
+  @override
+  String get updateCheckNow => 'Sök nu';
+
+  @override
+  String get updateNone => 'Ingen uppdatering tillgänglig';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Ny version $version tillgänglig';
+  }
+
+  @override
+  String get updateDownload => 'Ladda ner';
+
+  @override
+  String get updateCheckFailed => 'Det gick inte att söka efter uppdateringar';
 }

@@ -607,5 +607,13 @@
   "menuSizeLarge": "Stor",
   "menuSizeXLarge": "Mycket stor",
   "menuSizeHint": "Automatisk: stor på surfplattor och telefoner, normal på datorn.",
-  "controlsSize": "Storlek på kontrollerna"
+  "controlsSize": "Storlek på kontrollerna",
+  "updates": "Uppdateringar",
+  "updateCheck": "Sök efter uppdateringar",
+  "updateIncludeBeta": "Inkludera testversioner (beta)",
+  "updateCheckNow": "Sök nu",
+  "updateNone": "Ingen uppdatering tillgänglig",
+  "updateAvailable": "Ny version {version} tillgänglig",
+  "updateDownload": "Ladda ner",
+  "updateCheckFailed": "Det gick inte att söka efter uppdateringar"
 }

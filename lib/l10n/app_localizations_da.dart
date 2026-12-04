@@ -1158,4 +1158,30 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get controlsSize => 'Størrelse af betjeningselementer';
+
+  @override
+  String get updates => 'Opdateringer';
+
+  @override
+  String get updateCheck => 'Søg efter opdateringer';
+
+  @override
+  String get updateIncludeBeta => 'Medtag testversioner (beta)';
+
+  @override
+  String get updateCheckNow => 'Søg nu';
+
+  @override
+  String get updateNone => 'Ingen opdatering tilgængelig';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Ny version $version tilgængelig';
+  }
+
+  @override
+  String get updateDownload => 'Hent';
+
+  @override
+  String get updateCheckFailed => 'Kunne ikke søge efter opdateringer';
 }

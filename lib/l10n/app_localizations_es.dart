@@ -1161,4 +1161,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get controlsSize => 'Tamaño de los controles';
+
+  @override
+  String get updates => 'Actualizaciones';
+
+  @override
+  String get updateCheck => 'Buscar actualizaciones';
+
+  @override
+  String get updateIncludeBeta => 'Incluir versiones de prueba (beta)';
+
+  @override
+  String get updateCheckNow => 'Comprobar ahora';
+
+  @override
+  String get updateNone => 'No hay ninguna actualización disponible';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Nueva versión $version disponible';
+  }
+
+  @override
+  String get updateDownload => 'Descargar';
+
+  @override
+  String get updateCheckFailed => 'No se pudo comprobar si hay actualizaciones';
 }

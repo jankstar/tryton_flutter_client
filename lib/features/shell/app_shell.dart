@@ -23,6 +23,8 @@ import 'shell_context.dart';
 import 'tab_manager.dart';
 import '../../core/theme/tryton_colors.dart';
 import 'tab_strip.dart';
+import '../updates/update_banner.dart';
+import '../updates/update_check.dart';
 
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
@@ -67,6 +69,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // the shell is built: the start actions may run (spec 3.2 step 4)
       if (mounted) shellContext.value = context;
+      // a newer version of the client (T8): after the login, not blocking
+      if (mounted) ref.read(updateProvider.notifier).checkIfDue();
       final url = ref.read(pendingTrytonUrlProvider);
       if (url == null || !mounted) return;
       ref.read(pendingTrytonUrlProvider.notifier).state = null;
@@ -142,7 +146,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: Focus(
         autofocus: true,
         child: Scaffold(
-      body: _safeArea(_narrow
+      body: _safeArea(_withUpdateBanner(_narrow
           ? _narrowBody(tabsState, cs)
           : Row(
         children: [
@@ -170,11 +174,18 @@ class _AppShellState extends ConsumerState<AppShell> {
             ),
           ),
         ],
-      )),
+      ))),
     ), // Scaffold
       ), // Focus
     ); // CallbackShortcuts
   }
+
+  /// [child] below the bar announcing a new version (T8, only shown when
+  /// there is one).
+  Widget _withUpdateBanner(Widget child) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [const UpdateBanner(), Expanded(child: child)],
+      );
 
   /// The shell below the system bars (iPad/phone: status bar, home
   /// indicator, notch): the strip under the status bar takes the colour of

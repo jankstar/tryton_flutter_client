@@ -607,5 +607,13 @@
   "menuSizeLarge": "Stor",
   "menuSizeXLarge": "Meget stor",
   "menuSizeHint": "Automatisk: stor på tablets og telefoner, normal på computeren.",
-  "controlsSize": "Størrelse af betjeningselementer"
+  "controlsSize": "Størrelse af betjeningselementer",
+  "updates": "Opdateringer",
+  "updateCheck": "Søg efter opdateringer",
+  "updateIncludeBeta": "Medtag testversioner (beta)",
+  "updateCheckNow": "Søg nu",
+  "updateNone": "Ingen opdatering tilgængelig",
+  "updateAvailable": "Ny version {version} tilgængelig",
+  "updateDownload": "Hent",
+  "updateCheckFailed": "Kunne ikke søge efter opdateringer"
 }

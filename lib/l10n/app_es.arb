@@ -607,5 +607,13 @@
   "menuSizeLarge": "Grande",
   "menuSizeXLarge": "Muy grande",
   "menuSizeHint": "Automático: grande en tabletas y teléfonos, normal en el escritorio.",
-  "controlsSize": "Tamaño de los controles"
+  "controlsSize": "Tamaño de los controles",
+  "updates": "Actualizaciones",
+  "updateCheck": "Buscar actualizaciones",
+  "updateIncludeBeta": "Incluir versiones de prueba (beta)",
+  "updateCheckNow": "Comprobar ahora",
+  "updateNone": "No hay ninguna actualización disponible",
+  "updateAvailable": "Nueva versión {version} disponible",
+  "updateDownload": "Descargar",
+  "updateCheckFailed": "No se pudo comprobar si hay actualizaciones"
 }

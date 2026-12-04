@@ -607,5 +607,13 @@
   "menuSizeLarge": "Suuri",
   "menuSizeXLarge": "Hyvin suuri",
   "menuSizeHint": "Automaattinen: suuri tableteilla ja puhelimilla, normaali tietokoneella.",
-  "controlsSize": "Säätimien koko"
+  "controlsSize": "Säätimien koko",
+  "updates": "Päivitykset",
+  "updateCheck": "Etsi päivityksiä",
+  "updateIncludeBeta": "Sisällytä testiversiot (beta)",
+  "updateCheckNow": "Tarkista nyt",
+  "updateNone": "Päivityksiä ei ole saatavilla",
+  "updateAvailable": "Uusi versio {version} saatavilla",
+  "updateDownload": "Lataa",
+  "updateCheckFailed": "Päivitysten tarkistus epäonnistui"
 }

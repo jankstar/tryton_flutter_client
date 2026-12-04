@@ -2240,6 +2240,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Size of the controls'**
   String get controlsSize;
+
+  /// Appearance dialog: heading of the update settings
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updates;
+
+  /// Appearance dialog: switch for the automatic update check (once a day after the login)
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get updateCheck;
+
+  /// Appearance dialog: switch to announce test versions (pre-releases) too
+  ///
+  /// In en, this message translates to:
+  /// **'Include test versions (beta)'**
+  String get updateIncludeBeta;
+
+  /// Appearance dialog: button that checks for a new version at once
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get updateCheckNow;
+
+  /// Result of „Check now“: no newer version
+  ///
+  /// In en, this message translates to:
+  /// **'No update available'**
+  String get updateNone;
+
+  /// Bar at the top of the main window and result of „Check now“: a newer version of the client exists
+  ///
+  /// In en, this message translates to:
+  /// **'New version {version} available'**
+  String updateAvailable(String version);
+
+  /// Button of the update bar: opens the download of the new version
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get updateDownload;
+
+  /// Result of „Check now“: GitHub could not be reached or refused the request
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for updates'**
+  String get updateCheckFailed;
 }
 
 class _AppLocalizationsDelegate

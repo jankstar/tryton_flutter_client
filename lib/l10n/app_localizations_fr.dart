@@ -1164,4 +1164,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get controlsSize => 'Taille des contrôles';
+
+  @override
+  String get updates => 'Mises à jour';
+
+  @override
+  String get updateCheck => 'Rechercher des mises à jour';
+
+  @override
+  String get updateIncludeBeta => 'Inclure les versions de test (bêta)';
+
+  @override
+  String get updateCheckNow => 'Vérifier maintenant';
+
+  @override
+  String get updateNone => 'Aucune mise à jour disponible';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Nouvelle version $version disponible';
+  }
+
+  @override
+  String get updateDownload => 'Télécharger';
+
+  @override
+  String get updateCheckFailed => 'Impossible de rechercher des mises à jour';
 }
