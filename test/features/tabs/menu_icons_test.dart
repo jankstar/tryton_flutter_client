@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/core/icons/tryton_icon.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_client.dart';
 import 'package:tryton_flutter_client/features/model/model_service.dart';
-import 'package:tryton_flutter_client/features/tabs/menu_sidebar.dart';
 
 /// ir.ui.icon of the server: module icons only (here `tryton-list`).
 class _Server extends RpcClient {

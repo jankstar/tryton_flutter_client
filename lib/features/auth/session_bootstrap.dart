@@ -107,8 +107,6 @@ class SessionBootstrap {
       for (final id in (preferences['actions'] as List? ?? const []))
         if (id is int) id
     ];
-    log('start actions (get_preferences.actions): '
-        '${preferences['actions'] ?? '[]'}');
     // metadata and the icon names of the server in parallel (Python
     // `get_preferences`: IconFactory.load_icons, MODELACCESS, …)
     IconFactory.setService(svc);

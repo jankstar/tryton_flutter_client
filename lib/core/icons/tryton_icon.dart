@@ -8,11 +8,16 @@ import '../../features/model/model_service.dart';
 
 // ─── Global SVG cache (name → SVG string) ────────────────────────────────────
 
+/// name → SVG; null = the icon does not exist (Material fallback for the
+/// session). Icons that could not be loaded yet (no service, RPC error)
+/// are never entered: they are tried again later.
 final _svgCache = <String, String?>{};
 
-/// Stores SVG data in the cache – called when the menu is loaded.
+/// Stores SVG data in the cache (null: the icon does not exist) and tells
+/// the waiting [TrytonIcon]s.
 void cacheIconSvg(String name, String? svg) {
   _svgCache[name] = svg;
+  IconFactory._changed();
 }
 
 /// Checks whether an icon is already in the cache.
@@ -95,46 +100,124 @@ const localIcons = {
 /// Icons of the client and the server (spec 4, SAO `IconFactory`): own
 /// icons from the assets, module icons from `ir.ui.icon` – names by
 /// `list_icons()`, SVGs by `read([ids], ['name', 'icon'])` in batches of
-/// [batch] around the wanted one; a running load is shared.
+/// [batch] around the wanted one, or by one `search_read` for a set of
+/// names ([preloadIconSvgs], the menu); a running load is shared.
+///
+/// Only „the server has no such icon“ is cached as null. Without a service
+/// (before the start sequence, after the logout) nothing is loaded: the
+/// waiting [TrytonIcon]s load at [setService]; after an RPC error nothing is cached and the icon is
+/// tried again on the next demand (not before [retryDelay]). Loads of a
+/// replaced service ([generation]) write nothing.
 class IconFactory {
   static ModelService? _svc;
   static Map<String, int>? _name2id;
   static final Map<String, Future<void>> _pending = {};
+  static Future<void>? _iconsLoad;
+  static DateTime? _iconsFailedAt;
+  static final Map<String, DateTime> _failedAt = {};
+  static Completer<void>? _serviceWait;
+  static int _generation = 0;
+  static bool _notifyScheduled = false;
 
   /// Icons read per `read` (SAO `batchnum`).
   static const batch = 10;
 
-  /// The service of the session (start sequence); null at logout.
+  /// A failed load is not repeated before this delay (no request flood).
+  static Duration retryDelay = const Duration(seconds: 2);
+
+  /// Changes of the cache, the service or the session ([TrytonIcon]s
+  /// waiting for their icon listen to it).
+  static final ValueNotifier<int> changes = ValueNotifier(0);
+
+  /// Counts service changes and [clear]s: a load started in an older
+  /// generation writes nothing.
+  static int get generation => _generation;
+
+  static void _changed() {
+    if (_notifyScheduled) return;
+    _notifyScheduled = true;
+    scheduleMicrotask(() {
+      _notifyScheduled = false;
+      changes.value++;
+    });
+  }
+
+  /// The service of the session (start sequence); null at logout. Loads
+  /// waiting for a service start now.
   static void setService(ModelService? svc) {
     _svc = svc;
     _name2id = null;
+    _iconsLoad = null;
+    _iconsFailedAt = null;
+    _failedAt.clear();
+    _generation++;
+    if (svc != null) {
+      final wait = _serviceWait;
+      _serviceWait = null;
+      wait?.complete();
+    }
+    _changed();
   }
 
-  /// `ir.ui.icon.list_icons()` → name → id.
+  /// Completes when a service is set.
+  static Future<void> _serviceSet() =>
+      (_serviceWait ??= Completer<void>()).future;
+
+  static bool _recentlyFailed(DateTime? at) =>
+      at != null && DateTime.now().difference(at) < retryDelay;
+
+  /// `ir.ui.icon.list_icons()` → name → id; never throws (a failure leaves
+  /// the names unknown, the next demand asks again).
   static Future<void> loadIcons() async {
     final svc = _svc;
     if (svc == null) return;
-    try {
-      final result = await svc.execute<dynamic>(
-          'ir.ui.icon', 'list_icons', const [],
-          processException: false);
-      _name2id = {
-        for (final i in (result as List? ?? const []))
-          if (i is List && i.length > 1) '${i[1]}': i[0] as int
-      };
-    } catch (_) {
-      _name2id = const {};
-    }
+    await _loadIcons(svc);
   }
 
-  /// Loads [name] into the cache (null when unknown).
+  /// One running `list_icons` is shared.
+  static Future<void> _loadIcons(ModelService svc) {
+    final running = _iconsLoad;
+    if (running != null) return running;
+    if (_recentlyFailed(_iconsFailedAt)) return Future.value();
+    final gen = _generation;
+    final future = () async {
+      try {
+        final result = await svc.execute<dynamic>(
+            'ir.ui.icon', 'list_icons', const [],
+            processException: false);
+        if (gen != _generation) return;
+        _name2id = {
+          for (final i in (result as List? ?? const []))
+            if (i is List && i.length > 1) '${i[1]}': i[0] as int
+        };
+        _iconsFailedAt = null;
+      } catch (_) {
+        if (gen == _generation) _iconsFailedAt = DateTime.now();
+      }
+    }();
+    _iconsLoad = future;
+    future.whenComplete(() {
+      if (identical(_iconsLoad, future)) _iconsLoad = null;
+    });
+    return future;
+  }
+
+  /// Loads [name] into the cache (null when the server has no such icon).
+  /// Without a service it completes at [setService] without loading (the
+  /// caller asks again); after an error the icon stays out of the cache.
   static Future<void> ensure(String name) {
     if (_svgCache.containsKey(name)) return Future.value();
+    final running = _pending[name];
+    if (running != null) return running;
+    if (_recentlyFailed(_failedAt[name])) return Future.value();
+    final future = _load(name);
+    _pending[name] = future;
     // (the callback must not return the removed future: whenComplete would
     // wait for itself)
-    return _pending[name] ??= _load(name).whenComplete(() {
-      _pending.remove(name);
+    future.whenComplete(() {
+      if (identical(_pending[name], future)) _pending.remove(name);
     });
+    return future;
   }
 
   static Future<void> _load(String name) async {
@@ -143,54 +226,169 @@ class IconFactory {
         cacheIconSvg(
             name, await rootBundle.loadString('assets/icons/tryton/$name.svg'));
       } catch (_) {
-        cacheIconSvg(name, null);
+        cacheIconSvg(name, null); // not shipped: a fixed fact
       }
       return;
     }
-    final svc = _svc;
-    if (svc == null) {
-      cacheIconSvg(name, null);
+    // Without a service (before the start sequence, after the logout) the
+    // load waits for it and ends without loading: the TrytonIcons still
+    // shown load again ([changes]), the icons of widgets gone meanwhile
+    // cost no request after the login.
+    if (_svc == null) {
+      await _serviceSet();
       return;
     }
-    var map = _name2id;
-    if (map == null || !map.containsKey(name)) {
-      await loadIcons();
-      map = _name2id;
-    }
-    final id = map?[name];
-    if (map == null || id == null) {
-      cacheIconSvg(name, null);
-      return;
-    }
-    // the wanted icon and its not yet loaded neighbours (SAO)
-    final ids = [
-      for (final e in map.entries)
-        if (!_svgCache.containsKey(e.key) || e.key == name) e.value
-    ];
-    final idx = ids.indexOf(id);
-    final from = (idx - batch ~/ 2).clamp(0, ids.length);
-    final to = (idx + batch ~/ 2).clamp(from, ids.length);
-    try {
-      final rows = await svc.execute<dynamic>('ir.ui.icon', 'read', [
-        ids.sublist(from, to == from ? from + 1 : to),
-        ['name', 'icon']
-      ], processException: false);
-      for (final r in (rows as List? ?? const [])) {
+    // a service replaced during the load (logout, new login): again
+    while (true) {
+      final svc = _svc;
+      if (svc == null) return;
+      final gen = _generation;
+      if (_svgCache.containsKey(name)) return;
+      var map = _name2id;
+      if (map == null || !map.containsKey(name)) {
+        // unknown names ask the server again (Python `refresh=True`)
+        if (map != null) _name2id = null;
+        await _loadIcons(svc);
+        if (gen != _generation) continue;
+        map = _name2id;
+        if (map == null) {
+          _failedAt[name] = DateTime.now(); // list_icons failed
+          return;
+        }
+      }
+      final id = map[name];
+      if (id == null) {
+        cacheIconSvg(name, null); // the server has no such icon
+        return;
+      }
+      if (_svgCache.containsKey(name)) return;
+      // the wanted icon and its neighbours neither loaded nor being loaded
+      // (SAO)
+      final ids = [
+        for (final e in map.entries)
+          if (e.key == name ||
+              (!_svgCache.containsKey(e.key) && !_pending.containsKey(e.key)))
+            e.value
+      ];
+      final idx = ids.indexOf(id);
+      final from = (idx - batch ~/ 2).clamp(0, ids.length);
+      final to = (idx + batch ~/ 2).clamp(from + 1, ids.length);
+      final List<dynamic> rows;
+      try {
+        rows = await svc.execute<dynamic>(
+                'ir.ui.icon',
+                'read',
+                [
+                  ids.sublist(from, to),
+                  ['name', 'icon']
+                ],
+                processException: false) as List? ??
+            const [];
+      } catch (_) {
+        if (gen != _generation) continue;
+        _failedAt[name] = DateTime.now();
+        return;
+      }
+      if (gen != _generation) continue;
+      for (final r in rows) {
         if (r is! Map) continue;
         final icon = r['icon'];
-        cacheIconSvg('${r['name']}', icon is String && icon.isNotEmpty ? icon : null);
+        cacheIconSvg(
+            '${r['name']}', icon is String && icon.isNotEmpty ? icon : null);
       }
-    } catch (_) {}
-    _svgCache.putIfAbsent(name, () => null);
+      // read without the wanted icon: it was deleted meanwhile
+      if (!_svgCache.containsKey(name)) cacheIconSvg(name, null);
+      return;
+    }
   }
 
-  /// Logout: icons of the session are forgotten.
+  /// One `search_read` for the module icons of [names] neither cached nor
+  /// being loaded; names being loaded are awaited, not asked again.
+  static Future<void> _preload(ModelService svc, Set<String> names) async {
+    // Tryton's own icons (e.g. `tryton-launch` of wizards) are not in
+    // ir.ui.icon: TrytonIcon loads them from the assets – marking them as
+    // missing here would show the Material fallback instead
+    final running = <Future<void>>{for (final n in names) ?_pending[n]};
+    final missing = [
+      for (final n in names)
+        if (!_svgCache.containsKey(n) &&
+            !localIcons.contains(n) &&
+            !_pending.containsKey(n) &&
+            !_recentlyFailed(_failedAt[n]))
+          n
+    ];
+    if (missing.isNotEmpty) {
+      final future = _searchRead(svc, missing);
+      for (final n in missing) {
+        _pending[n] = future;
+      }
+      running.add(future.whenComplete(() {
+        for (final n in missing) {
+          if (identical(_pending[n], future)) _pending.remove(n);
+        }
+      }));
+    }
+    await Future.wait(running);
+  }
+
+  static Future<void> _searchRead(
+      ModelService svc, List<String> missing) async {
+    final gen = _generation;
+    final List<dynamic> records;
+    try {
+      records = await svc.searchRead(
+        'ir.ui.icon',
+        domain: [
+          ['name', 'in', missing]
+        ],
+        fields: ['name', 'icon'],
+        limit: null,
+      );
+    } catch (_) {
+      if (gen != _generation) return;
+      final now = DateTime.now();
+      for (final n in missing) {
+        _failedAt[n] = now;
+      }
+      return;
+    }
+    // a load of the replaced session: the icons are loaded on demand
+    if (gen != _generation) return;
+    final found = <String>{};
+    for (final r in records) {
+      final name = r['name']?.toString() ?? '';
+      if (name.isEmpty) continue;
+      found.add(name);
+      final icon = r['icon'];
+      cacheIconSvg(name, icon is String && icon.isNotEmpty ? icon : null);
+    }
+    for (final n in missing.toSet().difference(found)) {
+      cacheIconSvg(n, null); // the server has no such icon
+    }
+  }
+
+  /// The cached SVG of [name] (tests).
+  @visibleForTesting
+  static String? debugSvg(String name) => _svgCache[name];
+
+  /// Logout: icons of the session are forgotten; running loads of it
+  /// write nothing.
   static void clear() {
     _svgCache.clear();
     _name2id = null;
-    _pending.clear();
+    _iconsLoad = null;
+    _iconsFailedAt = null;
+    _failedAt.clear();
+    _generation++;
+    _changed();
   }
 }
+
+/// Loads the SVGs of [names] (ir.ui.icon) into the icon cache with one
+/// `search_read` (spec T6: the menu calls this for every row of a group at
+/// once); names being loaded – also by [IconFactory.ensure] – are awaited.
+Future<void> preloadIconSvgs(ModelService svc, Set<String> names) =>
+    IconFactory._preload(svc, names);
 
 // ─── TrytonIcon widget ────────────────────────────────────────────────────────
 
@@ -393,9 +591,12 @@ class _AsyncIconLoader extends StatefulWidget {
 }
 
 class _AsyncIconLoaderState extends State<_AsyncIconLoader> {
+  bool _loading = false;
+
   @override
   void initState() {
     super.initState();
+    IconFactory.changes.addListener(_onChange);
     _load();
   }
 
@@ -405,10 +606,41 @@ class _AsyncIconLoaderState extends State<_AsyncIconLoader> {
     if (old.iconName != widget.iconName) _load();
   }
 
+  @override
+  void dispose() {
+    IconFactory.changes.removeListener(_onChange);
+    super.dispose();
+  }
+
+  /// The icon arrived (also by another load, e.g. the menu's preload), or
+  /// the service changed: draw it, or try again.
+  void _onChange() {
+    if (!mounted) return;
+    if (isIconCached(widget.iconName)) {
+      setState(() {});
+    } else {
+      _load();
+    }
+  }
+
   /// Own icon from the assets or module icon from the server.
   Future<void> _load() async {
-    await IconFactory.ensure(widget.iconName);
-    if (mounted) setState(() {});
+    if (_loading) return;
+    _loading = true;
+    final name = widget.iconName;
+    final gen = IconFactory.generation;
+    try {
+      await IconFactory.ensure(name);
+    } finally {
+      _loading = false;
+    }
+    if (!mounted) return;
+    setState(() {});
+    // the session changed while loading: that load wrote nothing
+    if (!isIconCached(widget.iconName) &&
+        (name != widget.iconName || gen != IconFactory.generation)) {
+      _load();
+    }
   }
 
   @override
@@ -426,46 +658,4 @@ class _AsyncIconLoaderState extends State<_AsyncIconLoader> {
     final mat = TrytonIcon._materialIcon(widget.iconName);
     return Icon(mat ?? widget.fallback, size: widget.size, color: widget.color);
   }
-}
-
-// ─── Bulk preloading of icons from the server ─────────────────────────────────
-
-/// Loads SVG data for the given icon IDs into the cache.
-/// Called from the menu provider so that all menu icons
-/// are synchronously available when the menu is rendered.
-Future<Map<int, String>> loadIconSvgs(
-  ModelService svc,
-  List<int> iconIds,
-) async {
-  if (iconIds.isEmpty) return {};
-
-  final idToName = <int, String>{};
-  try {
-    // Both fields at once: 'name' (identifier) + 'icon' (SVG text)
-    final records = await svc.read(
-      'ir.ui.icon',
-      iconIds,
-      ['name', 'icon'],
-    );
-
-    for (final r in records) {
-      final name = r['name']?.toString() ?? '';
-      final svgVal = r['icon'];
-
-      // `icon` is a text field → comes as String
-      String? svg;
-      if (svgVal is String && svgVal.isNotEmpty) {
-        svg = svgVal;
-      }
-
-      if (name.isNotEmpty) {
-        idToName[r.id] = name;
-        cacheIconSvg(name, svg);
-      }
-    }
-  } catch (_) {
-    // Icons are optional
-  }
-
-  return idToName;
 }

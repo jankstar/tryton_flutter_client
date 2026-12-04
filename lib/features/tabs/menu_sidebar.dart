@@ -121,66 +121,6 @@ final menuFavoritesProvider = FutureProvider<List<List<dynamic>>>((ref) async {
   }
 });
 
-/// Icons of a running [preloadIconSvgs] read → that read.
-final Map<String, Future<void>> _iconLoads = {};
-
-/// Loads the SVGs of [names] (ir.ui.icon) into the icon cache: one
-/// `search_read` for the names neither cached nor being loaded; names a
-/// running call loads are awaited, not asked again (the menu calls this for
-/// every row of a group at once).
-Future<void> preloadIconSvgs(ModelService svc, Set<String> names) async {
-  // Tryton's own icons (e.g. `tryton-launch` of wizards) are not in
-  // ir.ui.icon: TrytonIcon loads them from the assets – marking them as
-  // missing here would show the Material fallback instead
-  final running = <Future<void>>{for (final n in names) ?_iconLoads[n]};
-  final missing = names
-      .where((n) =>
-          !isIconCached(n) &&
-          !localIcons.contains(n) &&
-          !_iconLoads.containsKey(n))
-      .toList();
-  if (missing.isNotEmpty) {
-    final future = _readIconSvgs(svc, missing);
-    for (final n in missing) {
-      _iconLoads[n] = future;
-    }
-    running.add(future.whenComplete(() {
-      for (final n in missing) {
-        if (identical(_iconLoads[n], future)) _iconLoads.remove(n);
-      }
-    }));
-  }
-  await Future.wait(running);
-}
-
-Future<void> _readIconSvgs(ModelService svc, List<String> missing) async {
-  try {
-    final records = await svc.searchRead(
-      'ir.ui.icon',
-      domain: [
-        ['name', 'in', missing]
-      ],
-      fields: ['name', 'icon'],
-      limit: null,
-    );
-    final found = <String>{};
-    for (final r in records) {
-      final name = r['name']?.toString() ?? '';
-      if (name.isNotEmpty) {
-        found.add(name);
-        cacheIconSvg(name, r['icon']?.toString());
-      }
-    }
-    for (final n in missing.toSet().difference(found)) {
-      cacheIconSvg(n, null);
-    }
-  } catch (_) {
-    for (final n in missing) {
-      cacheIconSvg(n, null);
-    }
-  }
-}
-
 /// Menu activation (SAO `main_menu_row_activate`): keyword `tree_open` of
 /// the entry, without ids (no name suffix) and without warning.
 Future<void> openMenuEntry(
