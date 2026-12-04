@@ -3,6 +3,8 @@
 A native cross-platform client for the [Tryton ERP system](https://www.tryton.org/), written in Flutter. It talks to a Tryton server (**trytond 8.0**) with the same protocol as the official clients and ports their client logic to Dart. The **Tryton desktop client 8.0 (Python/GTK)** is the primary reference for behaviour and features; the **SAO web client** is used as a supplementary reference for asynchronous flows and the mobile/responsive layout.
 
 > **Status:** feature-complete against the internal specification; manual acceptance testing on macOS, iOS and Android is in progress. Not yet released.
+>
+> **Supported Tryton version:** only **Tryton 8.0** (trytond 8.0.x). Servers of other series (e.g. 7.x or 8.2) are refused at login – see [Tryton compatibility](#tryton-compatibility).
 
 ## Features
 
@@ -168,7 +170,9 @@ Apache: `ProxyTimeout 3600` (or `timeout=3600` on the `ProxyPass` line).
 
 ## Tryton compatibility
 
-Developed and tested against **trytond 8.0**. Reference implementations: Tryton desktop client 8.0 (primary) and SAO.
+The client currently supports **only Tryton 8.0** (trytond 8.0.x). It is developed and tested against trytond 8.0; reference implementations are the Tryton desktop client 8.0 (primary) and SAO.
+
+Like the official clients, it checks the server version before the database list and the login (`common.server.version`): only the series (major.minor) is compared with the client's (`8.0`), so every 8.0.x server works, while servers of other series (e.g. 7.0, 7.6 or 8.2) are refused with *Incompatible server version*. The series is set at build time (`--dart-define=TRYTON_SERIES=8.0`, taken from the release tag); building for another series alone does not make the client compatible with it, as the protocol details and the client logic follow trytond 8.0.
 
 ## License
 
