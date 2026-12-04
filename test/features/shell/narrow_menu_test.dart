@@ -101,11 +101,14 @@ void main() {
         'model.ir.model.get_notification': (_) => <String, dynamic>{},
       });
 
-  Future<void> pumpApp(WidgetTester tester, Size size) async {
+  Future<void> pumpApp(WidgetTester tester, Size size,
+      {FakeViewPadding padding = FakeViewPadding.zero}) async {
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
+    tester.view.padding = padding;
+    tester.view.viewPadding = padding;
     addTearDown(tester.view.reset);
     final rpc = server();
     final svc = ModelService(
@@ -161,6 +164,17 @@ void main() {
     await pumpFrames(tester, 20);
     expect(menuEntry(), findsOneWidget, reason: 'no tab: the menu');
     expect(toggle().onPressed, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('iPad: the tab bar and the user chip below the status bar, '
+      'the content above the home indicator', (tester) async {
+    await pumpApp(tester, const Size(1024, 768),
+        padding: const FakeViewPadding(top: 24, bottom: 20));
+    expect(tester.getTopLeft(find.byKey(const ValueKey('menu-toggle'))).dy,
+        greaterThanOrEqualTo(24));
+    expect(tester.getBottomLeft(find.byType(MenuSidebar)).dy,
+        lessThanOrEqualTo(768 - 20));
     expect(tester.takeException(), isNull);
   });
 }

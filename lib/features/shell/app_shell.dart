@@ -141,7 +141,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: Focus(
         autofocus: true,
         child: Scaffold(
-      body: _narrow
+      body: _safeArea(_narrow
           ? _narrowBody(tabsState, cs)
           : Row(
         children: [
@@ -169,10 +169,36 @@ class _AppShellState extends ConsumerState<AppShell> {
             ),
           ),
         ],
-      ),
+      )),
     ), // Scaffold
       ), // Focus
     ); // CallbackShortcuts
+  }
+
+  /// The shell below the system bars (iPad/phone: status bar, home
+  /// indicator, notch): the strip under the status bar takes the colour of
+  /// the tab bar and the status bar text a readable colour on it.
+  Widget _safeArea(Widget child) {
+    final band = TrytonColors.of(context).tabBarBackground;
+    final top = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: ThemeData.estimateBrightnessForColor(band) == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (top > 0) ColoredBox(color: band, child: SizedBox(height: top)),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: SafeArea(top: false, child: child),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// The content of the active tab (all tabs stay alive), else the welcome.
