@@ -336,8 +336,14 @@ class Record {
     return PYSONEvaluator(ctx).eval(expr);
   }
 
+  /// Counts the [cancel]s: values loaded before are gone (a view that
+  /// remembers what it asked for asks again).
+  int get cancelCount => _cancelCount;
+  int _cancelCount = 0;
+
   /// Discards all local values and flags (SAO `cancel`).
   void cancel() {
+    _cancelCount++;
     _loaded.clear();
     _values.clear();
     modifiedFields.clear();

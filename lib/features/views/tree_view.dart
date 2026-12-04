@@ -255,6 +255,12 @@ class _TreeViewState extends ConsumerState<TreeView> {
   /// Records whose row values are being loaded.
   final Set<Record> _rowLoading = {};
 
+  /// Fields of shown cells asked once per record (being loaded or read
+  /// without them): a field the server does not return is not read again
+  /// on every build; after [Record.cancel] or for new records (reload) the
+  /// cells ask again.
+  final Expando<(int, Set<String>)> _cellAsked = Expando();
+
   /// Local order of a child list (Python: client side sort): field and
   /// `ASC`/`DESC`.
   (String, String)? _localOrder;
@@ -1113,6 +1119,29 @@ class _TreeViewState extends ConsumerState<TreeView> {
     });
   }
 
+  /// Loads [name] of a shown cell (Python list view: every cell gets its
+  /// value with `record[name]`). The first column's read takes only the
+  /// fields of all its views (e.g. not a column missing in the form once
+  /// the form view was loaded); an eager field is read with the
+  /// neighbours of the group and the cells of the other rows share that
+  /// read ([Record.load]).
+  void _ensureField(Record record, String name) {
+    if (record.destroyed ||
+        record.id < 0 ||
+        !record.model.fields.containsKey(name) ||
+        record.isLoaded(name)) {
+      return;
+    }
+    var asked = _cellAsked[record];
+    if (asked == null || asked.$1 != record.cancelCount) {
+      asked = _cellAsked[record] = (record.cancelCount, <String>{});
+    }
+    if (!asked.$2.add(name)) return;
+    record.load(name, processException: false).catchError((Object _) {}).whenComplete(() {
+      if (mounted) setState(() {});
+    });
+  }
+
   /// Visible rows: the first [_visible] records of the group (in the
   /// local order of a child list), in a tree with the children of the
   /// expanded records.
@@ -1755,7 +1784,10 @@ class _TreeViewState extends ConsumerState<TreeView> {
     if (editing && fd != null && field != null) {
       return _editor(record, c);
     }
-    if (!record.isLoaded(c.name) && record.id >= 0) return const Text('');
+    if (!record.isLoaded(c.name) && record.id >= 0) {
+      _ensureField(record, c.name);
+      return const Text('');
+    }
     final cs = Theme.of(context).colorScheme;
     final visual = recordVisual(record, c.visual is String ? c.visual as String : null);
     final color = marked
