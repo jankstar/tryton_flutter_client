@@ -12,12 +12,14 @@ import '../auth/user_preferences_provider.dart';
 import '../notifications/notifications.dart';
 import '../shell/tab_manager.dart';
 import '../views/record_menu.dart';
+import '../../core/theme/tryton_sizes.dart';
+import 'menu_scale.dart';
 import '../shell/about_dialog.dart';
 import '../actions/action_service.dart' show DialogActionUi;
 
 // ─── User chip (top-right like SAO) ──────────────────────────────────────────
 
-enum _UserMenuItem { preferences, help, shortcuts, about, themes, logout }
+enum _UserMenuItem { preferences, help, shortcuts, about, appearance, logout }
 
 class UserChip extends ConsumerWidget {
   const UserChip({super.key});
@@ -57,13 +59,8 @@ class UserChip extends ConsumerWidget {
             if (context.mounted) await showAboutTryton(context);
           case _UserMenuItem.shortcuts:
             if (context.mounted) await showShortcutsHelp(context);
-          case _UserMenuItem.themes:
-            if (context.mounted) {
-              await showDialog<void>(
-                context: context,
-                builder: (_) => _ThemePickerDialog(ref: ref),
-              );
-            }
+          case _UserMenuItem.appearance:
+            if (context.mounted) await showAppearanceDialog(context);
           case _UserMenuItem.logout:
             await signOut(context, ref);
         }
@@ -127,13 +124,14 @@ class UserChip extends ConsumerWidget {
         const PopupMenuDivider(),
         // ── Theme ──────────────────────────────────────────────────────
         PopupMenuItem<_UserMenuItem>(
-          value: _UserMenuItem.themes,
+          key: const ValueKey('user-menu-appearance'),
+          value: _UserMenuItem.appearance,
           child: Row(children: [
             Icon(Icons.palette_outlined, size: 16, color: menuIcon),
             const SizedBox(width: 8),
-            const Text('Theme'),
-            const Spacer(),
-            Icon(Icons.chevron_right, size: 16, color: menuIcon),
+            Flexible(
+                child: Text('${ctx.l10n.appearance}…',
+                    overflow: TextOverflow.ellipsis)),
           ]),
         ),
         const PopupMenuDivider(),
@@ -261,91 +259,184 @@ class _Avatar extends StatelessWidget {
   }
 }
 
-// ─── Theme picker dialog ──────────────────────────────────────────────────────
+// ─── Appearance dialog ────────────────────────────────────────────────────────
 
-class _ThemePickerDialog extends StatelessWidget {
-  final WidgetRef ref;
-  const _ThemePickerDialog({required this.ref});
+/// „Appearance…“ of the user menu: the theme, the menu size and the size
+/// of the controls (local settings). They change the app at once (live
+/// preview); the theme is saved when chosen, the sizes when the dialog
+/// closes.
+Future<void> showAppearanceDialog(BuildContext context) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final menuScale = container.read(menuScaleProvider.notifier);
+  final controlsScale = container.read(controlsScaleProvider.notifier);
+  await showDialog<void>(
+    context: context,
+    builder: (_) => const _AppearanceDialog(),
+  );
+  await menuScale.save();
+  await controlsScale.save();
+}
+
+class _AppearanceDialog extends ConsumerWidget {
+  const _AppearanceDialog();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final current = ref.watch(themeProvider);
+    final menuScale = ref.watch(menuScaleProvider);
+    final controlsScale = ref.watch(controlsScaleProvider);
+    final cs = Theme.of(context).colorScheme;
+    final heading = Theme.of(
+      context,
+    ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600);
+    String label(UiScale s) => switch (s) {
+      UiScale.auto => l.menuSizeAuto,
+      UiScale.small => l.menuSizeSmall,
+      UiScale.normal => l.menuSizeNormal,
+      UiScale.large => l.menuSizeLarge,
+      UiScale.xlarge => l.menuSizeXLarge,
+    };
     return AlertDialog(
-      title: const Row(children: [
-        Icon(Icons.palette_outlined, size: 20),
-        SizedBox(width: 8),
-        Text('Theme wählen'),
-      ]),
+      title: Row(
+        children: [
+          const Icon(Icons.palette_outlined, size: 20),
+          const SizedBox(width: 8),
+          Flexible(child: Text(l.appearance)),
+        ],
+      ),
       contentPadding: const EdgeInsets.symmetric(vertical: 8),
       content: SizedBox(
-        width: 280,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: AppTheme.values.map((theme) {
-            final isSelected = theme == current;
-            return ListTile(
-              dense: true,
-              leading: Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: theme.seedColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isSelected
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.outlineVariant,
-                    width: isSelected ? 2 : 1,
-                  ),
-                ),
-                child: isSelected
-                    ? Icon(
-                        Icons.check,
-                        size: 14,
-                        color: theme.brightness == Brightness.dark
-                            ? Colors.white
-                            : Colors.black,
-                      )
-                    : null,
+        width: 540,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
+                child: Text(l.theme, style: heading),
               ),
-              title: Text(
-                theme.label,
-                style: TextStyle(
-                  fontWeight:
-                      isSelected ? FontWeight.w600 : FontWeight.normal,
+              for (final theme in AppTheme.values)
+                _themeTile(context, ref, theme, theme == current),
+              const SizedBox(height: 12),
+              ..._scaleChoice(l.menuSize, 'menu-scale', menuScale,
+                  label, ref.read(menuScaleProvider.notifier).preview, heading),
+              const SizedBox(height: 12),
+              ..._scaleChoice(l.controlsSize, 'controls-scale', controlsScale,
+                  label, ref.read(controlsScaleProvider.notifier).preview,
+                  heading),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                child: Text(
+                  l.menuSizeHint,
+                  style: TextStyle(fontSize: 12, color: cs.outline),
                 ),
               ),
-              trailing: Container(
-                width: 40,
-                height: 16,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  gradient: LinearGradient(colors: [
-                    ColorScheme.fromSeed(
-                            seedColor: theme.seedColor,
-                            brightness: theme.brightness)
-                        .primary,
-                    ColorScheme.fromSeed(
-                            seedColor: theme.seedColor,
-                            brightness: theme.brightness)
-                        .primaryContainer,
-                  ]),
-                ),
-              ),
-              onTap: () {
-                ref.read(themeProvider.notifier).setTheme(theme);
-                Navigator.of(context).pop();
-              },
-            );
-          }).toList(),
+            ],
+          ),
         ),
       ),
       actions: [
         TextButton(
+          key: const ValueKey('appearance-close'),
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Schließen'),
+          child: Text(l.close),
         ),
       ],
+    );
+  }
+
+  /// A size setting: its heading and the levels side by side (scrolled
+  /// when they do not fit); a level is shown at once ([preview]).
+  List<Widget> _scaleChoice(
+    String title,
+    String key,
+    UiScale selected,
+    String Function(UiScale) label,
+    void Function(UiScale) preview,
+    TextStyle? heading,
+  ) => [
+    Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+      child: Text(title, style: heading),
+    ),
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SegmentedButton<UiScale>(
+          key: ValueKey(key),
+          showSelectedIcon: false,
+          segments: [
+            for (final s in UiScale.values)
+              ButtonSegment(
+                value: s,
+                label: Text(label(s), key: ValueKey('$key-${s.name}')),
+              ),
+          ],
+          selected: {selected},
+          onSelectionChanged: (chosen) => preview(chosen.first),
+        ),
+      ),
+    ),
+  ];
+
+  Widget _themeTile(
+    BuildContext context,
+    WidgetRef ref,
+    AppTheme theme,
+    bool isSelected,
+  ) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: theme.seedColor,
+      brightness: theme.brightness,
+    );
+    return ListTile(
+      key: ValueKey('theme-${theme.name}'),
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+      leading: Container(
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          color: theme.seedColor,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isSelected
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.outlineVariant,
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: isSelected
+            ? Icon(
+                Icons.check,
+                size: 14,
+                color: theme.brightness == Brightness.dark
+                    ? Colors.white
+                    : Colors.black,
+              )
+            : null,
+      ),
+      title: Text(
+        theme.label,
+        style: TextStyle(
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+        ),
+      ),
+      trailing: Container(
+        width: 40,
+        height: 16,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(4),
+          gradient: LinearGradient(
+            colors: [scheme.primary, scheme.primaryContainer],
+          ),
+        ),
+      ),
+      // the dialog stays open: the menu size can be chosen too
+      onTap: () => ref.read(themeProvider.notifier).setTheme(theme),
     );
   }
 }

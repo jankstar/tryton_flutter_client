@@ -10,6 +10,7 @@ import '../../core/serialization/tryton_serializer.dart';
 import '../../shared/utils/file_actions.dart';
 import 'record_field_widgets.dart';
 import '../../shared/errors/error_dialogs.dart';
+import '../../core/theme/tryton_sizes.dart';
 
 // Binary widgets on the record (spec 9.2.4, Python form_gtk/binary.py,
 // image.py, document.py): the value is the size (int) until the content
@@ -111,7 +112,7 @@ mixin _BinaryActions<T extends StatefulWidget> on State<T> {
           {Key? key}) =>
       IconButton(
         key: key,
-        icon: TrytonIcon(iconName: iconName, size: 18, fallback: icon),
+        icon: TrytonIcon(iconName: iconName, size: TrytonSizes.of(context).icon(18), fallback: icon),
         tooltip: tip,
         visualDensity: VisualDensity.compact,
         onPressed: onPressed,
@@ -172,8 +173,8 @@ class _RecordBinaryFieldState extends State<RecordBinaryField>
                 border: InputBorder.none,
                 prefixIcon: size > 0
                     ? IconButton(
-                        icon: const TrytonIcon(
-                            iconName: 'tryton-open', size: 16, fallback: Icons.open_in_new),
+                        icon: TrytonIcon(
+                            iconName: 'tryton-open', size: TrytonSizes.of(context).icon(16), fallback: Icons.open_in_new),
                         tooltip: l.openFile,
                         onPressed: openFile,
                       )

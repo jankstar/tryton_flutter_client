@@ -18,6 +18,7 @@ import 'form_edit_scope.dart';
 import 'record_form.dart';
 import 'record_menu.dart';
 import 'record_widget_values.dart';
+import '../../core/theme/tryton_sizes.dart';
 import 'wizard_widget.dart' show wizardInvalidTexts;
 
 /// Form popup (spec 11.1, SAO `Sao.Window.Form`) on [screen]: a new record
@@ -521,7 +522,7 @@ class _FormDialogState extends ConsumerState<FormDialog> {
             {Key? key}) =>
         IconButton(
           key: key,
-          icon: Icon(icon, size: 18),
+          icon: Icon(icon, size: TrytonSizes.of(context).icon(18)),
           tooltip: tip,
           onPressed: _busy ? null : onPressed,
         );

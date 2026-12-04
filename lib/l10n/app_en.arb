@@ -1120,5 +1120,45 @@
   "stopWaiting": "Stop waiting",
   "@stopWaiting": {
     "description": "Wait indicator: button that stops waiting for the server answer (the server keeps working)"
+  },
+  "appearance": "Appearance",
+  "@appearance": {
+    "description": "User menu entry and dialog title: theme and menu size (local settings)"
+  },
+  "theme": "Theme",
+  "@theme": {
+    "description": "Appearance dialog: heading of the theme choice"
+  },
+  "menuSize": "Menu size",
+  "@menuSize": {
+    "description": "Appearance dialog: heading of the menu size choice (icons and texts of the sidebar menu)"
+  },
+  "menuSizeAuto": "Automatic",
+  "@menuSizeAuto": {
+    "description": "Menu size: large on touch devices, normal on the desktop"
+  },
+  "menuSizeSmall": "Small",
+  "@menuSizeSmall": {
+    "description": "Menu size level (factor 0.9)"
+  },
+  "menuSizeNormal": "Normal",
+  "@menuSizeNormal": {
+    "description": "Menu size level (factor 1.0, the default look)"
+  },
+  "menuSizeLarge": "Large",
+  "@menuSizeLarge": {
+    "description": "Menu size level (factor 1.25)"
+  },
+  "menuSizeXLarge": "Very large",
+  "@menuSizeXLarge": {
+    "description": "Menu size level (factor 1.5)"
+  },
+  "menuSizeHint": "Automatic: large on tablets and phones, normal on the desktop.",
+  "@menuSizeHint": {
+    "description": "Appearance dialog: explains the automatic menu size"
+  },
+  "controlsSize": "Size of the controls",
+  "@controlsSize": {
+    "description": "Appearance dialog: heading of the size of icons and buttons in forms, lists and toolbars"
   }
 }

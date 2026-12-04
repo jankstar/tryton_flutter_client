@@ -1128,4 +1128,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stopWaiting => 'Dejar de esperar';
+
+  @override
+  String get appearance => 'Apariencia';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get menuSize => 'Tamaño del menú';
+
+  @override
+  String get menuSizeAuto => 'Automático';
+
+  @override
+  String get menuSizeSmall => 'Pequeño';
+
+  @override
+  String get menuSizeNormal => 'Normal';
+
+  @override
+  String get menuSizeLarge => 'Grande';
+
+  @override
+  String get menuSizeXLarge => 'Muy grande';
+
+  @override
+  String get menuSizeHint =>
+      'Automático: grande en tabletas y teléfonos, normal en el escritorio.';
+
+  @override
+  String get controlsSize => 'Tamaño de los controles';
 }

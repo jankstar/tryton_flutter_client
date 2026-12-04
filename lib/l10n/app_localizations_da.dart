@@ -1125,4 +1125,35 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get stopWaiting => 'Stop med at vente';
+
+  @override
+  String get appearance => 'Udseende';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get menuSize => 'Menustørrelse';
+
+  @override
+  String get menuSizeAuto => 'Automatisk';
+
+  @override
+  String get menuSizeSmall => 'Lille';
+
+  @override
+  String get menuSizeNormal => 'Normal';
+
+  @override
+  String get menuSizeLarge => 'Stor';
+
+  @override
+  String get menuSizeXLarge => 'Meget stor';
+
+  @override
+  String get menuSizeHint =>
+      'Automatisk: stor på tablets og telefoner, normal på computeren.';
+
+  @override
+  String get controlsSize => 'Størrelse af betjeningselementer';
 }

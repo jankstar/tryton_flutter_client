@@ -29,6 +29,7 @@ import 'graph_view.dart';
 import 'email_dialog.dart';
 import '../shell/tab_manager.dart';
 import '../../core/theme/tryton_colors.dart';
+import '../../core/theme/tryton_sizes.dart';
 import 'chat_panel.dart';
 import '../actions/url_opener.dart';
 
@@ -608,6 +609,10 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
       // the toolbar follows the width of the tab (SAO hidden-xs/-sm)
       child: LayoutBuilder(builder: (context, box) => Scaffold(
       appBar: AppBar(
+        // the band grows with the size of the controls
+        toolbarHeight: TrytonSizes.of(context).scaled
+            ? TrytonSizes.of(context).toolbarHeight
+            : null,
         backgroundColor: TrytonColors.of(context).headerBackground,
         foregroundColor: TrytonColors.of(context).headerForeground,
         scrolledUnderElevation: 0,
@@ -619,7 +624,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
               : '${widget.title} @ ${revisionText(_screen.group.revision!)}'),
         ),
         actions: [
-          ...adaptiveToolbar(box.maxWidth, actions: actions, [
+          ...adaptiveToolbar(box.maxWidth, actions: actions, sizes: TrytonSizes.of(context), [
           // The bar of SAO (`tab.js` `menu_def`), the same as the form's
           // (`toolbar-*` keys, same order and groups): switch · previous ·
           // position · next | new · save · reload | attachment · note ·
@@ -631,7 +636,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
             child: IconButton(
               icon: TrytonIcon(
                 iconName: 'tryton-switch',
-                size: 20,
+                size: TrytonSizes.of(context).icon(20),
                 color: hasSelection || _chart
                     ? TrytonColors.of(context).toolbarIcon
                     : Theme.of(context).disabledColor,
@@ -645,19 +650,19 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
           ToolbarSlot(group: ToolbarGroup.navigation, actions: const [RecordAction.previous], KeyedSubtree(
             key: const ValueKey('toolbar-previous'),
             child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios, size: 16),
+              icon: Icon(Icons.arrow_back_ios, size: TrytonSizes.of(context).icon(16)),
               tooltip: context.l10n.previousRecord,
               onPressed: actions[RecordAction.previous],
             ),
           )),
-          ToolbarSlot(group: ToolbarGroup.navigation, width: toolbarPositionWidth, KeyedSubtree(
+          ToolbarSlot(group: ToolbarGroup.navigation, width: TrytonSizes.of(context).positionWidth, KeyedSubtree(
             key: const ValueKey('toolbar-position'),
             child: toolbarPosition(context, _screen.statusText),
           )),
           ToolbarSlot(group: ToolbarGroup.navigation, actions: const [RecordAction.next], KeyedSubtree(
             key: const ValueKey('toolbar-next'),
             child: IconButton(
-              icon: const Icon(Icons.arrow_forward_ios, size: 16),
+              icon: Icon(Icons.arrow_forward_ios, size: TrytonSizes.of(context).icon(16)),
               tooltip: context.l10n.nextRecord,
               onPressed: actions[RecordAction.next],
             ),

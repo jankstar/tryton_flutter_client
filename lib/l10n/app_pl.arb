@@ -597,5 +597,15 @@
   "connectionLost": "Połączenie zostało przerwane podczas przetwarzania żądania przez serwer. Serwer mógł wykonać operację – odśwież dane przed ponowną próbą.",
   "waitAbandoned": "Przestano czekać na serwer. Może on nadal przetwarzać żądanie; wynik jest nieznany – odśwież dane.",
   "waitingForServer": "Oczekiwanie na serwer… {elapsed}",
-  "stopWaiting": "Przestań czekać"
+  "stopWaiting": "Przestań czekać",
+  "appearance": "Wygląd",
+  "theme": "Motyw",
+  "menuSize": "Rozmiar menu",
+  "menuSizeAuto": "Automatyczny",
+  "menuSizeSmall": "Mały",
+  "menuSizeNormal": "Normalny",
+  "menuSizeLarge": "Duży",
+  "menuSizeXLarge": "Bardzo duży",
+  "menuSizeHint": "Automatyczny: duży na tabletach i telefonach, normalny na komputerze.",
+  "controlsSize": "Rozmiar elementów sterujących"
 }

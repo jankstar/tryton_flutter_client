@@ -19,6 +19,7 @@ import 'form_edit_scope.dart';
 import 'form_grid.dart' show GridIntrinsicBarrier;
 import 'search_dialog.dart';
 import 'form_label_style.dart';
+import '../../core/theme/tryton_sizes.dart';
 
 /// Many2One / One2One / Reference widget on the data layer (spec 9.2.6,
 /// SAO `Sao.View.Form.Many2One`):
@@ -516,7 +517,7 @@ class _RecordMany2OneState extends ConsumerState<RecordMany2One> {
           border: formBorder(context, readOnly: widget.readOnly),
           prefixIcon: Tooltip(
             message: _relation ?? '',
-            child: const Icon(Icons.account_tree_outlined, size: 16),
+            child: Icon(Icons.account_tree_outlined, size: TrytonSizes.of(context).icon(16)),
           ),
           suffixIcon: _buttons(l),
           errorText: widget.invalid ? '' : null,
@@ -550,11 +551,11 @@ class _RecordMany2OneState extends ConsumerState<RecordMany2One> {
             {Key? key}) =>
         IconButton(
           key: key,
-          icon: Icon(icon, size: 16),
+          icon: Icon(icon, size: TrytonSizes.of(context).icon(16)),
           tooltip: tip,
           onPressed: onPressed,
           padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          constraints: BoxConstraints(minWidth: TrytonSizes.of(context).tapTarget(32), minHeight: TrytonSizes.of(context).tapTarget(32)),
           // no 48 px tap target: the field keeps the height of the others
           style: IconButton.styleFrom(
               tapTargetSize: MaterialTapTargetSize.shrinkWrap),

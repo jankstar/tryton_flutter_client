@@ -597,5 +597,15 @@
   "connectionLost": "Yhteys katkesi, kun palvelin käsitteli pyyntöä. Palvelin on ehkä suorittanut toiminnon – lataa tiedot uudelleen ennen kuin yrität uudestaan.",
   "waitAbandoned": "Palvelimen odottaminen lopetettiin. Se saattaa yhä käsitellä pyyntöä; tulos on tuntematon – lataa tiedot uudelleen.",
   "waitingForServer": "Odotetaan palvelinta… {elapsed}",
-  "stopWaiting": "Lopeta odotus"
+  "stopWaiting": "Lopeta odotus",
+  "appearance": "Ulkoasu",
+  "theme": "Teema",
+  "menuSize": "Valikon koko",
+  "menuSizeAuto": "Automaattinen",
+  "menuSizeSmall": "Pieni",
+  "menuSizeNormal": "Normaali",
+  "menuSizeLarge": "Suuri",
+  "menuSizeXLarge": "Hyvin suuri",
+  "menuSizeHint": "Automaattinen: suuri tableteilla ja puhelimilla, normaali tietokoneella.",
+  "controlsSize": "Säätimien koko"
 }

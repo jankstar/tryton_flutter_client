@@ -597,5 +597,15 @@
   "connectionLost": "Anslutningen bröts medan servern behandlade begäran. Servern kan ha utfört åtgärden – läs in data igen innan du försöker på nytt.",
   "waitAbandoned": "Slutade vänta på servern. Den kan fortfarande behandla begäran; resultatet är okänt – läs in data igen.",
   "waitingForServer": "Väntar på servern… {elapsed}",
-  "stopWaiting": "Sluta vänta"
+  "stopWaiting": "Sluta vänta",
+  "appearance": "Utseende",
+  "theme": "Tema",
+  "menuSize": "Menystorlek",
+  "menuSizeAuto": "Automatisk",
+  "menuSizeSmall": "Liten",
+  "menuSizeNormal": "Normal",
+  "menuSizeLarge": "Stor",
+  "menuSizeXLarge": "Mycket stor",
+  "menuSizeHint": "Automatisk: stor på surfplattor och telefoner, normal på datorn.",
+  "controlsSize": "Storlek på kontrollerna"
 }

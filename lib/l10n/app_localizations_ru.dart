@@ -1126,4 +1126,35 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get stopWaiting => 'Не ждать';
+
+  @override
+  String get appearance => 'Внешний вид';
+
+  @override
+  String get theme => 'Тема';
+
+  @override
+  String get menuSize => 'Размер меню';
+
+  @override
+  String get menuSizeAuto => 'Автоматически';
+
+  @override
+  String get menuSizeSmall => 'Маленький';
+
+  @override
+  String get menuSizeNormal => 'Обычный';
+
+  @override
+  String get menuSizeLarge => 'Большой';
+
+  @override
+  String get menuSizeXLarge => 'Очень большой';
+
+  @override
+  String get menuSizeHint =>
+      'Автоматически: большой на планшетах и телефонах, обычный на компьютере.';
+
+  @override
+  String get controlsSize => 'Размер элементов управления';
 }

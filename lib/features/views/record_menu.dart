@@ -7,6 +7,7 @@ import '../../core/icons/tryton_icon.dart';
 import '../../core/l10n/locale_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/theme/tryton_colors.dart';
+import '../../core/theme/tryton_sizes.dart';
 import '../shell/tab_manager.dart';
 
 // Record menu at the title of a form tab and the keyboard shortcuts of
@@ -218,6 +219,7 @@ class RecordTitleMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final sizes = TrytonSizes.of(context);
     final groups = [
       for (final group in recordMenuGroups)
         [for (final a in group) if (actions.containsKey(a)) a]
@@ -232,7 +234,7 @@ class RecordTitleMenu extends StatelessWidget {
               key: ValueKey('record-menu-${a.name}'),
               leadingIcon: TrytonIcon(
                   iconName: recordActionIcon(a).$1,
-                  size: 18,
+                  size: sizes.icon(18),
                   fallback: recordActionIcon(a).$2),
               shortcut: recordShortcut(a),
               onPressed: actions[a],
@@ -251,7 +253,8 @@ class RecordTitleMenu extends StatelessWidget {
           // overflowing)
           child: _titleColored(context, Row(mainAxisSize: MainAxisSize.min, children: [
             Flexible(child: title),
-            const Flexible(child: Icon(Icons.arrow_drop_down, size: 20)),
+            Flexible(
+                child: Icon(Icons.arrow_drop_down, size: sizes.icon(20))),
           ])),
         ),
       ),
@@ -467,7 +470,11 @@ class ToolbarSlot {
   const ToolbarSlot(this.child,
       {this.slots = 1, this.group, this.actions = const [], this.width});
 
-  double get extent => width ?? slots * toolbarButtonWidth;
+  double get extent => extentFor(TrytonSizes.normal);
+
+  /// The width with the button size of [sizes].
+  double extentFor(TrytonSizes sizes) =>
+      width ?? slots * sizes.toolbarButton;
 }
 
 /// [text] (a position like „1/53“) as a pill in the theme's
@@ -490,7 +497,8 @@ Widget toolbarPosition(BuildContext context, String text) {
   // a fixed minimum width: „_/2“ and „1/2“ must not move the buttons
   // right of it (list ↔ form, another record)
   return ConstrainedBox(
-    constraints: const BoxConstraints(minWidth: toolbarPositionWidth),
+    constraints:
+        BoxConstraints(minWidth: TrytonSizes.of(context).positionWidth),
     child: Center(
       widthFactor: 1,
       child: Padding(
@@ -505,7 +513,8 @@ Widget toolbarPosition(BuildContext context, String text) {
   );
 }
 
-/// Minimum width of [toolbarPosition] („9999/9999“ fits).
+/// Minimum width of [toolbarPosition] („9999/9999“ fits) at the normal
+/// size ([TrytonSizes.positionWidth]).
 const toolbarPositionWidth = 72.0;
 
 /// Button groups of the toolbars of form and list (SAO tab.js).
@@ -524,13 +533,14 @@ class ToolbarButtonGroup extends StatelessWidget {
   /// Space around the group (the x2many header is lower than the band).
   final EdgeInsets margin;
 
-  /// Size of a button of the group (they touch, no larger tap target).
-  final Size buttonSize;
+  /// Size of a button of the group (they touch, no larger tap target);
+  /// default the toolbar button of [TrytonSizes].
+  final Size? buttonSize;
   const ToolbarButtonGroup({
     super.key,
     required this.children,
     this.margin = const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-    this.buttonSize = const Size(40, 40),
+    this.buttonSize,
   });
 
   /// Opacity of a disabled button's background (SAO `.btn[disabled]`).
@@ -540,6 +550,11 @@ class ToolbarButtonGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final row = Row(mainAxisSize: MainAxisSize.min, children: children);
     final tc = TrytonColors.of(context);
+    final sizes = TrytonSizes.of(context);
+    final buttonSize =
+        this.buttonSize ?? Size.square(sizes.toolbarButton);
+    // icons of the buttons without their own size (24 px default)
+    final iconSize = sizes.iconOrDefault(24);
     final background = tc.toolbarButtonBackground;
     // every theme: compact buttons of [buttonSize] (no 48 px tap target),
     // so the whole bar fits early and the widths are the same everywhere
@@ -548,6 +563,7 @@ class ToolbarButtonGroup extends StatelessWidget {
         data: IconButtonThemeData(
           style: IconButton.styleFrom(
             minimumSize: buttonSize,
+            iconSize: iconSize,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
         ),
@@ -575,6 +591,7 @@ class ToolbarButtonGroup extends StatelessWidget {
                 // the buttons tile; the group rounds the corners
                 shape: const RoundedRectangleBorder(),
                 minimumSize: buttonSize,
+                iconSize: iconSize,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ),
@@ -586,7 +603,8 @@ class ToolbarButtonGroup extends StatelessWidget {
   }
 }
 
-/// Width of one toolbar button (compact, [ToolbarButtonGroup]).
+/// Width of one toolbar button (compact, [ToolbarButtonGroup]) at the
+/// normal size ([TrytonSizes.toolbarButton]).
 const toolbarButtonWidth = 40.0;
 
 /// Space a button group takes around it ([ToolbarButtonGroup.margin]).
@@ -597,7 +615,8 @@ const toolbarGroupGap = 6.0;
 const toolbarTitleWidth = 100.0;
 
 /// Width of the bar of [items] (buttons and group gaps).
-double toolbarWidth(List<ToolbarSlot> items) {
+double toolbarWidth(List<ToolbarSlot> items,
+    [TrytonSizes sizes = TrytonSizes.normal]) {
   var width = 0.0;
   ToolbarGroup? current;
   var first = true;
@@ -607,7 +626,7 @@ double toolbarWidth(List<ToolbarSlot> items) {
       current = i.group;
       first = false;
     }
-    width += i.extent;
+    width += i.extentFor(sizes);
   }
   return width;
 }
@@ -616,15 +635,16 @@ double toolbarWidth(List<ToolbarSlot> items) {
 /// wide: all when everything fits, else the most from the left that fit
 /// beside the „⋯“ button and the close group – buttons only ever leave
 /// at the right end, so none moves (spec, decision 2026-11-22).
-int toolbarShown(double width, List<ToolbarSlot> items) {
+int toolbarShown(double width, List<ToolbarSlot> items,
+    [TrytonSizes sizes = TrytonSizes.normal]) {
   final closing = [for (final i in items) if (i.group == ToolbarGroup.close) i];
   final rest = [for (final i in items) if (i.group != ToolbarGroup.close) i];
   final available = width - toolbarTitleWidth;
-  if (toolbarWidth(items) <= available) return rest.length;
+  if (toolbarWidth(items, sizes) <= available) return rest.length;
   var shown = rest.length;
   while (shown > 0 &&
-      toolbarWidth([...rest.take(shown), ...closing]) +
-              toolbarButtonWidth +
+      toolbarWidth([...rest.take(shown), ...closing], sizes) +
+              sizes.toolbarButton +
               toolbarGroupGap >
           available) {
     shown--;
@@ -641,10 +661,11 @@ int toolbarShown(double width, List<ToolbarSlot> items) {
 /// (always shown). The buttons in the menu stay in the tree offstage, so
 /// [pressButtonOf] opens their menus; the „⋯“ entries run [actions].
 List<Widget> adaptiveToolbar(double width, List<ToolbarSlot> items,
-    {RecordActions actions = const {}}) {
+    {RecordActions actions = const {},
+    TrytonSizes sizes = TrytonSizes.normal}) {
   final closing = [for (final i in items) if (i.group == ToolbarGroup.close) i];
   final rest = [for (final i in items) if (i.group != ToolbarGroup.close) i];
-  final count = toolbarShown(width, items);
+  final count = toolbarShown(width, items, sizes);
   final visible = rest.take(count).toList();
   final hidden = rest.skip(count).toList();
 
@@ -708,9 +729,11 @@ class _ToolbarMore extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final sizes = TrytonSizes.of(context);
     return PopupMenuButton<RecordAction>(
       key: const ValueKey('toolbar-more'),
       icon: const Icon(Icons.more_horiz),
+      iconSize: sizes.iconOrDefault(24),
       tooltip: l.x2mMore,
       position: PopupMenuPosition.under,
       onSelected: (a) => handlers[a]?.call(),
@@ -724,7 +747,7 @@ class _ToolbarMore extends StatelessWidget {
               child: Row(children: [
                 TrytonIcon(
                     iconName: recordActionIcon(a).$1,
-                    size: 18,
+                    size: sizes.icon(18),
                     fallback: recordActionIcon(a).$2),
                 const SizedBox(width: 12),
                 Text(recordActionLabel(l, a)),

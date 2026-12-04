@@ -34,6 +34,7 @@ import 'column_selections.dart';
 import 'record_widget_values.dart';
 import 'tree_context_menu.dart';
 import '../../core/theme/tryton_colors.dart';
+import '../../core/theme/tryton_sizes.dart';
 import '../../shared/dialogs/tryton_dialogs.dart';
 
 /// A visible row: record and depth (tree views).
@@ -1217,11 +1218,14 @@ class _TreeViewState extends ConsumerState<TreeView> {
 
   // ─── Build (spec 9.3) ────────────────────────────────────────────────────
 
-  static const _selectionWidth = 40.0;
-  static const _handleWidth = 28.0;
-  static const _menuWidth = 36.0;
-  static const _rowHeight = 31.0;
-  static const _headerHeight = 34.0;
+  // the sizes of the table grow with the size of the controls
+  // (TrytonSizes; 40 / 28 / 36 / 31 / 34 px at the normal size)
+  TrytonSizes get _sizes => TrytonSizes.of(context);
+  double get _selectionWidth => 40 * _sizes.factor;
+  double get _handleWidth => 28 * _sizes.factor;
+  double get _menuWidth => 36 * _sizes.factor;
+  double get _rowHeight => _sizes.rowHeight;
+  double get _headerHeight => _sizes.headerHeight;
 
   /// Height of the sum row (two lines „selected / all“).
   static const _sumHeight = 44.0;
@@ -1380,15 +1384,15 @@ class _TreeViewState extends ConsumerState<TreeView> {
           // single choice: no „select all“
           child: widget.picker && !widget.multiSelect
               ? null
-              : Checkbox(
+              : _sizes.scale(Checkbox(
             tristate: true,
             visualDensity: _compact,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             value: allSelected ? true : (_selected.isEmpty ? false : null),
             onChanged: (_) => _toggleSelectAll(rows),
-          ),
+          )),
         ),
-        if (reorderable) const SizedBox(width: _handleWidth),
+        if (reorderable) SizedBox(width: _handleWidth),
         for (final c in columns)
           SizedBox(
             width: widths[c.key],
@@ -1432,7 +1436,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
     }
     return PopupMenuButton<String>(
       key: ValueKey('${widget.keyPrefix}-column-menu'),
-      icon: const Icon(Icons.view_column_outlined, size: 18),
+      icon: Icon(Icons.view_column_outlined, size: _sizes.icon(18)),
       tooltip: l.columns,
       padding: EdgeInsets.zero,
       onSelected: (v) {
@@ -1492,16 +1496,19 @@ class _TreeViewState extends ConsumerState<TreeView> {
       Widget content = _cellContent(record, c, editing, marked);
       if (_isHierarchical && identical(c, firstField)) {
         content = Row(children: [
-          SizedBox(width: row.depth * 20.0),
+          SizedBox(width: row.depth * 20.0 * _sizes.factor),
           SizedBox(
-            width: 24,
+            width: 24 * _sizes.factor,
             child: hasChildren
                 ? IconButton(
                     key: ValueKey(_key('expand-${record.id}')),
                     icon: Icon(expanded ? Icons.arrow_drop_down : Icons.arrow_right,
                         color: cs.primary),
+                    iconSize: _sizes.iconOrDefault(24),
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                    constraints: BoxConstraints(
+                        minWidth: 24 * _sizes.factor,
+                        minHeight: _sizes.tapTarget(24)),
                     onPressed: () => _toggleExpanded(record),
                   )
                 : null,
@@ -1569,7 +1576,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
               ? cs.primaryContainer.withAlpha(80)
               : (_visualRowColor(context, visual) ?? Colors.transparent),
       child: Container(
-        constraints: const BoxConstraints(minHeight: _rowHeight - 1),
+        constraints: BoxConstraints(minHeight: _rowHeight - 1),
         decoration: BoxDecoration(
             border: Border(bottom: BorderSide(
                 color: TrytonColors.of(context).listLine.withAlpha(80)))),
@@ -1582,13 +1589,13 @@ class _TreeViewState extends ConsumerState<TreeView> {
                 _openContextMenu(record, null, d.globalPosition),
             child: SizedBox(
               width: _selectionWidth,
-              child: Checkbox(
+              child: _sizes.scale(Checkbox(
                 key: ValueKey(_key('check-${record.id}')),
                 visualDensity: _compact,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 value: isSelected,
                 onChanged: (_) => _toggleSelected(record),
-              ),
+              )),
             ),
           ),
           if (reorderable)
@@ -1597,7 +1604,8 @@ class _TreeViewState extends ConsumerState<TreeView> {
               child: ReorderableDragStartListener(
                 key: ValueKey(_key('drag-${record.id}')),
                 index: index,
-                child: Icon(Icons.drag_indicator, size: 18, color: cs.outline),
+                child: Icon(Icons.drag_indicator,
+                    size: _sizes.icon(18), color: cs.outline),
               ),
             ),
           for (final c in columns) cell(c),
@@ -1769,7 +1777,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
       case 'boolean':
         value = Icon(
             field?.get(record) == true ? Icons.check_box : Icons.check_box_outline_blank,
-            size: 18,
+            size: _sizes.icon(18),
             color: cs.outline);
       case 'progressbar':
         final v = field?.get(record);
@@ -1944,7 +1952,8 @@ class _TreeViewState extends ConsumerState<TreeView> {
         child: Padding(
           padding: const EdgeInsets.only(right: 4),
           child: Icon(scheme == 'email' ? Icons.email_outlined : Icons.open_in_new,
-              size: 14, color: Theme.of(context).colorScheme.primary),
+              size: _sizes.icon(14),
+              color: Theme.of(context).colorScheme.primary),
         ),
       ),
     ];
@@ -2017,19 +2026,24 @@ class _TreeViewState extends ConsumerState<TreeView> {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: ClipOval(
-            child: Image.network(icon, width: 18, height: 18,
-                errorBuilder: (_, _, _) => const SizedBox(width: 18))),
+            child: Image.network(icon,
+                width: _sizes.icon(18),
+                height: _sizes.icon(18),
+                errorBuilder: (_, _, _) => SizedBox(width: _sizes.icon(18)))),
       );
     }
     if (attrs['icon_type'] == 'color') {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: Container(width: 12, height: 12, color: parseHexColor(icon)),
+        child: Container(
+            width: _sizes.icon(12),
+            height: _sizes.icon(12),
+            color: parseHexColor(icon)),
       );
     }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: TrytonIcon(iconName: icon, size: 16),
+      child: TrytonIcon(iconName: icon, size: _sizes.icon(16)),
     );
   }
 
@@ -2184,6 +2198,7 @@ class _HeaderCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final sizes = TrytonSizes.of(context);
     Widget text = Text(label,
         overflow: TextOverflow.ellipsis,
         textAlign: numeric ? TextAlign.end : TextAlign.start,
@@ -2198,7 +2213,7 @@ class _HeaderCell extends StatelessWidget {
           Expanded(child: text),
           if (sortDirection != null)
             Icon(sortDirection == 'ASC' ? Icons.arrow_upward : Icons.arrow_downward,
-                size: 14),
+                size: sizes.icon(14)),
         ]),
       ),
     );
@@ -2209,7 +2224,7 @@ class _HeaderCell extends StatelessWidget {
       color: TrytonColors.of(context).listHeaderBackground,
       child: SizedBox(
         width: width,
-        height: 34,
+        height: sizes.headerHeight,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Align(

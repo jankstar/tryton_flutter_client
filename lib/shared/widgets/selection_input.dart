@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/locale_provider.dart';
+import '../../core/theme/tryton_sizes.dart';
 
 /// From this many entries the check lists (search filter, multiselection)
 /// get a search entry above the list (spec T2).
@@ -464,10 +465,10 @@ class _SelectionInputState extends State<SelectionInput> {
             key: widget.fieldKey == null
                 ? null
                 : ValueKey('${(widget.fieldKey as ValueKey).value}-arrow'),
-            icon: const Icon(Icons.arrow_drop_down, size: 20),
+            icon: Icon(Icons.arrow_drop_down, size: TrytonSizes.of(context).icon(20)),
             padding: EdgeInsets.zero,
             // no taller than the text line: as high as the other inputs
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 20),
+            constraints: BoxConstraints(minWidth: TrytonSizes.of(context).tapTarget(28), minHeight: TrytonSizes.of(context).tapTarget(20)),
             style: IconButton.styleFrom(
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap),
             onPressed: () {
@@ -499,7 +500,7 @@ class _SelectionInputState extends State<SelectionInput> {
       decoration: base.copyWith(
           suffixIcon: suffix,
           suffixIconConstraints:
-              const BoxConstraints(minWidth: 28, minHeight: 20)),
+              BoxConstraints(minWidth: TrytonSizes.of(context).tapTarget(28), minHeight: TrytonSizes.of(context).tapTarget(20))),
       onChanged: _changed,
       onTap: touch ? _sheet : null,
       // a press beside entry and list (the list is in the entry's tap

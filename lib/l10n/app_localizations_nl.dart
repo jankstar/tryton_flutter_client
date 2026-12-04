@@ -1128,4 +1128,35 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get stopWaiting => 'Niet meer wachten';
+
+  @override
+  String get appearance => 'Weergave';
+
+  @override
+  String get theme => 'Thema';
+
+  @override
+  String get menuSize => 'Menugrootte';
+
+  @override
+  String get menuSizeAuto => 'Automatisch';
+
+  @override
+  String get menuSizeSmall => 'Klein';
+
+  @override
+  String get menuSizeNormal => 'Normaal';
+
+  @override
+  String get menuSizeLarge => 'Groot';
+
+  @override
+  String get menuSizeXLarge => 'Zeer groot';
+
+  @override
+  String get menuSizeHint =>
+      'Automatisch: groot op tablets en telefoons, normaal op de desktop.';
+
+  @override
+  String get controlsSize => 'Grootte van de bedieningselementen';
 }

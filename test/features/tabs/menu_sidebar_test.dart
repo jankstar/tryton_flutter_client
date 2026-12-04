@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +10,9 @@ import 'package:tryton_flutter_client/features/auth/auth_provider.dart';
 import 'package:tryton_flutter_client/features/auth/user_preferences_provider.dart';
 import 'package:tryton_flutter_client/features/model/model_service.dart';
 import 'package:tryton_flutter_client/features/shell/tab_manager.dart';
+import 'package:tryton_flutter_client/features/tabs/menu_scale.dart';
 import 'package:tryton_flutter_client/features/tabs/menu_sidebar.dart';
+import 'package:tryton_flutter_client/features/tabs/user_chip.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
 import '../views/form_harness.dart';
@@ -83,10 +86,14 @@ void main() {
             ],
       });
 
-  Future<ProviderContainer> pumpMenu(
-      WidgetTester tester, FakeFormRpc rpc) async {
-    SharedPreferences.setMockInitialValues({});
-    tester.view.physicalSize = const Size(400, 900);
+  Future<ProviderContainer> pumpMenu(WidgetTester tester, FakeFormRpc rpc,
+      {Map<String, Object> prefs = const {},
+      Size size = const Size(400, 900),
+      double textScale = 1}) async {
+    SharedPreferences.setMockInitialValues(prefs);
+    tester.view.physicalSize = size;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final svc = ModelService(
@@ -175,12 +182,150 @@ void main() {
     expect(rpc.named('model.ir.ui.menu.favorite.get'), hasLength(2));
   });
 
-  testWidgets('compact rows: 28 px also with the favorite star',
+  testWidgets('compact rows: 28 px also with the favorite star (desktop)',
       (tester) async {
     final rpc = server();
     await pumpMenu(tester, rpc);
     expect(tester.getSize(find.byKey(const ValueKey('menu-1'))).height, 28);
-  });
+  }, variant: TargetPlatformVariant.desktop());
+
+  // ── Menu size (local setting tryton_menu_scale) ─────────────────────────
+
+  double rowHeight(WidgetTester tester, int id) =>
+      tester.getSize(find.byKey(ValueKey('menu-$id'))).height;
+  double? fontSize(WidgetTester tester, String text) =>
+      tester.widget<Text>(find.text(text)).style?.fontSize;
+  double? iconSize(WidgetTester tester, int id, IconData icon) => tester
+      .widget<Icon>(find.descendant(
+          of: find.byKey(ValueKey('menu-$id')), matching: find.byIcon(icon)))
+      .size;
+
+  testWidgets('„Normal“ looks as before: 28 px rows, 13 px text, the icon '
+      'sizes and the 40 px header of the menu', (tester) async {
+    await pumpMenu(tester, server(),
+        prefs: {MenuScaleNotifier.prefKey: 'normal'});
+    expect(rowHeight(tester, 1), 28);
+    expect(fontSize(tester, 'Parties'), 13);
+    expect(iconSize(tester, 1, Icons.circle), 7);
+    expect(iconSize(tester, 2, Icons.folder_outlined), 18);
+    expect(iconSize(tester, 2, Icons.arrow_right), 20);
+    expect(iconSize(tester, 1, Icons.star_border), 16);
+    expect(tester.getSize(find.byKey(const ValueKey('menu-header'))).height,
+        40);
+    expect(tester.getSize(find.byKey(const ValueKey('menu-favorites'))).height,
+        greaterThan(28));
+  }, variant: TargetPlatformVariant.desktop());
+
+  for (final scale in [UiScale.small, UiScale.large, UiScale.xlarge]) {
+    testWidgets('${scale.name}: icons, texts and rows × ${scale.factor(TargetPlatform.macOS)}',
+        (tester) async {
+      final f = scale.factor(TargetPlatform.macOS);
+      await pumpMenu(tester, server(),
+          prefs: {MenuScaleNotifier.prefKey: scale.name});
+      expect(rowHeight(tester, 1), closeTo(28 * f, 0.01));
+      expect(fontSize(tester, 'Parties'), closeTo(13 * f, 0.01));
+      expect(fontSize(tester, 'Favorites'), closeTo(13 * f, 0.01));
+      expect(iconSize(tester, 2, Icons.folder_outlined), closeTo(18 * f, 0.01));
+      expect(iconSize(tester, 2, Icons.arrow_right), closeTo(20 * f, 0.01));
+      expect(iconSize(tester, 1, Icons.star_border), closeTo(16 * f, 0.01));
+      expect(
+          tester.getSize(find.byKey(const ValueKey('menu-header'))).height,
+          closeTo(40 * f, 0.01));
+      expect(tester.takeException(), isNull);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  }
+
+  testWidgets('expanded entries are indented by 16 px × factor per level',
+      (tester) async {
+    for (final (scale, f) in [('normal', 1.0), ('xlarge', 1.5)]) {
+      await pumpMenu(tester, server(),
+          prefs: {MenuScaleNotifier.prefKey: scale});
+      await tester.tap(find.descendant(
+          of: find.byKey(const ValueKey('menu-2')),
+          matching: find.byIcon(Icons.arrow_right)));
+      await pumpFrames(tester);
+      expect(
+          tester.getTopLeft(find.text('Orders')).dx -
+              tester.getTopLeft(find.text('Parties')).dx,
+          closeTo(16 * f, 0.01));
+      await tester.pumpWidget(const SizedBox());
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('automatic: large on touch platforms, normal on the desktop',
+      (tester) async {
+    await pumpMenu(tester, server());
+    final touch = isTouchPlatform(defaultTargetPlatform);
+    expect(fontSize(tester, 'Parties'), touch ? closeTo(16.25, 0.01) : 13);
+    expect(rowHeight(tester, 1), touch ? 44 : 28);
+  }, variant: TargetPlatformVariant.all());
+
+  testWidgets('touch: rows, favorites and header buttons at least 44 px, '
+      'also „Small“', (tester) async {
+    for (final scale in ['small', 'normal']) {
+      await pumpMenu(tester, server(),
+          prefs: {MenuScaleNotifier.prefKey: scale});
+      expect(rowHeight(tester, 1), 44);
+      expect(rowHeight(tester, 2), 44);
+      expect(
+          tester.getSize(find.byKey(const ValueKey('menu-favorites'))).height,
+          greaterThanOrEqualTo(44));
+      expect(
+          tester.getSize(find.byKey(const ValueKey('global-search'))).height,
+          greaterThanOrEqualTo(44));
+      expect(
+          tester.getSize(find.byKey(const ValueKey('menu-star-1'))).height,
+          44);
+      await tester.pumpWidget(const SizedBox());
+    }
+  }, variant: const TargetPlatformVariant(
+      {TargetPlatform.iOS, TargetPlatform.android}));
+
+  testWidgets('the system text scale stays, limited to 2 × in all, without '
+      'overflow', (tester) async {
+    await pumpMenu(tester, server(),
+        prefs: {MenuScaleNotifier.prefKey: 'xlarge'}, textScale: 3);
+    final scaler = MediaQuery.textScalerOf(tester.element(find.text('Parties')));
+    expect(scaler.scale(1) * 1.5, closeTo(2, 0.01));
+    expect(rowHeight(tester, 1), 42);
+    expect(tester.getSize(find.text('Parties')).height,
+        lessThanOrEqualTo(rowHeight(tester, 1)));
+    expect(tester.takeException(), isNull);
+
+    await pumpMenu(tester, server(),
+        prefs: {MenuScaleNotifier.prefKey: 'normal'}, textScale: 1.3);
+    expect(
+        MediaQuery.textScalerOf(tester.element(find.text('Parties'))).scale(1),
+        closeTo(1.3, 0.01));
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('„Appearance…“: the menu changes at once, the size is saved '
+      'when the dialog closes', (tester) async {
+    final container = await pumpMenu(tester, server(),
+        size: const Size(1200, 900));
+    expect(rowHeight(tester, 1), 28);
+    final dialog =
+        showAppearanceDialog(tester.element(find.byType(MenuSidebar)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('menu-scale')), findsOneWidget);
+    expect(find.byKey(const ValueKey('theme-blueOcean')), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('menu-scale-xlarge')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('menu-scale-xlarge')));
+    await tester.pumpAndSettle();
+    expect(container.read(menuScaleProvider), UiScale.xlarge);
+    expect(rowHeight(tester, 1), 42, reason: 'live preview behind the dialog');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(MenuScaleNotifier.prefKey), isNull,
+        reason: 'saved when the dialog closes');
+
+    await tester.tap(find.byKey(const ValueKey('appearance-close')));
+    await tester.pumpAndSettle();
+    await dialog;
+    expect(prefs.getString(MenuScaleNotifier.prefKey), 'xlarge');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('a rebuild (language) keeps the previous menu until the new '
       'one is there', (tester) async {

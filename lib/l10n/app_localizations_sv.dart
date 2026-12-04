@@ -1126,4 +1126,35 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get stopWaiting => 'Sluta vänta';
+
+  @override
+  String get appearance => 'Utseende';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get menuSize => 'Menystorlek';
+
+  @override
+  String get menuSizeAuto => 'Automatisk';
+
+  @override
+  String get menuSizeSmall => 'Liten';
+
+  @override
+  String get menuSizeNormal => 'Normal';
+
+  @override
+  String get menuSizeLarge => 'Stor';
+
+  @override
+  String get menuSizeXLarge => 'Mycket stor';
+
+  @override
+  String get menuSizeHint =>
+      'Automatisk: stor på surfplattor och telefoner, normal på datorn.';
+
+  @override
+  String get controlsSize => 'Storlek på kontrollerna';
 }

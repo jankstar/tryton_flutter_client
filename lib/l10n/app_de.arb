@@ -597,5 +597,15 @@
   "connectionLost": "Die Verbindung wurde während der Verarbeitung unterbrochen. Der Server hat die Aktion möglicherweise ausgeführt – bitte die Daten neu laden, bevor Sie es erneut versuchen.",
   "waitAbandoned": "Warten auf den Server beendet. Er verarbeitet die Anfrage möglicherweise noch; das Ergebnis ist unbekannt – bitte die Daten neu laden.",
   "waitingForServer": "Warten auf den Server … {elapsed}",
-  "stopWaiting": "Nicht mehr warten"
+  "stopWaiting": "Nicht mehr warten",
+  "appearance": "Darstellung",
+  "theme": "Theme",
+  "menuSize": "Menügröße",
+  "menuSizeAuto": "Automatisch",
+  "menuSizeSmall": "Klein",
+  "menuSizeNormal": "Normal",
+  "menuSizeLarge": "Groß",
+  "menuSizeXLarge": "Sehr groß",
+  "menuSizeHint": "Automatisch: groß auf Tablets und Telefonen, normal auf dem Desktop.",
+  "controlsSize": "Größe der Bedienelemente"
 }

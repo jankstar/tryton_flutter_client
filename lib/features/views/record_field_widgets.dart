@@ -23,6 +23,7 @@ import 'record_link.dart' show parseHexColor;
 import 'search_dialog.dart';
 import '../../shared/dialogs/tryton_dialogs.dart';
 import 'form_label_style.dart';
+import '../../core/theme/tryton_sizes.dart';
 
 // Form widgets that work on the record and its field (spec 9.2.4): they
 // format with `field.get`/digits/converter and hand the converted value
@@ -619,11 +620,11 @@ class _RecordMultiSelectionState extends State<RecordMultiSelection> {
                   decoration: InputDecoration(
                     isDense: true,
                     hintText: context.l10n.search,
-                    prefixIcon: const Icon(Icons.search, size: 18),
+                    prefixIcon: Icon(Icons.search, size: TrytonSizes.of(context).icon(18)),
                     suffixIcon: _filter.isEmpty
                         ? null
                         : IconButton(
-                            icon: const Icon(Icons.clear, size: 16),
+                            icon: Icon(Icons.clear, size: TrytonSizes.of(context).icon(16)),
                             onPressed: () => setState(() {
                               _search.clear();
                               _filter = '';
@@ -1079,7 +1080,7 @@ class _RecordDictFieldState extends ConsumerState<RecordDictField> {
               ),
               IconButton(
                 key: ValueKey('dict-remove-$key'),
-                icon: const Icon(Icons.remove_circle_outline, size: 18),
+                icon: Icon(Icons.remove_circle_outline, size: TrytonSizes.of(context).icon(18)),
                 tooltip: l.remove,
                 onPressed: canDelete ? () => _remove(key) : null,
               ),
@@ -1098,7 +1099,7 @@ class _RecordDictFieldState extends ConsumerState<RecordDictField> {
           ),
           IconButton(
             key: ValueKey('dict-add-${a.node.name}'),
-            icon: const Icon(Icons.add, size: 18),
+            icon: Icon(Icons.add, size: TrytonSizes.of(context).icon(18)),
             tooltip: l.addValue,
             onPressed: canCreate ? _add : null,
           ),
@@ -1311,7 +1312,7 @@ class RecordHtmlButton extends ConsumerWidget {
       child: Row(children: [
         TextButton.icon(
           key: ValueKey('html-${args.node.name}'),
-          icon: const Icon(Icons.open_in_new, size: 16),
+          icon: Icon(Icons.open_in_new, size: TrytonSizes.of(context).icon(16)),
           label: Text(args.fd.label),
           onPressed: link(language) == null
               ? null
@@ -1319,7 +1320,7 @@ class RecordHtmlButton extends ConsumerWidget {
         ),
         if (translate && args.record.id >= 0)
           IconButton(
-            icon: const Icon(Icons.translate, size: 18),
+            icon: Icon(Icons.translate, size: TrytonSizes.of(context).icon(18)),
             tooltip: context.l10n.translate,
             onPressed: () async {
               final languages = await translatableLanguages(args.record);

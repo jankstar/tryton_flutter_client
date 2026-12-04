@@ -597,5 +597,15 @@
   "connectionLost": "Forbindelsen blev afbrudt, mens serveren behandlede anmodningen. Serveren kan have udført handlingen – genindlæs dataene, før du prøver igen.",
   "waitAbandoned": "Holdt op med at vente på serveren. Den behandler muligvis stadig anmodningen; resultatet er ukendt – genindlæs dataene.",
   "waitingForServer": "Venter på serveren… {elapsed}",
-  "stopWaiting": "Stop med at vente"
+  "stopWaiting": "Stop med at vente",
+  "appearance": "Udseende",
+  "theme": "Tema",
+  "menuSize": "Menustørrelse",
+  "menuSizeAuto": "Automatisk",
+  "menuSizeSmall": "Lille",
+  "menuSizeNormal": "Normal",
+  "menuSizeLarge": "Stor",
+  "menuSizeXLarge": "Meget stor",
+  "menuSizeHint": "Automatisk: stor på tablets og telefoner, normal på computeren.",
+  "controlsSize": "Størrelse af betjeningselementer"
 }

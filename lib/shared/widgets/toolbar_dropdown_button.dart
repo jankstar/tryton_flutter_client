@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/icons/tryton_icon.dart';
+import '../../core/theme/tryton_sizes.dart';
 import '../../features/actions/action_service.dart';
 import '../../core/screen/screen.dart';
 import '../../core/xml/view_definition.dart';
@@ -120,10 +121,13 @@ class ToolbarDropdownButton extends ConsumerWidget {
   /// The button's icon: the Tryton SVG of [iconName], else [icon].
   Widget _icon(BuildContext context, [Color? color]) {
     final name = iconName;
-    if (name == null) return Icon(icon, color: color);
+    final sizes = TrytonSizes.of(context);
+    if (name == null) {
+      return Icon(icon, color: color, size: sizes.iconOrDefault(24));
+    }
     return TrytonIcon(
       iconName: name,
-      size: IconTheme.of(context).size ?? 24,
+      size: sizes.icon(IconTheme.of(context).size ?? 24),
       color: color ?? IconTheme.of(context).color,
       fallback: icon,
     );
@@ -160,6 +164,7 @@ class ToolbarDropdownButton extends ConsumerWidget {
     // Multiple items → dropdown (actions, then the form buttons)
     return PopupMenuButton<Object>(
       icon: _icon(context),
+      iconSize: TrytonSizes.of(context).iconOrDefault(24),
       tooltip: tooltip,
       position: PopupMenuPosition.under,
       onSelected: (entry) => switch (entry) {
@@ -188,7 +193,8 @@ class ToolbarDropdownButton extends ConsumerWidget {
               value: a,
               enabled: enabled,
               child: Row(children: [
-                Icon(reportEntries ? Icons.open_in_new : icon, size: 16,
+                Icon(reportEntries ? Icons.open_in_new : icon,
+                    size: TrytonSizes.of(ctx).icon(16),
                     color: Theme.of(ctx).colorScheme.onSurface),
                 const SizedBox(width: 8),
                 Expanded(
@@ -203,7 +209,7 @@ class ToolbarDropdownButton extends ConsumerWidget {
                 value: _DirectPrint(a),
                 enabled: enabled,
                 child: Row(children: [
-                  Icon(printIcon, size: 16,
+                  Icon(printIcon, size: TrytonSizes.of(ctx).icon(16),
                       color: Theme.of(ctx).colorScheme.onSurface),
                   const SizedBox(width: 8),
                   Expanded(

@@ -20,6 +20,7 @@ import '../../shared/errors/error_dialogs.dart';
 import '../../core/screen/tryton_url.dart';
 import '../../core/theme/tryton_colors.dart';
 import '../actions/url_opener.dart';
+import 'menu_scale.dart';
 
 // ─── Menu screen (spec 10.1) ──────────────────────────────────────────────────
 
@@ -216,38 +217,45 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
     if (mounted) setState(() {});
   }
 
+  /// Sizes of the menu for the chosen „Menu size“ (set by [build]).
+  MenuMetrics _m = MenuMetrics(1, touch: false);
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final menu = ref.watch(menuScreenProvider);
     final tc = TrytonColors.of(context);
+    final m = _m = MenuMetrics.of(context, ref.watch(menuScaleProvider));
+    final headerButton = BoxConstraints(
+        minWidth: m(28), minHeight: m.touch ? m.rowHeight : m(28));
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          key: const ValueKey('menu-header'),
+          constraints: BoxConstraints(minHeight: m(40)),
+          padding: EdgeInsets.symmetric(horizontal: m(10)),
           color: tc.menuHeaderBackground,
           child: _colored(tc.menuHeaderForeground, Row(children: [
             Expanded(
               child: Text(l.appTitle,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                      fontSize: m(13), fontWeight: FontWeight.w600),
                   overflow: TextOverflow.ellipsis),
             ),
             IconButton(
               key: const ValueKey('global-search'),
-              icon: const Icon(Icons.search, size: 16),
+              icon: Icon(Icons.search, size: m(16)),
               tooltip: '${l.globalSearch} (Ctrl+K)',
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              constraints: headerButton,
               onPressed: () => showGlobalSearch(context, ref),
             ),
             IconButton(
-              icon: const Icon(Icons.refresh, size: 16),
+              icon: Icon(Icons.refresh, size: m(16)),
               tooltip: l.reloadMenu,
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              constraints: headerButton,
               onPressed: () => ref.invalidate(menuScreenProvider),
             ),
           ])),
@@ -286,9 +294,10 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
     );
     // the menu's own background (Blue Ocean: SAO grey), else as it is
     final background = tc.menuBackground;
-    return background == null
+    // the system's text scale stays, menu factor × system scale limited
+    return m.clampTextScale(background == null
         ? column
-        : ColoredBox(color: background, child: column);
+        : ColoredBox(color: background, child: column));
   }
 
   /// Icons and texts of the menu header in the theme's colour; unchanged
@@ -329,6 +338,7 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
   Widget _buildFavorites(TrytonScreen screen) {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
+    final m = _m;
     final favorites = ref.watch(menuFavoritesProvider).value ?? const [];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -336,58 +346,66 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
         InkWell(
           key: const ValueKey('menu-favorites'),
           onTap: () => setState(() => _favoritesOpen = !_favoritesOpen),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: m.minTapHeight),
+            child: Padding(
+            padding: EdgeInsets.fromLTRB(m(8), m(6), m(8), m(6)),
             child: Row(children: [
               Icon(_favoritesOpen ? Icons.arrow_drop_down : Icons.arrow_right,
-                  size: 20, color: TrytonColors.of(context).menuIcon),
-              const Icon(Icons.star, size: 16, color: Colors.amber),
-              const SizedBox(width: 6),
-              Text(l.favorites,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600)),
+                  size: m(20), color: TrytonColors.of(context).menuIcon),
+              Icon(Icons.star, size: m(16), color: Colors.amber),
+              SizedBox(width: m(6)),
+              Flexible(
+                child: Text(l.favorites,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: m(13), fontWeight: FontWeight.w600)),
+              ),
             ]),
-          ),
+          )),
         ),
         if (_favoritesOpen)
           if (favorites.isEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(36, 0, 8, 6),
+              padding: EdgeInsets.fromLTRB(m(36), 0, m(8), m(6)),
               child: Text(l.noFavorites,
-                  style: TextStyle(fontSize: 11, color: cs.outline)),
+                  style: TextStyle(fontSize: m(11), color: cs.outline)),
             )
           else
             for (final f in favorites)
               InkWell(
                 onTap: () =>
                     openMenuEntry(context, ref, screen.model.name, f[0] as int),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(36, 6, 8, 6),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: m.minTapHeight),
+                  child: Padding(
+                  padding: EdgeInsets.fromLTRB(m(36), m(6), m(8), m(6)),
                   child: Row(children: [
                     TrytonIcon(
                         iconName: f.length > 2 ? '${f[2]}' : null,
-                        size: 16,
+                        size: m(16),
                         color: TrytonColors.of(context).menuIcon,
                         fallback: Icons.circle),
-                    const SizedBox(width: 8),
+                    SizedBox(width: m(8)),
                     Expanded(
                       child: Text('${f[1]}',
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13)),
+                          style: TextStyle(fontSize: m(13))),
                     ),
                   ]),
-                ),
+                )),
               ),
         Divider(height: 1, color: TrytonColors.of(context).menuDivider),
       ],
     );
   }
 
-  /// Height of a menu row (was 36 px).
-  static const double _rowHeight = 28;
-
   Widget _row(TrytonScreen screen, Record record, int depth, String? childs) {
     final cs = Theme.of(context).colorScheme;
+    final m = _m;
+    // 28 px at factor 1 (was 36 px), at least 44 px on touch
+    final rowHeight = m.rowHeight;
+    final button = BoxConstraints(minWidth: m(28), minHeight: m(28));
     final l = context.l10n;
     final loaded = record.isLoaded('name');
     final name = loaded ? '${record.values['name'] ?? ''}' : '';
@@ -406,22 +424,21 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
         openMenuEntry(context, ref, screen.model.name, record.id);
       },
       child: Padding(
-        padding: EdgeInsets.only(left: 8 + depth * 16.0, right: 4),
+        padding: EdgeInsets.only(left: m(8) + depth * m(16), right: m(4)),
         child: Row(children: [
-          // compact rows: 28 px, no 48 px tap targets
+          // compact rows: 28 px, no 48 px tap targets (desktop)
           SizedBox(
-            width: 28,
-            height: _rowHeight,
+            width: m(28),
+            height: rowHeight,
             child: hasChildren
                 ? IconButton(
                     padding: EdgeInsets.zero,
-                    constraints:
-                        const BoxConstraints(minWidth: 28, minHeight: 28),
+                    constraints: button,
                     style: IconButton.styleFrom(
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                     icon: Icon(
                         expanded ? Icons.arrow_drop_down : Icons.arrow_right,
-                        size: 20,
+                        size: m(20),
                         color: TrytonColors.of(context).menuIcon.withAlpha(180)),
                     tooltip: expanded ? l.collapse : l.expand,
                     onPressed: () => _toggle(record),
@@ -431,18 +448,18 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
           if (icon is String && icon.isNotEmpty)
             TrytonIcon(
                 iconName: icon,
-                size: 18,
+                size: m(18),
                 color: TrytonColors.of(context).menuIcon.withAlpha(200),
                 fallback: Icons.widgets_outlined)
           else
             Icon(hasChildren ? Icons.folder_outlined : Icons.circle,
-                size: hasChildren ? 18 : 7, color: TrytonColors.of(context).menuIcon.withAlpha(80)),
-          const SizedBox(width: 8),
+                size: hasChildren ? m(18) : m(7), color: TrytonColors.of(context).menuIcon.withAlpha(80)),
+          SizedBox(width: m(8)),
           Expanded(
             child: Text(name,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 13,
+                    fontSize: m(13),
                     color: TrytonColors.of(context).menuText,
                     fontWeight: depth == 0 && hasChildren
                         ? FontWeight.w600
@@ -453,11 +470,13 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
             IconButton(
               key: ValueKey('menu-star-${record.id}'),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              constraints: m.touch
+                  ? BoxConstraints(minWidth: m(28), minHeight: rowHeight)
+                  : button,
               style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               icon: Icon(favorite ? Icons.star : Icons.star_border,
-                  size: 16, color: favorite ? Colors.amber : cs.outline),
+                  size: m(16), color: favorite ? Colors.amber : cs.outline),
               tooltip: favorite ? l.removeFromFavorites : l.addToFavorites,
               onPressed: () => _toggleFavorite(screen, record),
             ),

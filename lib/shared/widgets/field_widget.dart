@@ -15,6 +15,7 @@ import '../utils/number_format_utils.dart';
 import '../utils/symbol_cache.dart' as sym_cache;
 import '../../features/views/form_label_style.dart';
 import 'selection_input.dart';
+import '../../core/theme/tryton_sizes.dart';
 
 /// Renders a Tryton field as the appropriate Flutter widget.
 class FieldWidget extends ConsumerWidget {
@@ -277,10 +278,10 @@ class FieldWidget extends ConsumerWidget {
     // Clear button inside the field — only when onClear is set and value exists
     final clearBtn = (!readOnly && onClear != null && _hasValue(value))
         ? IconButton(
-            icon: const Icon(Icons.close, size: 16),
+            icon: Icon(Icons.close, size: TrytonSizes.of(context).icon(16)),
             tooltip: 'Löschen',
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            constraints: BoxConstraints(minWidth: TrytonSizes.of(context).tapTarget(28), minHeight: TrytonSizes.of(context).tapTarget(28)),
             onPressed: onClear,
           )
         : null;
@@ -496,7 +497,7 @@ class _UnsupportedField extends StatelessWidget {
         labelText: formLabel(context, field.label),
         border: formBorder(context),
         enabled: false,
-        prefixIcon: const Icon(Icons.block, size: 18),
+        prefixIcon: Icon(Icons.block, size: TrytonSizes.of(context).icon(18)),
       ),
       child: Text(
         '${context.l10n.fieldNotSupported} (${field.name}: $kind)',

@@ -13,6 +13,7 @@ import '../../shared/errors/error_dialogs.dart';
 import '../model/model_service.dart';
 import '../../shared/dialogs/tryton_dialogs.dart';
 import '../../shared/widgets/selection_input.dart';
+import '../../core/theme/tryton_sizes.dart';
 import 'form_label_style.dart' show toolbarInputFill;
 
 /// Search bar of a list (spec 8.4, SAO `ScreenContainer`): text with the
@@ -192,11 +193,11 @@ class _SearchBoxState extends ConsumerState<SearchBox> {
             {Key? key, Color? color}) =>
         IconButton(
           key: key,
-          icon: Icon(icon, size: 18, color: color),
+          icon: Icon(icon, size: TrytonSizes.of(context).icon(18), color: color),
           tooltip: tip,
           onPressed: onPressed,
           padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          constraints: BoxConstraints(minWidth: TrytonSizes.of(context).tapTarget(32), minHeight: TrytonSizes.of(context).tapTarget(32)),
         );
     final field = TextField(
       key: const ValueKey('search-text'),
@@ -204,7 +205,7 @@ class _SearchBoxState extends ConsumerState<SearchBox> {
       focusNode: _focus,
       decoration: InputDecoration(
         hintText: l.search,
-        prefixIcon: const Icon(Icons.search, size: 20),
+        prefixIcon: Icon(Icons.search, size: TrytonSizes.of(context).icon(20)),
         suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
           if (hasText)
             button(Icons.clear, l.clearSearch, () {
@@ -226,7 +227,7 @@ class _SearchBoxState extends ConsumerState<SearchBox> {
           if (parser != null && bookmarks.isNotEmpty)
             PopupMenuButton<List<dynamic>>(
               key: const ValueKey('search-bookmarks'),
-              icon: const Icon(Icons.bookmarks_outlined, size: 18),
+              icon: Icon(Icons.bookmarks_outlined, size: TrytonSizes.of(context).icon(18)),
               tooltip: l.bookmarks,
               onSelected: _activateBookmark,
               itemBuilder: (_) => [
@@ -477,7 +478,7 @@ class _FilterDialogState extends State<FilterDialog> {
               key: ValueKey('filter-search-$name-$_generation'),
               decoration: InputDecoration(
                 isDense: true,
-                prefixIcon: const Icon(Icons.search, size: 18),
+                prefixIcon: Icon(Icons.search, size: TrytonSizes.of(context).icon(18)),
                 hintText: context.l10n.search,
               ),
               onChanged: (text) => setState(() => _query[name] = text),

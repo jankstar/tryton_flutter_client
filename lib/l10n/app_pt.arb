@@ -597,5 +597,15 @@
   "connectionLost": "A ligação foi interrompida enquanto o servidor processava o pedido. O servidor pode ter executado a ação – recarregue os dados antes de tentar novamente.",
   "waitAbandoned": "Deixou de esperar pelo servidor. Ele pode ainda estar a processar o pedido; o resultado é desconhecido – recarregue os dados.",
   "waitingForServer": "A aguardar o servidor… {elapsed}",
-  "stopWaiting": "Deixar de esperar"
+  "stopWaiting": "Deixar de esperar",
+  "appearance": "Aparência",
+  "theme": "Tema",
+  "menuSize": "Tamanho do menu",
+  "menuSizeAuto": "Automático",
+  "menuSizeSmall": "Pequeno",
+  "menuSizeNormal": "Normal",
+  "menuSizeLarge": "Grande",
+  "menuSizeXLarge": "Muito grande",
+  "menuSizeHint": "Automático: grande em tablets e telefones, normal no computador.",
+  "controlsSize": "Tamanho dos controles"
 }

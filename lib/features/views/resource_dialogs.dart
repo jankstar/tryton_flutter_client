@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/icons/tryton_icon.dart';
+import '../../core/theme/tryton_sizes.dart';
 import '../../core/l10n/locale_provider.dart';
 import '../../core/model/model.dart' hide TextField;
 import '../../core/rpc/error_processing.dart';
@@ -377,7 +378,7 @@ class AttachmentMenuButton extends ConsumerWidget {
       icon: Badge(
         isLabelVisible: count > 0,
         label: Text('$count'),
-        child: const TrytonIcon(iconName: 'tryton-attach', size: 22, fallback: Icons.attach_file),
+        child: TrytonIcon(iconName: 'tryton-attach', size: TrytonSizes.of(context).icon(22), fallback: Icons.attach_file),
       ),
     );
   }

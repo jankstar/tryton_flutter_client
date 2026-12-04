@@ -19,6 +19,7 @@ import 'record_link.dart';
 import 'record_many2one.dart';
 import 'record_widget_values.dart';
 import '../../core/theme/tryton_colors.dart';
+import '../../core/theme/tryton_sizes.dart';
 import 'form_label_style.dart';
 import '../../shared/widgets/overflow_list_button.dart';
 
@@ -617,7 +618,7 @@ class _RecordFormState extends State<RecordForm> {
           padding: const EdgeInsets.only(top: 12),
           child: IconButton(
             key: ValueKey('translate-${node.name}'),
-            icon: const Icon(Icons.translate, size: 18),
+            icon: Icon(Icons.translate, size: TrytonSizes.of(context).icon(18)),
             tooltip: context.l10n.translate,
             onPressed: () => _translate(node, fd.type == 'text'),
           ),
@@ -842,7 +843,7 @@ class _RecordFormState extends State<RecordForm> {
                 Tab(
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     if (p.icon != null) ...[
-                      TrytonIcon(iconName: p.icon, size: 16),
+                      TrytonIcon(iconName: p.icon, size: TrytonSizes.of(context).icon(16)),
                       const SizedBox(width: 6),
                     ],
                     Text(_pageLabel(p)),
@@ -1020,6 +1021,13 @@ class RecordButton extends StatelessWidget {
     final states = statesOf(node, record);
     if (states.invisible) return const SizedBox.shrink();
     final cs = Theme.of(context).colorScheme;
+    final sizes = TrytonSizes.of(context);
+    // larger controls: the button grows (touch: at least 44 px high);
+    // the theme's own style at the normal size
+    final style = sizes.scaled
+        ? OutlinedButton.styleFrom(
+            minimumSize: Size(64 * sizes.factor, sizes.tapTarget(40)))
+        : null;
     final disabled = states.readonly ||
         (!node.isInstance && _parentModified(record)) ||
         record.group.rootGroup.revision != null ||
@@ -1045,9 +1053,10 @@ class RecordButton extends StatelessWidget {
     // instead of overflowing
     return ShrinkToFit(child: iconName != null && iconName.isNotEmpty
         ? OutlinedButton.icon(
+            style: style,
             icon: TrytonIcon(
               iconName: iconName,
-              size: 16,
+              size: sizes.icon(16),
               color: disabled ? cs.onSurface.withAlpha(97) : cs.primary,
               fallback: Icons.play_circle_outline,
             ),
@@ -1055,6 +1064,7 @@ class RecordButton extends StatelessWidget {
             onPressed: disabled ? null : press,
           )
         : OutlinedButton(
+            style: style,
             onPressed: disabled ? null : press,
             child: text,
           ));
@@ -1505,7 +1515,7 @@ class _GroupExpanderState extends State<_GroupExpander> {
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(children: [
               Icon(_expanded ? Icons.expand_more : Icons.chevron_right,
-                  size: 20, color: cs.primary),
+                  size: TrytonSizes.of(context).icon(20), color: cs.primary),
               const SizedBox(width: 4),
               Flexible(
                 child: Text(widget.title,
@@ -1529,6 +1539,11 @@ const double _fieldGap = 4;
 
 ThemeData compactFormTheme(ThemeData theme) {
   final text = theme.textTheme;
+  // the size of the controls: inputs of [TrytonSizes.fieldHeight] (the
+  // padding grows), their buttons and the icons of icon buttons; the
+  // normal size keeps the values of before
+  final sizes = theme.extension<TrytonSizes>() ?? TrytonSizes.normal;
+  final fieldButton = sizes.tapTarget(32);
   // the values in the colour of the theme (SAO #555), else unchanged
   final value = theme.extension<TrytonColors>()?.valueColor;
   return theme.copyWith(
@@ -1539,12 +1554,21 @@ ThemeData compactFormTheme(ThemeData theme) {
     ),
     inputDecorationTheme: theme.inputDecorationTheme.copyWith(
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      contentPadding: EdgeInsets.symmetric(
+          horizontal: 10, vertical: 8 + (sizes.fieldHeight - 40) / 2),
       // the buttons of many2one fields without the 48 px tap target (one
       // height for all single-line inputs)
-      prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-      suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      prefixIconConstraints:
+          BoxConstraints(minWidth: fieldButton, minHeight: fieldButton),
+      suffixIconConstraints:
+          BoxConstraints(minWidth: fieldButton, minHeight: fieldButton),
     ),
+    // icon buttons without their own icon size (date, colour, …)
+    iconButtonTheme: sizes.scaled
+        ? IconButtonThemeData(
+            style: IconButton.styleFrom(iconSize: sizes.icon(24))
+                .merge(theme.iconButtonTheme.style))
+        : null,
     // checkboxes 40 px like the inputs (no 48 px tap target)
     checkboxTheme: theme.checkboxTheme
         .copyWith(materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),

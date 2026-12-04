@@ -23,6 +23,7 @@ import 'tree_view.dart';
 import 'wizard_widget.dart' show wizardInvalidTexts;
 import '../../shared/dialogs/tryton_dialogs.dart';
 import '../../core/theme/tryton_colors.dart';
+import '../../core/theme/tryton_sizes.dart';
 import 'record_menu.dart' show ToolbarButtonGroup, positionPill;
 import 'form_label_style.dart' show toolbarInputFill;
 
@@ -583,7 +584,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
   /// with the text. Active like „Add“.
   Widget _buildAddEntry({required bool enabled, double width = 180}) => SizedBox(
         width: width,
-        height: 32,
+        height: TrytonSizes.of(context).headerButton,
         child: Autocomplete<Map<String, dynamic>>(
           displayStringForOption: (o) => '${o['name'] ?? ''}',
           optionsBuilder: (value) =>
@@ -865,7 +866,10 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
       // like the top bar: as many buttons from the left as fit, the
       // others in the „More“ menu at the right end – none moves within
       // the header (decision 2026-11-22)
-      const buttonWidth = 32.0, groupGap = 4.0, positionWidth = 64.0;
+      final sizes = TrytonSizes.of(context);
+      final buttonWidth = sizes.headerButton,
+          positionWidth = 64 * sizes.factor;
+      const groupGap = 4.0;
       double extent(List<(String, IconData, String, VoidCallback?, bool)> list) =>
           [for (final i in list) i.$1 == 'position' ? positionWidth : buttonWidth]
               .fold(0.0, (a, b) => a + b) +
@@ -934,7 +938,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
                     ToolbarButtonGroup(
                       key: ValueKey('x2m-group-${run.first.$1}'),
                       margin: const EdgeInsets.symmetric(horizontal: 2),
-                      buttonSize: const Size(32, 32),
+                      buttonSize: Size.square(sizes.headerButton),
                       children: [for (final item in run) button(item)],
                     ),
                 ]),
@@ -944,7 +948,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
           if (more.isNotEmpty)
             PopupMenuButton<VoidCallback>(
               key: const ValueKey('x2m-more'),
-              icon: const Icon(Icons.more_vert, size: 16),
+              icon: Icon(Icons.more_vert, size: sizes.icon(16)),
               tooltip: l.x2mMore,
               padding: EdgeInsets.zero,
               onSelected: (action) => action(),
@@ -956,7 +960,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
                     enabled: onPressed != null,
                     child: ListTile(
                       dense: true,
-                      leading: Icon(icon, size: 18),
+                      leading: Icon(icon, size: sizes.icon(18)),
                       title: Text(tip),
                     ),
                   ),
@@ -1328,12 +1332,14 @@ class _TBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sizes = TrytonSizes.of(context);
     final button = IconButton(
-      icon: Icon(icon, size: 16, color: color),
+      icon: Icon(icon, size: sizes.icon(16), color: color),
       tooltip: tip,
       onPressed: onPressed,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      constraints: BoxConstraints(
+          minWidth: sizes.headerButton, minHeight: sizes.headerButton),
     );
     // filled buttons on the header (Blue Ocean, SAO #B4CEFD); else plain
     final tc = TrytonColors.of(context);

@@ -1123,4 +1123,35 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get stopWaiting => 'Przestań czekać';
+
+  @override
+  String get appearance => 'Wygląd';
+
+  @override
+  String get theme => 'Motyw';
+
+  @override
+  String get menuSize => 'Rozmiar menu';
+
+  @override
+  String get menuSizeAuto => 'Automatyczny';
+
+  @override
+  String get menuSizeSmall => 'Mały';
+
+  @override
+  String get menuSizeNormal => 'Normalny';
+
+  @override
+  String get menuSizeLarge => 'Duży';
+
+  @override
+  String get menuSizeXLarge => 'Bardzo duży';
+
+  @override
+  String get menuSizeHint =>
+      'Automatyczny: duży na tabletach i telefonach, normalny na komputerze.';
+
+  @override
+  String get controlsSize => 'Rozmiar elementów sterujących';
 }

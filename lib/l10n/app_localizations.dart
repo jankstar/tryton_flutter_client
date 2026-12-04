@@ -2179,6 +2179,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop waiting'**
   String get stopWaiting;
+
+  /// User menu entry and dialog title: theme and menu size (local settings)
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// Appearance dialog: heading of the theme choice
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// Appearance dialog: heading of the menu size choice (icons and texts of the sidebar menu)
+  ///
+  /// In en, this message translates to:
+  /// **'Menu size'**
+  String get menuSize;
+
+  /// Menu size: large on touch devices, normal on the desktop
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get menuSizeAuto;
+
+  /// Menu size level (factor 0.9)
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get menuSizeSmall;
+
+  /// Menu size level (factor 1.0, the default look)
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get menuSizeNormal;
+
+  /// Menu size level (factor 1.25)
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get menuSizeLarge;
+
+  /// Menu size level (factor 1.5)
+  ///
+  /// In en, this message translates to:
+  /// **'Very large'**
+  String get menuSizeXLarge;
+
+  /// Appearance dialog: explains the automatic menu size
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic: large on tablets and phones, normal on the desktop.'**
+  String get menuSizeHint;
+
+  /// Appearance dialog: heading of the size of icons and buttons in forms, lists and toolbars
+  ///
+  /// In en, this message translates to:
+  /// **'Size of the controls'**
+  String get controlsSize;
 }
 
 class _AppLocalizationsDelegate

@@ -11,6 +11,7 @@ import 'core/l10n/locale_provider.dart';
 import 'core/rpc/reauth_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_provider.dart';
+import 'core/theme/tryton_sizes.dart';
 import 'features/auth/auth_provider.dart';
 import 'features/auth/session_bootstrap.dart';
 import 'features/notifications/notifications.dart' show rootMessengerKey;
@@ -136,7 +137,9 @@ class _TrytonFlutterClientAppState extends ConsumerState<TrytonFlutterClientApp>
         // flutter_quill (richtext widget)
         FlutterQuillLocalizations.delegate,
       ],
-      theme: currentTheme.buildThemeData(),
+      // the size of the controls (forms, lists, toolbars) as TrytonSizes
+      theme: withTrytonSizes(
+          currentTheme.buildThemeData(), ref.watch(controlsScaleProvider)),
       themeMode: ThemeMode.light,
       routerConfig: _router,
       // Writing direction of the user's language; the wait indicator of

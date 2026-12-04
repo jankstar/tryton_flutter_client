@@ -30,6 +30,7 @@ import '../../core/l10n/locale_provider.dart';
 import 'email_dialog.dart';
 import '../actions/url_opener.dart';
 import '../../core/theme/tryton_colors.dart';
+import '../../core/theme/tryton_sizes.dart';
 import 'chat_panel.dart';
 
 /// Server-driven form – loads the view definition via
@@ -842,6 +843,10 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
       // the toolbar follows the width of the tab (SAO hidden-xs/-sm)
       child: LayoutBuilder(builder: (context, box) => Scaffold(
       appBar: AppBar(
+        // the band grows with the size of the controls
+        toolbarHeight: TrytonSizes.of(context).scaled
+            ? TrytonSizes.of(context).toolbarHeight
+            : null,
         backgroundColor: TrytonColors.of(context).headerBackground,
         foregroundColor: TrytonColors.of(context).headerForeground,
         scrolledUnderElevation: 0,
@@ -879,7 +884,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
                     .clamp(0, double.infinity)),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: Row(mainAxisSize: MainAxisSize.min, children: adaptiveToolbar(box.maxWidth, actions: actions, [
+              child: Row(mainAxisSize: MainAxisSize.min, children: adaptiveToolbar(box.maxWidth, actions: actions, sizes: TrytonSizes.of(context), [
           // The bar of SAO (`tab.js` `menu_def`), the same for list and
           // form: switch · previous · position · next | new · save ·
           // reload | attachment · note · chat | action · relate · report ·
@@ -893,7 +898,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
             child: IconButton(
               icon: TrytonIcon(
                 iconName: 'tryton-switch',
-                size: 20,
+                size: TrytonSizes.of(context).icon(20),
                 color: actions[RecordAction.switchView] == null
                     ? Theme.of(context).disabledColor
                     : TrytonColors.of(context).toolbarIcon,
@@ -906,20 +911,20 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
           ToolbarSlot(group: ToolbarGroup.navigation, actions: const [RecordAction.previous], KeyedSubtree(
             key: const ValueKey('toolbar-previous'),
             child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios, size: 16),
+              icon: Icon(Icons.arrow_back_ios, size: TrytonSizes.of(context).icon(16)),
               tooltip: context.l10n.previousRecord,
               onPressed: hasPrev ? () => _navigate(next: false) : null,
             ),
           )),
           // the position between previous and next (SAO status label)
-          ToolbarSlot(group: ToolbarGroup.navigation, width: toolbarPositionWidth, KeyedSubtree(
+          ToolbarSlot(group: ToolbarGroup.navigation, width: TrytonSizes.of(context).positionWidth, KeyedSubtree(
             key: const ValueKey('toolbar-position'),
             child: toolbarPosition(context, _screen.statusText),
           )),
           ToolbarSlot(group: ToolbarGroup.navigation, actions: const [RecordAction.next], KeyedSubtree(
             key: const ValueKey('toolbar-next'),
             child: IconButton(
-              icon: const Icon(Icons.arrow_forward_ios, size: 16),
+              icon: Icon(Icons.arrow_forward_ios, size: TrytonSizes.of(context).icon(16)),
               tooltip: context.l10n.nextRecord,
               onPressed: hasNext ? () => _navigate(next: true) : null,
             ),
@@ -939,7 +944,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
             key: const ValueKey('toolbar-save'),
             child: IconButton(
               icon: _saving
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? SizedBox.square(dimension: TrytonSizes.of(context).icon(16), child: const CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.save),
               tooltip: l.save,
               onPressed: _saving ||

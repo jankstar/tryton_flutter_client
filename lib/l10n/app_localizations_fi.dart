@@ -1125,4 +1125,35 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get stopWaiting => 'Lopeta odotus';
+
+  @override
+  String get appearance => 'Ulkoasu';
+
+  @override
+  String get theme => 'Teema';
+
+  @override
+  String get menuSize => 'Valikon koko';
+
+  @override
+  String get menuSizeAuto => 'Automaattinen';
+
+  @override
+  String get menuSizeSmall => 'Pieni';
+
+  @override
+  String get menuSizeNormal => 'Normaali';
+
+  @override
+  String get menuSizeLarge => 'Suuri';
+
+  @override
+  String get menuSizeXLarge => 'Hyvin suuri';
+
+  @override
+  String get menuSizeHint =>
+      'Automaattinen: suuri tableteilla ja puhelimilla, normaali tietokoneella.';
+
+  @override
+  String get controlsSize => 'Säätimien koko';
 }
