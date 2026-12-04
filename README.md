@@ -151,6 +151,8 @@ Authorization: Session base64(login:user_id:token)
 {"id": 1, "method": "model.party.party.search_read", "params": [[], 0, 10, null, ["name"], {…context}]}
 ```
 
+Like the Python client, answers are accepted gzip-compressed (`Accept-Encoding: gzip`) and request bodies above 1400 bytes are sent gzip-compressed once logged in (`Content-Encoding: gzip`; not for login, version and database list, not in the web build).
+
 Tryton types are encoded with `__class__` (`datetime` in UTC, `date`, `time`, `timedelta`, `Decimal`, `bytes`). Handled errors: `UserError`, `UserWarning`, `ConcurrencyException`, `LoginException`, 401 (re-login), 503 (retry).
 
 ### Long server calls

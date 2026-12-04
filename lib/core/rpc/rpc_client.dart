@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show HandshakeException, HttpException;
+import 'dart:io' show HandshakeException, HttpException, gzip;
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 
 import '../serialization/tryton_serializer.dart';
 import 'reauth_service.dart';
@@ -51,6 +52,18 @@ class RpcClient {
   /// database list): an address that accepts the connection but never
   /// answers must not hang the login screen.
   static const serverCallTimeout = Duration(seconds: 30);
+
+  /// Request bodies larger than this are sent gzip-compressed when a
+  /// session is set (Python `jsonrpc.Transport.encode_threshold`: 1400
+  /// bytes, the common MTU; trytond decodes them only for a logged-in
+  /// user). Responses: the HTTP client sends `Accept-Encoding: gzip` and
+  /// unpacks them itself.
+  static const encodeThreshold = 1400;
+
+  /// Whether large request bodies are compressed: not on the web (the
+  /// browser's request stays unchanged).
+  @visibleForTesting
+  static bool compressRequests = !kIsWeb;
 
   /// The requests being waited for (wait indicator, spec T1).
   final RpcActivityMonitor activity = RpcActivityMonitor();
@@ -125,6 +138,7 @@ class RpcClient {
       if (hit != null) return _decodeBody(hit, 200);
     }
 
+    final compressed = _compress(method, body);
     var attempts503 = 0;
     var reAuthed = false;
     final background = isBackgroundMethod(method);
@@ -138,8 +152,18 @@ class RpcClient {
         try {
           response = await _dio.post<String>(
             url,
-            data: body,
-            options: _options,
+            // a stream sends the gzip bytes unchanged (a new one per
+            // attempt: 503 and re-login send the request again)
+            data: compressed == null
+                ? body
+                : Stream<List<int>>.value(compressed),
+            options: compressed == null
+                ? _options
+                : _options.copyWith(headers: {
+                    ..._options.headers!,
+                    'Content-Encoding': 'gzip',
+                    'Content-Length': compressed.length,
+                  }),
             cancelToken: cancel,
           );
         } finally {
@@ -176,6 +200,20 @@ class RpcClient {
         throw _networkError(e);
       }
     }
+  }
+
+  /// The gzip bytes of [body] when it is to be compressed (Python
+  /// `encode_threshold`): a session is set, the body is larger than
+  /// [encodeThreshold] and the method needs no login-free endpoint
+  /// (`common.*`: login, version, database list – the server decodes gzip
+  /// only for a logged-in user); else null (sent as text).
+  Uint8List? _compress(String method, String body) {
+    if (!compressRequests || auth == null || method.startsWith('common.')) {
+      return null;
+    }
+    final bytes = utf8.encode(body);
+    if (bytes.length <= encodeThreshold) return null;
+    return Uint8List.fromList(gzip.encode(bytes));
   }
 
   /// Wait time before retry number [retry] (1-based) after HTTP 503:
