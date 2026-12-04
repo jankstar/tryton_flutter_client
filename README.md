@@ -79,6 +79,19 @@ flutter build ios
 flutter build apk
 ```
 
+### Flutter version and `material_ui`
+
+The client is built and released with Flutter 3.50.1 (`FLUTTER_VERSION` in `.github/workflows/release.yml`).
+
+Since Flutter 3.47, `package:flutter/material.dart` and the Material/Cupertino localization delegates of `flutter_localizations` are deprecated in favour of the separate packages [`material_ui`](https://pub.dev/packages/material_ui) and [`cupertino_ui`](https://pub.dev/packages/cupertino_ui). These packages are copies of the libraries with their own classes (`ThemeData`, `MaterialApp`, `MaterialLocalizations`, …), so an app and the packages it uses have to switch together. `flutter_quill` (rich text fields) does not support `material_ui` yet, and the `go_router` and `flutter_riverpod` versions in use do not either.
+
+Until `flutter_quill` supports it, the client therefore keeps using `package:flutter/material.dart`:
+
+- every Material import, and every use of the deprecated delegates, carries `// ignore: deprecated_member_use` on the line above, so other deprecations are still reported;
+- the generated localization files get `// ignore_for_file: deprecated_member_use` through the `header` option in `l10n.yaml`.
+
+New files that import `package:flutter/material.dart` need the same comment above the import. The migration (upgrade `go_router` to ≥ 18 and `flutter_riverpod` to 3, add `material_ui`/`cupertino_ui`, replace the imports) is planned for when `flutter_quill` supports `material_ui`.
+
 ## Tests
 
 ```bash

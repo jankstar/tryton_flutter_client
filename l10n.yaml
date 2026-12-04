@@ -2,3 +2,8 @@ arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
+# The generated delegates list refers to GlobalMaterialLocalizations /
+# GlobalCupertinoLocalizations of flutter_localizations, deprecated since
+# Flutter 3.47 in favour of material_ui / cupertino_ui; the app stays on
+# package:flutter/material.dart until flutter_quill supports material_ui.
+header: "// ignore_for_file: deprecated_member_use"

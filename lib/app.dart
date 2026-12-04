@@ -1,5 +1,6 @@
 import 'dart:async';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_quill/flutter_quill.dart' show FlutterQuillLocalizations;
@@ -131,8 +132,10 @@ class _TrytonFlutterClientAppState extends ConsumerState<TrytonFlutterClientApp>
       supportedLocales: supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
+        // ignore: deprecated_member_use
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
+        // ignore: deprecated_member_use
         GlobalCupertinoLocalizations.delegate,
         // flutter_quill (richtext widget)
         FlutterQuillLocalizations.delegate,

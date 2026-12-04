@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 /// The „all entries“ button of a row of tabs that does not fit (the shell's

@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_svg/flutter_svg.dart';

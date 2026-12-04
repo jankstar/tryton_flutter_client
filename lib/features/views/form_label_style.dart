@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 // Label style of the form fields (spec 9.2.2, decision 2026-11-09):
