@@ -78,7 +78,7 @@ class FileActions {
 
 /// Size like Python `common.humanize(size, 'B')`: `950B`, `1.2kB`,
 /// `3MB` (decimal units, at most 2 decimals).
-String humanSize(num size) {
+String humanSize(num size, {String decimalPoint = '.'}) {
   const units = ['', 'k', 'M', 'G', 'T', 'P'];
   var value = size.toDouble();
   var unit = 0;
@@ -88,6 +88,9 @@ String humanSize(num size) {
   }
   final text = value == value.roundToDouble()
       ? value.toInt().toString()
-      : value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+      : value
+          .toStringAsFixed(2)
+          .replaceFirst(RegExp(r'\.?0+$'), '')
+          .replaceFirst('.', decimalPoint);
   return '$text${units[unit]}B';
 }

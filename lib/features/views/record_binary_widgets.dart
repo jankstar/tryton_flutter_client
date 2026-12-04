@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
 
 import '../../core/icons/tryton_icon.dart';
@@ -9,6 +10,7 @@ import '../../core/l10n/locale_provider.dart';
 import '../../core/model/model.dart' hide TextField;
 import '../../core/serialization/tryton_serializer.dart';
 import '../../shared/utils/file_actions.dart';
+import '../auth/user_preferences_provider.dart' show numberLocaleProvider;
 import 'record_field_widgets.dart';
 import '../../shared/errors/error_dialogs.dart';
 import '../../core/theme/tryton_sizes.dart';
@@ -29,38 +31,127 @@ Uint8List? binaryBytes(dynamic value) => switch (value) {
       _ => null,
     };
 
+/// A binary field of a record with its filename field (Python
+/// `BinaryMixin` without the widget): size, content and the file
+/// actions, shared by the form widgets and the list cells (`TreeView`).
+class BinaryValue {
+  BinaryValue(this.record, this.field,
+      {Object? filenameAttr, required this.fallbackName})
+      : filenameName = _name(filenameAttr) ??
+            _name(field.description['filename']);
+
+  final Record record;
+  final Field field;
+
+  /// Name of the file without a filename field: the field's label.
+  final String fallbackName;
+
+  /// The field holding the file name (`filename` attribute), or null.
+  final String? filenameName;
+
+  static String? _name(Object? f) => f is String && f.isNotEmpty ? f : null;
+
+  Field? get filenameField =>
+      filenameName == null ? null : record.model.fields[filenameName];
+
+  String? get filename {
+    final v = filenameField?.get(record);
+    return v is String && v.isNotEmpty ? v : null;
+  }
+
+  /// Size of the value (`get_size`), 0 without a file.
+  int get size {
+    final f = field;
+    final s = f is BinaryField ? f.getSize(record) : null;
+    return s is int ? s : 0;
+  }
+
+  /// The content, read separately (only this record and field) when only
+  /// the size is loaded.
+  Future<Uint8List?> data() async {
+    final f = field;
+    final value = f is BinaryField ? await f.getData(record) : f.get(record);
+    return binaryBytes(value);
+  }
+
+  /// The filename field loaded (a list may show the binary column only).
+  Future<void> _loadFilename() async {
+    final name = filenameName;
+    if (name != null &&
+        record.id >= 0 &&
+        record.model.fields.containsKey(name) &&
+        !record.isLoaded(name)) {
+      await record.load(name, processException: false);
+    }
+  }
+
+  /// „Save As…“ with the file name of the filename field.
+  Future<void> saveAs() async {
+    await _loadFilename();
+    final bytes = await data();
+    if (bytes == null) return;
+    await FileActions.instance.save(filename ?? fallbackName, bytes);
+  }
+
+  /// „Open…“: written to a temporary file with its name (and extension)
+  /// and opened with the system's program (mobile: shared).
+  Future<void> openFile() async {
+    await _loadFilename();
+    final bytes = await data();
+    if (bytes == null) return;
+    final path =
+        await FileActions.instance.writeTemp(filename ?? fallbackName, bytes);
+    await FileActions.instance.open(path);
+  }
+
+  /// „Select…“: the file becomes the value ([onValue]), its name the
+  /// filename field.
+  Future<void> select(void Function(dynamic value) onValue,
+      {bool images = false}) async {
+    final files = await FileActions.instance.pick(images: images);
+    if (files.isEmpty) return;
+    final file = files.first;
+    final f = filenameField;
+    if (f != null) await f.setClient(record, file.name);
+    onValue(TrytonBytes(file.bytes));
+  }
+
+  /// „Clear“: value and filename.
+  Future<void> clear(void Function(dynamic value) onValue) async {
+    final f = filenameField;
+    if (f != null) await f.setClient(record, null);
+    onValue(null);
+  }
+}
+
+/// [humanSize] with the decimal point of the user's language
+/// (`preferences.locale`, like Python `locale.localize`).
+String localizedSize(BuildContext context, num size) {
+  final point = ProviderScope.containerOf(context, listen: false)
+          .read(numberLocaleProvider)
+          ?.decimalPoint ??
+      '.';
+  return humanSize(size, decimalPoint: point);
+}
+
 /// Shared actions of the binary widgets (Python `BinaryMixin`).
 mixin _BinaryActions<T extends StatefulWidget> on State<T> {
   RecordFieldArgs get args;
 
-  String? get _filenameName {
-    final f = args.node.filename ?? args.field.description['filename'];
-    return f is String && f.isNotEmpty ? f : null;
-  }
+  BinaryValue get _value => BinaryValue(args.record, args.field,
+      filenameAttr: args.node.filename, fallbackName: args.fd.name);
 
-  Field? get _filenameField =>
-      _filenameName == null ? null : args.record.model.fields[_filenameName];
+  String? get _filenameName => _value.filenameName;
 
-  String? get filename {
-    final v = _filenameField?.get(args.record);
-    return v is String && v.isNotEmpty ? v : null;
-  }
+  Field? get _filenameField => _value.filenameField;
+
+  String? get filename => _value.filename;
 
   /// Size of the value (`get_size`).
-  int get size {
-    final field = args.field;
-    final s = field is BinaryField ? field.getSize(args.record) : null;
-    return s is int ? s : 0;
-  }
+  int get size => _value.size;
 
   /// The content, read separately when only the size is loaded.
-  Future<Uint8List?> data() async {
-    final field = args.field;
-    final value = field is BinaryField
-        ? await field.getData(args.record)
-        : field.get(args.record);
-    return binaryBytes(value);
-  }
+  Future<Uint8List?> data() => _value.data();
 
   Future<void> run(Future<void> Function() action) async {
     try {
@@ -72,41 +163,17 @@ mixin _BinaryActions<T extends StatefulWidget> on State<T> {
   }
 
   /// „Select…“: the file becomes the value, its name the filename field.
-  Future<void> select({bool images = false}) => run(() async {
-        final files = await FileActions.instance.pick(images: images);
-        if (files.isEmpty) return;
-        final file = files.first;
-        final filenameField = _filenameField;
-        if (filenameField != null) {
-          await filenameField.setClient(args.record, file.name);
-        }
-        args.onValue(TrytonBytes(file.bytes));
-      });
+  Future<void> select({bool images = false}) =>
+      run(() => _value.select(args.onValue, images: images));
 
   /// „Save As…“.
-  Future<void> saveAs() => run(() async {
-        final bytes = await data();
-        if (bytes == null) return;
-        await FileActions.instance.save(filename ?? args.fd.name, bytes);
-      });
+  Future<void> saveAs() => run(_value.saveAs);
 
   /// „Open…“ (with a filename: written to a temporary file and opened).
-  Future<void> openFile() => run(() async {
-        final bytes = await data();
-        if (bytes == null) return;
-        final path = await FileActions.instance
-            .writeTemp(filename ?? args.fd.name, bytes);
-        await FileActions.instance.open(path);
-      });
+  Future<void> openFile() => run(_value.openFile);
 
   /// „Clear“: value and filename.
-  Future<void> clear() => run(() async {
-        final filenameField = _filenameField;
-        if (filenameField != null) {
-          await filenameField.setClient(args.record, null);
-        }
-        args.onValue(null);
-      });
+  Future<void> clear() => run(() => _value.clear(args.onValue));
 
   Widget toolButton(IconData icon, String iconName, String tip,
           VoidCallback? onPressed,
@@ -189,7 +256,7 @@ class _RecordBinaryFieldState extends State<RecordBinaryField>
           ),
         Expanded(
           flex: showName ? 0 : 1,
-          child: Text(humanSize(size),
+          child: Text(localizedSize(context, size),
               key: ValueKey('binary-size-${args.node.name}'),
               textAlign: TextAlign.end),
         ),
@@ -277,7 +344,8 @@ Widget documentPreview(Uint8List bytes, {required String keyName}) => isPdf(byte
     : Image.memory(bytes,
         key: ValueKey('document-image-$keyName'),
         fit: BoxFit.contain,
-        errorBuilder: (_, _, _) => Center(child: Text(humanSize(bytes.length))));
+        errorBuilder: (context, _, _) =>
+            Center(child: Text(localizedSize(context, bytes.length))));
 
 class RecordDocumentField extends StatefulWidget {
   final RecordFieldArgs args;

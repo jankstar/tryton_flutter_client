@@ -28,6 +28,7 @@ import '../auth/user_preferences_provider.dart';
 import '../model/field_definition.dart';
 import '../model/model_service.dart';
 import '../shell/tab_manager.dart';
+import 'record_binary_widgets.dart' show BinaryValue, localizedSize;
 import 'record_cells.dart';
 import 'record_form.dart';
 import 'record_link.dart' show parseHexColor;
@@ -1805,6 +1806,9 @@ class _TreeViewState extends ConsumerState<TreeView> {
       decoration: marked ? TextDecoration.lineThrough : null,
       decorationColor: marked ? cs.error : null,
     );
+    if (field is BinaryField && (c.widget ?? fd?.type) == 'binary') {
+      return _binaryCell(record, c, field, textStyle);
+    }
     Widget value;
     switch (c.widget ?? fd?.type) {
       case 'boolean':
@@ -1843,6 +1847,81 @@ class _TreeViewState extends ConsumerState<TreeView> {
       ...suffixes,
     ]);
   }
+
+  /// Binary column (Python list_gtk `Binary`, `_BinaryOpen`/`_BinarySave`/
+  /// `_BinarySelect`; SAO `BinaryColumn`): the size like `common.humanize`
+  /// (empty without a file); before it Open (only with a `filename`
+  /// attribute and a file name), after it Save As (only with a file) and,
+  /// in editable lists unless readonly, Select (only without a file).
+  /// Hidden by the field's `invisible` state. The content is read only for
+  /// the clicked record; the icons neither select nor open the row.
+  Widget _binaryCell(
+      Record record, TreeColumn c, BinaryField field, TextStyle style) {
+    field.setState(record);
+    final states = field.stateAttrs(record);
+    if (PYSONEvaluator.truthy(states['invisible'])) return const SizedBox.shrink();
+    final binary = BinaryValue(record, field,
+        filenameAttr: c.attrs['filename'], fallbackName: c.label);
+    final filenameName = binary.filenameName;
+    if (filenameName != null && !record.isLoaded(filenameName)) {
+      _ensureField(record, filenameName);
+    }
+    final size = binary.size;
+    final l = context.l10n;
+    final readonly = c.readonly ?? PYSONEvaluator.truthy(states['readonly']);
+    final id = '${record.id}-${c.key}';
+    return Row(children: [
+      if (filenameName != null && size > 0 && binary.filename != null)
+        _binaryIcon('binary-open-$id', 'tryton-open', Icons.open_in_new,
+            l.openFile, binary.openFile),
+      Expanded(
+        child: Text(
+          size > 0 ? localizedSize(context, size) : '',
+          key: ValueKey(_key('binary-size-$id')),
+          textAlign: TextAlign.end,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+      ),
+      if (size > 0)
+        _binaryIcon('binary-save-$id', 'tryton-download', Icons.download,
+            l.saveAs, binary.saveAs),
+      if (size == 0 && _editableView && !readonly)
+        _binaryIcon('binary-select-$id', 'tryton-search', Icons.search,
+            l.selectFile,
+            () => binary.select((v) => field.setClient(record, v))),
+    ]);
+  }
+
+  /// An icon of a binary cell: a press neither selects nor opens the row
+  /// (like the relation links); errors are shown.
+  Widget _binaryIcon(String key, String iconName, IconData fallback,
+          String tip, Future<void> Function() action) =>
+      Tooltip(
+        message: tip,
+        child: _CellLink(
+          key: ValueKey(_key(key)),
+          onDown: () => _linkHit = true,
+          onOpen: () async {
+            try {
+              await action();
+            } catch (e) {
+              if (mounted) await showErrorDialog(context, e);
+            }
+            if (mounted) setState(() {});
+          },
+          builder: (_) => SizedBox(
+            width: _sizes.tapTarget(22),
+            child: Center(
+              child: TrytonIcon(
+                  iconName: iconName,
+                  size: _sizes.icon(16),
+                  fallback: fallback),
+            ),
+          ),
+        ),
+      );
 
   /// Editor of the edited row: the form widget of the field (one-cell
   /// form on the record, on_change and states like in forms).
