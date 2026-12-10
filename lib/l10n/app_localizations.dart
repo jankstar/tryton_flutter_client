@@ -2288,6 +2288,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not check for updates'**
   String get updateCheckFailed;
+
+  /// Small button „▾ more“ in a multi-line text that goes on below: scrolls one page down
+  ///
+  /// In en, this message translates to:
+  /// **'more'**
+  String get textMore;
+
+  /// Button in a multi-line text: shows the whole text in a large dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge'**
+  String get enlarge;
 }
 
 class _AppLocalizationsDelegate

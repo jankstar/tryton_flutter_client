@@ -615,5 +615,7 @@
   "updateNone": "Kein Update verfügbar",
   "updateAvailable": "Neue Version {version} verfügbar",
   "updateDownload": "Herunterladen",
-  "updateCheckFailed": "Die Suche nach Updates ist fehlgeschlagen"
+  "updateCheckFailed": "Die Suche nach Updates ist fehlgeschlagen",
+  "textMore": "mehr",
+  "enlarge": "Vergrößern"
 }

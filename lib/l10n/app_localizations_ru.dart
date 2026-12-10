@@ -1185,4 +1185,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateCheckFailed => 'Не удалось проверить обновления';
+
+  @override
+  String get textMore => 'ещё';
+
+  @override
+  String get enlarge => 'Увеличить';
 }

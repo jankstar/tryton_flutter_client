@@ -1185,4 +1185,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updateCheckFailed => 'Não foi possível procurar atualizações';
+
+  @override
+  String get textMore => 'mais';
+
+  @override
+  String get enlarge => 'Ampliar';
 }

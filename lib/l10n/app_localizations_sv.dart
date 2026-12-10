@@ -1185,4 +1185,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get updateCheckFailed => 'Det gick inte att söka efter uppdateringar';
+
+  @override
+  String get textMore => 'mer';
+
+  @override
+  String get enlarge => 'Förstora';
 }

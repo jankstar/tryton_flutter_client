@@ -1,11 +1,17 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 
+import 'fill_column.dart';
+import 'form_label_style.dart';
 import 'record_field_widgets.dart';
 import 'richtext_html.dart';
+import 'text_area.dart';
+import 'text_enlarge.dart';
+import 'text_overflow.dart';
 
 /// widget="richtext" (spec 9.2.4, SAO `Sao.View.Form.RichText`, Python
 /// `richtextbox.py`): editor with the toolbar of SAO (bold, italic,
@@ -60,6 +66,20 @@ class _RecordRichTextFieldState extends State<RecordRichTextField> {
     return controller;
   }
 
+  /// The whole text in a dialog; a change is written like on focus loss.
+  Future<void> _enlarge() async {
+    final html = await showEnlargedRichText(context,
+        title: a.fd.label,
+        html: deltaToHtml(_controller.document.toDelta()),
+        readOnly: a.readOnly);
+    if (html == null || !mounted || a.readOnly) return;
+    final old = _controller;
+    setState(() => _controller = _controllerFor(html));
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    a.onText(html.isEmpty ? null : html);
+    a.onBlur();
+  }
+
   void _onFocus() {
     if (!_focus.hasFocus) a.onBlur();
   }
@@ -90,27 +110,58 @@ class _RecordRichTextFieldState extends State<RecordRichTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final height = (a.node.height ?? 200).toDouble();
+    // at least as high as a plain text, filling the height of the cell
+    return LayoutBuilder(
+        builder: (context, constraints) =>
+            _buildEditor(context, constraints.minHeight));
+  }
+
+  Widget _buildEditor(BuildContext context, double cellHeight) {
+    final heightKey =
+        TextAreaHeights.keyOf(a.record.model.name, a.node.name);
+    final minHeight = textAreaHeight(context, a.node);
+    final resized = resizedTextHeight(heightKey, minHeight);
     final editor = QuillEditor(
       key: ValueKey('richtext-${a.node.name}'),
       controller: _controller,
       focusNode: _focus,
       scrollController: _scroll,
       config: QuillEditorConfig(
-        minHeight: a.readOnly ? null : height,
-        padding: const EdgeInsets.all(8),
+        minHeight: resized ?? minHeight,
+        padding: EdgeInsets.fromLTRB(8, 8, textFieldEndSpace(context), 8),
         expands: false,
         showCursor: !a.readOnly,
       ),
     );
+    // (the decorator does not pass the minimum height on; a floating label
+    // stands above the editor)
+    final labelHeight = formLabel(context, true) == null ? 0.0 : 24.0;
     return InputDecorator(
       decoration: a.decoration(context).copyWith(contentPadding: EdgeInsets.zero),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (!a.readOnly)
-          richTextToolbar(_controller,
-              key: ValueKey('richtext-toolbar-${a.node.name}')),
-        editor,
-      ]),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+            minHeight: math.max(0, cellHeight - labelHeight)),
+        child: FillColumn(children: [
+          if (!a.readOnly)
+            richTextToolbar(_controller,
+                key: ValueKey('richtext-toolbar-${a.node.name}')),
+          // grows with its content up to the limit, then scrolls
+          FillChild(
+            child: TextAreaBox(
+              expands: false,
+              minHeight: minHeight,
+              maxHeight: textAreaMaxHeight(context),
+              fixed: resized,
+              child: TextOverflowHint(
+                  controller: _scroll,
+                  onEnlarge: _enlarge,
+                  onResize: (height) =>
+                      TextAreaHeights.instance.set(heightKey, height),
+                  child: editor),
+            ),
+          ),
+        ]),
+      ),
     );
   }
 }

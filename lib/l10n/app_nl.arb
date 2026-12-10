@@ -615,5 +615,7 @@
   "updateNone": "Geen update beschikbaar",
   "updateAvailable": "Nieuwe versie {version} beschikbaar",
   "updateDownload": "Downloaden",
-  "updateCheckFailed": "Kan niet controleren op updates"
+  "updateCheckFailed": "Kan niet controleren op updates",
+  "textMore": "meer",
+  "enlarge": "Vergroten"
 }

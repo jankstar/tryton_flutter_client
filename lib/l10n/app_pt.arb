@@ -615,5 +615,7 @@
   "updateNone": "Nenhuma atualização disponível",
   "updateAvailable": "Nova versão {version} disponível",
   "updateDownload": "Transferir",
-  "updateCheckFailed": "Não foi possível procurar atualizações"
+  "updateCheckFailed": "Não foi possível procurar atualizações",
+  "textMore": "mais",
+  "enlarge": "Ampliar"
 }

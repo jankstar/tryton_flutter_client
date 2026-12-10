@@ -1187,4 +1187,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateCheckFailed => 'No se pudo comprobar si hay actualizaciones';
+
+  @override
+  String get textMore => 'más';
+
+  @override
+  String get enlarge => 'Ampliar';
 }

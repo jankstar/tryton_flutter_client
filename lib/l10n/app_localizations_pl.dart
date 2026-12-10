@@ -1182,4 +1182,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get updateCheckFailed => 'Nie udało się sprawdzić aktualizacji';
+
+  @override
+  String get textMore => 'więcej';
+
+  @override
+  String get enlarge => 'Powiększ';
 }

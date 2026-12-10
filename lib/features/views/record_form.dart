@@ -19,6 +19,7 @@ import 'record_richtext.dart';
 import 'record_link.dart';
 import 'record_many2one.dart';
 import 'record_widget_values.dart';
+import 'text_area.dart';
 import '../../core/theme/tryton_colors.dart';
 import '../../core/theme/tryton_sizes.dart';
 import 'form_label_style.dart';
@@ -49,6 +50,10 @@ class RecordForm extends StatefulWidget {
   /// Field not shown (the parent field of an x2many sub-form, spec 9.2.1
   /// `exclude_field`).
   final String? excludeField;
+
+  /// The editor of a list cell: texts keep a fixed number of lines.
+  final bool cell;
+
   /// Called when the user activates a <button> in the form.
   final Future<void> Function(ButtonNode)? onButton;
 
@@ -65,6 +70,7 @@ class RecordForm extends StatefulWidget {
     this.onButton,
     this.breadcrumb = const [],
     this.excludeField,
+    this.cell = false,
   });
 
   @override
@@ -90,7 +96,17 @@ class _RecordFormState extends State<RecordForm> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    TextAreaHeights.instance.addListener(_onTextHeights);
+  }
+
+  /// The height of a text was changed with its handle.
+  void _onTextHeights() => setState(() {});
+
+  @override
   void dispose() {
+    TextAreaHeights.instance.removeListener(_onTextHeights);
     _clearEdits();
     super.dispose();
   }
@@ -307,7 +323,11 @@ class _RecordFormState extends State<RecordForm> {
       if (maxWidth != null) {
         child = ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
-          child: child,
+          // an input over the whole line needs a width where the box is
+          // measured without one (the grid asks for its height)
+          child: maxWidth.isFinite
+              ? child
+              : LimitedBox(maxWidth: _hboxUnbounded, child: child),
         );
       }
     }
@@ -334,6 +354,12 @@ class _RecordFormState extends State<RecordForm> {
     // remaining height of the form
     var fill = false;
     if (node is NotebookNode) fill = node.yexpand ?? true;
+    // texts do too (Python `TextBox.expand`), also in a group with
+    // yexpand="1" (its default is 0)
+    var fillsText = false, resized = false;
+    if (node is GroupNode) {
+      fill = fillsText = _expandsText(node);
+    }
     if (node is FieldNode) {
       final type = widget.viewDef.fields[node.name]?.type;
       // an x2many shown first as form (e.g. the addresses of the party)
@@ -342,9 +368,22 @@ class _RecordFormState extends State<RecordForm> {
           (type == 'one2many' || type == 'many2many') &&
           node.mode.firstOrNull != 'form' &&
           (node.yexpand ?? true);
+      if (!widget.cell && textAreaExpands(node, type)) {
+        fill = fillsText = true;
+        // the height chosen with the handle: no share of the free height
+        resized = TextAreaHeights
+                .instance[TextAreaHeights.keyOf(widget.model, node.name)] !=
+            null;
+        // yfill="0": its own height in the middle of the space (GTK box)
+        if (node.yfill == false && col <= 1) {
+          child = Align(heightFactor: 1, child: child);
+        }
+      }
     }
     return _Cell(
       child: visible ? _sized(node, child) : const SizedBox.shrink(),
+      fillsText: fillsText,
+      resized: resized,
       colspan: colspan,
       visible: visible,
       expand: node.xexpand ?? defaultExpand,
@@ -354,6 +393,9 @@ class _RecordFormState extends State<RecordForm> {
       labelFor: node is LabelNode ? node.fieldName : null,
       field: node is FieldNode ? node.name : null,
       shrinks: hbox && node is FieldNode && _hboxWidth(node) != null,
+      wholeLine: hbox &&
+          node is FieldNode &&
+          isTextArea(node, widget.viewDef.fields[node.name]?.type),
       // GTK: the size request of labels, buttons and groups is met first
       need: node is LabelNode || node is ButtonNode
           ? FormGridNeed.natural
@@ -376,6 +418,14 @@ class _RecordFormState extends State<RecordForm> {
                   : FormGridNeed.none,
     );
   }
+
+  /// A group with `yexpand="1"` that contains a text taking the free
+  /// height.
+  bool _expandsText(GroupNode node) =>
+      node.yexpand == true && hasExpandingText(node.children, widget.viewDef);
+
+  /// Width of an input over the whole line when the line has none.
+  static const double _hboxUnbounded = 220;
 
   /// Natural width of the input of [node] in a horizontal box (null:
   /// its own width, e.g. a checkbox): numbers 120, others 220 px, never
@@ -603,6 +653,9 @@ class _RecordFormState extends State<RecordForm> {
         // widget= override from XML arch (e.g. "url", "email", "password").
         widgetOverride: node.widget,
         autofocus: widget.root.cursor == node.name,
+        textHeight: !widget.cell && isTextArea(node, fd.type)
+            ? textAreaHeight(context, node)
+            : null,
         model: widget.model,
         onChanged: isTextInput
             ? (v) => _typed(node.name, v)
@@ -613,16 +666,29 @@ class _RecordFormState extends State<RecordForm> {
     if (node.attrs['translate'] == true &&
         (fd.type == 'char' || fd.type == 'text') &&
         node.widget != 'password') {
+      final button = IconButton(
+        key: ValueKey('translate-${node.name}'),
+        icon: Icon(Icons.translate, size: TrytonSizes.of(context).icon(18)),
+        tooltip: context.l10n.translate,
+        onPressed: () => _translate(node, fd.type == 'text'),
+      );
+      if (!widget.cell && isTextArea(node, fd.type)) {
+        // (a Row would not pass the height of the cell on to the text)
+        final width = TrytonSizes.of(context).tapTarget(48);
+        return Stack(fit: StackFit.passthrough, children: [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: width),
+            child: input,
+          ),
+          PositionedDirectional(
+              top: 12, end: 0, width: width, child: Center(child: button)),
+        ]);
+      }
       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: input),
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: IconButton(
-            key: ValueKey('translate-${node.name}'),
-            icon: Icon(Icons.translate, size: TrytonSizes.of(context).icon(18)),
-            tooltip: context.l10n.translate,
-            onPressed: () => _translate(node, fd.type == 'text'),
-          ),
+          child: button,
         ),
       ]);
     }
@@ -794,11 +860,14 @@ class _RecordFormState extends State<RecordForm> {
   /// `1`); `states` (invisible) are evaluated by the cell.
   Widget _buildGroup(GroupNode node) {
     final inner = _renderNodes(node.children, _safeCol(node.col));
+    // the remaining height goes to the text in the group
+    final fills = _expandsText(node);
     if (node.expandable) {
       return _GroupExpander(
         key: ValueKey('group-${node.id ?? identityHashCode(node)}'),
         title: node.string ?? '',
         initiallyExpanded: node.expanded,
+        fills: fills,
         child: inner,
       );
     }
@@ -807,15 +876,12 @@ class _RecordFormState extends State<RecordForm> {
         margin: const EdgeInsets.symmetric(vertical: 4),
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(node.string!,
-                  style: Theme.of(context).textTheme.titleSmall),
-              const Divider(),
-              inner,
-            ],
-          ),
+          child: _fillColumn(fills, [
+            Text(node.string!,
+                style: Theme.of(context).textTheme.titleSmall),
+            const Divider(),
+            fills ? FillChild(child: inner) : inner,
+          ]),
         ),
       );
     }
@@ -1115,6 +1181,13 @@ class _Cell {
   /// `yexpand` of a notebook or a list: takes the remaining height.
   final bool fill;
 
+  /// [fill] because of a multi-line text (a text field, or a group with
+  /// one).
+  final bool fillsText;
+
+  /// A text with the height chosen with its handle.
+  final bool resized;
+
   /// Natural width of the input (null: fills the cell), spec 9.2.2.
   final double? naturalWidth;
 
@@ -1130,6 +1203,10 @@ class _Cell {
   /// checkbox).
   final bool shrinks;
 
+  /// In a horizontal box the input takes the rest of the line beside its
+  /// label (a multi-line text).
+  final bool wholeLine;
+
   /// The width the cell needs in the grid (labels, buttons: natural;
   /// groups: their content).
   final FormGridNeed need;
@@ -1142,11 +1219,14 @@ class _Cell {
     this.expand = true,
     this.xalign,
     this.fill = false,
+    this.fillsText = false,
+    this.resized = false,
     this.naturalWidth,
     this.full = false,
     this.labelFor,
     this.field,
     this.shrinks = false,
+    this.wholeLine = false,
     this.need = FormGridNeed.none,
   });
 
@@ -1158,13 +1238,23 @@ class _Cell {
       expand: expand,
       xalign: xalign,
       fill: fill,
+      fillsText: fillsText,
+      resized: resized,
       naturalWidth: naturalWidth,
       full: full,
       labelFor: labelFor,
       field: field,
       shrinks: shrinks,
+      wholeLine: wholeLine,
       need: need);
 }
+
+/// A column over the whole width; with [fills] its [FillChild]ren take
+/// the remaining height.
+Widget _fillColumn(bool fills, List<Widget> children) => fills
+    ? FillColumn(children: children)
+    : Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
 
 /// Grid of a container (spec 9.2.2): rows of cells at fixed columns or
 /// full-width rows, laid out by [FormGrid] (column widths the same in all
@@ -1194,6 +1284,8 @@ class _Grid extends StatelessWidget {
         for (final row in rows)
           if (row.length == 1 && row.single.full)
             _fullRow(row.single)
+          else if (row.any((c) => c.visible && c.fillsText))
+            FillChild(child: _column(row))
           else
             _column(row),
       ]);
@@ -1211,7 +1303,7 @@ class _Grid extends StatelessWidget {
                 colspan: cell.colspan,
                 expand: cell.expand,
                 xalign: cell.xalign,
-                fill: cell.fill,
+                fill: cell.fill && !cell.resized,
                 full: cell.full,
                 need: cell.need,
                 child: cell.full
@@ -1318,7 +1410,7 @@ class _Grid extends StatelessWidget {
       final next = i + 1 < visible.length ? visible[i + 1] : null;
       if (cell.labelFor != null && next != null && next.field == cell.labelFor) {
         // (the field takes at most the rest of the line)
-        children.add(Row(
+        children.add(next.wholeLine ? _labelledLine(cell, next) : Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1342,27 +1434,49 @@ class _Grid extends StatelessWidget {
     );
   }
 
+  /// A label in its own width and [field] in the rest of the line.
+  Widget _labelledLine(_Cell label, _Cell field) => LimitedBox(
+        maxWidth: 2 * _RecordFormState._hboxUnbounded,
+        child: FormGrid(columns: 2, children: [
+          FormGridCell(
+            row: 0,
+            column: 0,
+            colspan: 1,
+            expand: false,
+            need: FormGridNeed.natural,
+            child: label.child,
+          ),
+          FormGridCell(
+            row: 0,
+            column: 1,
+            colspan: 1,
+            need: FormGridNeed.input,
+            child: field.child,
+          ),
+        ]),
+      );
+
   /// One cell per line (narrow screens); labels left aligned above.
   Widget _column(List<_Cell> cells) {
     final naturalWidths = _naturalWidths();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final cell in cells)
-          if (cell.visible)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: _natural(
-                  cell,
-                  naturalWidths,
-                  cell.expand
-                      ? cell.child
-                      : Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: cell.child)),
-            ),
-      ],
-    );
+    Widget line(_Cell cell) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: _natural(
+              cell,
+              naturalWidths,
+              cell.expand
+                  ? cell.child
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: cell.child)),
+        );
+    // a text takes the remaining height
+    final fills = cells.any((c) => c.visible && c.fillsText);
+    return _fillColumn(fills, [
+      for (final cell in cells)
+        if (cell.visible)
+          cell.fillsText ? FillChild(child: line(cell)) : line(cell),
+    ]);
   }
 }
 
@@ -1490,11 +1604,15 @@ class _NotebookViewState extends State<_NotebookView>
 class _GroupExpander extends StatefulWidget {
   final String title;
   final bool initiallyExpanded;
+
+  /// [child] takes the remaining height.
+  final bool fills;
   final Widget child;
   const _GroupExpander(
       {super.key,
       required this.title,
       required this.initiallyExpanded,
+      this.fills = false,
       required this.child});
 
   @override
@@ -1507,9 +1625,7 @@ class _GroupExpanderState extends State<_GroupExpander> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return _fillColumn(widget.fills, [
         InkWell(
           onTap: () => setState(() => _expanded = !_expanded),
           child: Padding(
@@ -1526,9 +1642,9 @@ class _GroupExpanderState extends State<_GroupExpander> {
             ]),
           ),
         ),
-        if (_expanded) widget.child,
-      ],
-    );
+        if (_expanded)
+          widget.fills ? FillChild(child: widget.child) : widget.child,
+      ]);
   }
 }
 

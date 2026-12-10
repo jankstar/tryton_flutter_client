@@ -1184,4 +1184,10 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get updateCheckFailed => 'Päivitysten tarkistus epäonnistui';
+
+  @override
+  String get textMore => 'lisää';
+
+  @override
+  String get enlarge => 'Suurenna';
 }

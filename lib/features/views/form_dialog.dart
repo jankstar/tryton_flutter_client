@@ -19,6 +19,7 @@ import 'form_edit_scope.dart';
 import 'record_form.dart';
 import 'record_menu.dart';
 import 'record_widget_values.dart';
+import 'text_area.dart';
 import '../../core/theme/tryton_sizes.dart';
 import 'wizard_widget.dart' show wizardInvalidTexts;
 
@@ -334,13 +335,20 @@ class _FormDialogState extends ConsumerState<FormDialog> {
     final size = MediaQuery.sizeOf(context);
     final title = breadcrumbTitle(widget.breadcrumb, widget.title);
 
+    // a text (yexpand) takes the free height: the dialog uses its whole
+    // height (Python `default_size`), else it is as high as its content
+    final fills = record != null &&
+        view?.formRoot != null &&
+        hasExpandingText(view!.formRoot!.children, view.definition);
+    Widget scroll(Widget child) => FormScrollArea(
+        padding: const EdgeInsets.all(16), fill: fills, child: child);
+
     final Widget body = record == null || view?.formRoot == null
         ? const SizedBox(
             height: 120, child: Center(child: CircularProgressIndicator()))
-        : SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+        : scroll(
             // the dialog has its own buttons: no reports to a form below
-            child: FormEditScope(
+            FormEditScope(
               onEdit: null,
               child: RecordForm(
               key: ObjectKey(record),
@@ -406,7 +414,7 @@ class _FormDialogState extends ConsumerState<FormDialog> {
                     child: Text(_message!,
                         style: TextStyle(color: cs.onErrorContainer)),
                   ),
-                Flexible(child: body),
+                fills ? Expanded(child: body) : Flexible(child: body),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                   child: Wrap(

@@ -615,5 +615,7 @@
   "updateNone": "Ingen uppdatering tillgänglig",
   "updateAvailable": "Ny version {version} tillgänglig",
   "updateDownload": "Ladda ner",
-  "updateCheckFailed": "Det gick inte att söka efter uppdateringar"
+  "updateCheckFailed": "Det gick inte att söka efter uppdateringar",
+  "textMore": "mer",
+  "enlarge": "Förstora"
 }

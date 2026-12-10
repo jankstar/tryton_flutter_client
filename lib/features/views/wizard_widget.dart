@@ -18,6 +18,7 @@ import '../shell/tab_manager.dart';
 import 'code_scanner.dart';
 import 'record_form.dart';
 import 'record_widget_values.dart';
+import 'text_area.dart';
 
 /// Texts of `invalidMessage` for wizard views.
 InvalidMessages wizardInvalidTexts(BuildContext context) {
@@ -263,11 +264,16 @@ class _WizardWidgetState extends ConsumerState<WizardWidget> {
     final record = screen?.currentRecord;
     final cs = Theme.of(context).colorScheme;
 
+    // a dialog in the height of its content has no free height (and is
+    // measured: no LayoutBuilder)
+    Widget scroll(Widget child) => widget.dialog && !_expand
+        ? SingleChildScrollView(
+            padding: const EdgeInsets.all(16), child: child)
+        : FormScrollArea(padding: const EdgeInsets.all(16), child: child);
     final Widget form = view?.formRoot == null || record == null
         ? const Center(child: CircularProgressIndicator())
-        : SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: RecordForm(
+        : scroll(
+            RecordForm(
               key: ObjectKey(record),
               model: screen!.model.name,
               root: view!.formRoot!,

@@ -1190,4 +1190,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updateCheckFailed => 'Impossible de rechercher des mises à jour';
+
+  @override
+  String get textMore => 'plus';
+
+  @override
+  String get enlarge => 'Agrandir';
 }

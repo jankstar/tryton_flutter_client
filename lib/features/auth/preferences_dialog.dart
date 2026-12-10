@@ -16,6 +16,7 @@ import '../model/model_service.dart';
 import '../shell/tab_manager.dart';
 import '../views/record_form.dart';
 import '../views/record_widget_values.dart';
+import '../views/text_area.dart';
 import 'auth_provider.dart';
 import 'session_bootstrap.dart';
 import '../../shared/dialogs/tryton_dialogs.dart';
@@ -185,7 +186,7 @@ class _PreferencesDialogState extends ConsumerState<_PreferencesDialog> {
     } else if (record == null || _root == null || _view == null) {
       body = const Center(child: CircularProgressIndicator());
     } else {
-      body = SingleChildScrollView(
+      body = FormScrollArea(
         padding: const EdgeInsets.all(16),
         child: RecordForm(
           key: ObjectKey(record),

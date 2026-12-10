@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/widgets.dart' show TextDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../views/text_area.dart' show TextAreaHeights;
 import '../../core/icons/tryton_icon.dart' show IconFactory;
 import '../../core/l10n/locale_provider.dart';
 import '../../core/model/model.dart' show FloatField;
@@ -175,6 +176,7 @@ class SessionBootstrap {
     metadata.clear();
     clearLinkActionCache();
     FloatField.clearCaches();
+    TextAreaHeights.instance.clear();
     clearMany2OneSelectionCache();
     clearListCaches();
   }

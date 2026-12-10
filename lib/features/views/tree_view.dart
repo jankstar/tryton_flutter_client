@@ -1929,6 +1929,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
   // at once, saved with one click; spec ABNAHME F02/D06)
   Widget _editor(Record record, TreeColumn c) => RecordForm(
         key: ValueKey(_key('edit-${record.id}-${c.key}')),
+        cell: true,
         model: _model,
         // the edited cell gets the focus (`cursor`)
         root: FormRoot(col: 1, attrs: {'cursor': c.name}, children: [

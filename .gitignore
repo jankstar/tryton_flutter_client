@@ -3,6 +3,7 @@ CLAUDE.md
 .claude/
 specs/
 *.skill
+.check*
 
 # ─── Miscellaneous ───────────────────────────────────────────────────────────
 *.class

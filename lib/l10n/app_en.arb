@@ -1198,5 +1198,13 @@
   "updateCheckFailed": "Could not check for updates",
   "@updateCheckFailed": {
     "description": "Result of „Check now“: GitHub could not be reached or refused the request"
+  },
+  "textMore": "more",
+  "@textMore": {
+    "description": "Small button „▾ more“ in a multi-line text that goes on below: scrolls one page down"
+  },
+  "enlarge": "Enlarge",
+  "@enlarge": {
+    "description": "Button in a multi-line text: shows the whole text in a large dialog"
   }
 }

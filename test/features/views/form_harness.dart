@@ -15,6 +15,8 @@ import 'package:tryton_flutter_client/features/views/embedded_tree_widget.dart'
 import 'package:tryton_flutter_client/features/views/record_field_widgets.dart'
     show clearMany2OneSelectionCache;
 import 'package:tryton_flutter_client/features/views/screen_widget.dart';
+import 'package:tryton_flutter_client/features/views/text_area.dart'
+    show TextAreaHeights;
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
 /// One recorded RPC call of the form (`model.X.method`, params without the
@@ -96,17 +98,20 @@ Future<void> pumpScreen(
         theme: theme);
 
 /// Pumps [home] in the app setup of the tests (providers on [rpc],
-/// English texts).
+/// English texts); [boundary]: a RepaintBoundary around the whole app
+/// (screenshots with dialogs).
 Future<void> pumpApp(WidgetTester tester, FakeFormRpc rpc, Widget home,
     {bool settle = true,
     bool metadata = false,
     Map<String, dynamic>? preferences,
     Size size = const Size(1400, 1000),
     List<Override> overrides = const [],
-    ThemeData? theme}) async {
+    ThemeData? theme,
+    GlobalKey? boundary}) async {
   // digits/symbols are cached per session
   FloatField.clearCaches();
   clearMany2OneSelectionCache();
+  TextAreaHeights.instance.clear();
   clearEmbeddedViewCache();
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -136,6 +141,9 @@ Future<void> pumpApp(WidgetTester tester, FakeFormRpc rpc, Widget home,
         FlutterQuillLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: boundary == null
+          ? null
+          : (_, child) => RepaintBoundary(key: boundary, child: child),
       home: home,
     ),
   ));

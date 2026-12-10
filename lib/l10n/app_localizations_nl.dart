@@ -1187,4 +1187,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get updateCheckFailed => 'Kan niet controleren op updates';
+
+  @override
+  String get textMore => 'meer';
+
+  @override
+  String get enlarge => 'Vergroten';
 }

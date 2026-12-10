@@ -12,9 +12,11 @@ import 'package:tryton_flutter_client/core/theme/app_theme.dart';
 import 'package:tryton_flutter_client/core/theme/tryton_sizes.dart';
 import 'package:tryton_flutter_client/core/theme/ui_scale.dart';
 import 'package:tryton_flutter_client/features/views/screen_widget.dart';
+import 'package:tryton_flutter_client/features/views/wizard_widget.dart';
 
 import 'controls_harness.dart';
 import 'form_harness.dart';
+import 'text_area_harness.dart';
 
 /// Screenshots of a party-like form (fields, many2one, notebook, x2many)
 /// and list on the fake server, with real fonts, to compare the look
@@ -67,19 +69,91 @@ void main() {
           await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 10));
           await pumpFrames(tester, 10);
         }
-        await tester.runAsync(() async {
-          final render = boundary.currentContext!.findRenderObject()!
-              as RenderRepaintBoundary;
-          final image = await render.toImage();
-          final png = await image.toByteData(format: ui.ImageByteFormat.png);
-          Directory(out).createSync(recursive: true);
-          File('$out/$name-${theme.name}.png')
-              .writeAsBytesSync(png!.buffer.asUint8List());
-        });
+        await _shoot(tester, boundary, '$out/$name-${theme.name}.png');
+      }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+    }
+  }
+
+  // multi-line text fields: the wizard dialog and a form
+  for (final theme in [
+    AppTheme.polarFox,
+    AppTheme.blueOcean,
+    AppTheme.blackMamba,
+  ]) {
+    for (final name in [
+      'wizard-text',
+      'form-text',
+      'form-text-long',
+      'form-text-notebook',
+      'form-text-enlarged',
+    ]) {
+      testWidgets('screenshot $name ${theme.name}', (tester) async {
+        if (out == null) {
+          markTestSkipped('SCREENSHOT_DIR not set');
+          return;
+        }
+        await tester.runAsync(_loadFonts);
+        final boundary = GlobalKey();
+        final wizard = textWizard();
+        // like a payment file: short texts, two long ones in a notebook
+        const notebook = '<form col="4">'
+            '<label name="name"/><field name="name"/>'
+            '<label name="partner"/><field name="partner"/>'
+            '<label name="note"/><field name="note" colspan="3" height="60"/>'
+            '<notebook colspan="4"><page string="File" id="file">'
+            '<label name="name"/><field name="name"/>'
+            '<separator string="Payment IDs" colspan="2"/>'
+            '<separator string="End to End IDs" colspan="2"/>'
+            '<field name="translated" colspan="2" height="80"/>'
+            '<field name="comment" colspan="2" height="80"/>'
+            '</page></notebook></form>';
+        final rpc = name == 'form-text-notebook' ||
+                name == 'form-text-enlarged'
+            ? textForm(notebook, lines: 40)
+            : textForm('<form col="4">'
+            '<label name="name"/><field name="name"/>'
+            '<label name="partner"/><field name="partner"/>'
+            '<label name="comment"/><field name="comment" colspan="3"/>'
+            '${name == 'form-text-long' ? '<label name="note"/><field name="note" colspan="3" height="500"/>' : ''}'
+            '</form>');
+        await pumpApp(
+            tester,
+            rpc,
+            name != 'wizard-text'
+                ? const ScreenWidget(
+                    attributes: ScreenAttributes('test.form',
+                        mode: ['form'], resId: 1),
+                    title: 'Form')
+                : Builder(
+                    builder: (context) => TextButton(
+                        onPressed: () => runWizardDialog(context, wizard),
+                        child: const Text('Start'))),
+            settle: false,
+            size: const Size(1000, 700),
+            theme: theme.buildThemeData(),
+            boundary: boundary);
+        if (name == 'wizard-text') await tester.tap(find.text('Start'));
+        await pumpFrames(tester, 40);
+        if (name == 'form-text-enlarged') {
+          await tester.tap(find.byKey(const ValueKey('text-enlarge')).last);
+          await pumpFrames(tester, 20);
+        }
+        await _shoot(tester, boundary, '$out/$name-${theme.name}.png');
       }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
     }
   }
 }
+
+Future<void> _shoot(
+        WidgetTester tester, GlobalKey boundary, String path) =>
+    tester.runAsync(() async {
+      final render = boundary.currentContext!.findRenderObject()!
+          as RenderRepaintBoundary;
+      final image = await render.toImage();
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      File(path).parent.createSync(recursive: true);
+      File(path).writeAsBytesSync(png!.buffer.asUint8List());
+    });
 
 /// Real fonts (Roboto, the Material icons of the Flutter SDK, Lato of the
 /// app) instead of the test font.

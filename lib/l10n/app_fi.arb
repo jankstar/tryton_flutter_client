@@ -615,5 +615,7 @@
   "updateNone": "Päivityksiä ei ole saatavilla",
   "updateAvailable": "Uusi versio {version} saatavilla",
   "updateDownload": "Lataa",
-  "updateCheckFailed": "Päivitysten tarkistus epäonnistui"
+  "updateCheckFailed": "Päivitysten tarkistus epäonnistui",
+  "textMore": "lisää",
+  "enlarge": "Suurenna"
 }

@@ -615,5 +615,7 @@
   "updateNone": "Brak dostępnych aktualizacji",
   "updateAvailable": "Dostępna nowa wersja {version}",
   "updateDownload": "Pobierz",
-  "updateCheckFailed": "Nie udało się sprawdzić aktualizacji"
+  "updateCheckFailed": "Nie udało się sprawdzić aktualizacji",
+  "textMore": "więcej",
+  "enlarge": "Powiększ"
 }

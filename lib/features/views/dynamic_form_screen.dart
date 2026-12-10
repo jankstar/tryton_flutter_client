@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -27,6 +26,7 @@ import 'record_menu.dart';
 import 'resource_dialogs.dart';
 import 'form_edit_scope.dart';
 import 'record_widget_values.dart';
+import 'text_area.dart';
 import '../../core/l10n/locale_provider.dart';
 import 'email_dialog.dart';
 import '../actions/url_opener.dart';
@@ -1246,13 +1246,8 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
         const vPad = 16.0;
         // the visible height is the form's minimum height: notebook and
         // lists (yexpand) take the rest down to the footer (spec 9.2.2)
-        return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(hPad, vPad, hPad, vPad),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-                minHeight: constraints.hasBoundedHeight
-                    ? math.max(0, constraints.maxHeight - 2 * vPad)
-                    : 0),
+        return FormScrollArea(
+            padding: EdgeInsets.fromLTRB(hPad, vPad, hPad, vPad),
             child: RecordForm(
             // Another record (Prev/Next, New, …): new field states.
             key: ObjectKey(record),
@@ -1265,7 +1260,6 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
             onChangedImmediate: _onFieldChangedImmediate,
             isReadOnly: record.readonly,
             onButton: _executeButton,
-          ),
           ),
         );
       },

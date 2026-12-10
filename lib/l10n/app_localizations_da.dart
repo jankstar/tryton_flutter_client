@@ -1184,4 +1184,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get updateCheckFailed => 'Kunne ikke søge efter opdateringer';
+
+  @override
+  String get textMore => 'mere';
+
+  @override
+  String get enlarge => 'Forstør';
 }

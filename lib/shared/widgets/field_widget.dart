@@ -16,6 +16,9 @@ import '../utils/number_format_utils.dart';
 import '../utils/symbol_cache.dart' as sym_cache;
 import '../../features/views/form_label_style.dart';
 import 'selection_input.dart';
+import '../../features/views/text_area.dart';
+import '../../features/views/text_enlarge.dart';
+import '../../features/views/text_overflow.dart';
 import '../../core/theme/tryton_sizes.dart';
 
 /// Renders a Tryton field as the appropriate Flutter widget.
@@ -53,6 +56,10 @@ class FieldWidget extends ConsumerWidget {
   /// Initial focus (`cursor` of the form, spec 9.2.2).
   final bool autofocus;
 
+  /// Multi-line text: the least height; it fills the height it gets
+  /// (null: a fixed number of lines).
+  final double? textHeight;
+
   const FieldWidget({
     super.key,
     required this.field,
@@ -69,6 +76,7 @@ class FieldWidget extends ConsumerWidget {
     this.model,
     this.invalid = false,
     this.autofocus = false,
+    this.textHeight,
   });
 
   @override
@@ -215,6 +223,9 @@ class FieldWidget extends ConsumerWidget {
           readOnly: effective,
           autofocus: autofocus,
           maxLines: 4,
+          minHeight: textHeight,
+          title: field.label,
+          heightKey: TextAreaHeights.keyOf(model ?? '', field.name),
           onChanged: onChanged,
           onBlur: onBlur,
         );
@@ -314,6 +325,16 @@ class _TextInputField extends StatefulWidget {
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLines;
+
+  /// Multi-line text: the input is at least this high and fills the
+  /// height it gets ([TextAreaBox]); null: [maxLines].
+  final double? minHeight;
+
+  /// Title of the enlarged multi-line text.
+  final String title;
+
+  /// Of the height chosen with the handle ([TextAreaHeights]).
+  final String heightKey;
   final bool obscureText;
   final bool autofocus;
   final void Function(dynamic)? onChanged;
@@ -326,6 +347,9 @@ class _TextInputField extends StatefulWidget {
     this.autofocus = false,
     this.keyboardType,
     this.maxLines = 1,
+    this.minHeight,
+    this.title = '',
+    this.heightKey = '',
     this.obscureText = false,
     this.onChanged,
     this.onBlur,
@@ -338,6 +362,9 @@ class _TextInputField extends StatefulWidget {
 class _TextInputFieldState extends State<_TextInputField> {
   late final TextEditingController _ctrl;
   late final FocusNode _focus;
+
+  /// Of a multi-line text.
+  final _scroll = ScrollController();
 
   @override
   void initState() {
@@ -355,6 +382,17 @@ class _TextInputFieldState extends State<_TextInputField> {
     }
   }
 
+  /// The whole text in a dialog; a change is taken like typed text that
+  /// is left (on_change as usual).
+  Future<void> _enlarge() async {
+    final text = await showEnlargedText(context,
+        title: widget.title, value: _ctrl.value, readOnly: widget.readOnly);
+    if (text == null || !mounted || widget.readOnly) return;
+    _ctrl.text = text;
+    widget.onChanged?.call(text);
+    widget.onBlur?.call();
+  }
+
   void _onFocusChange() {
     if (!_focus.hasFocus) {
       widget.onBlur?.call();
@@ -366,24 +404,50 @@ class _TextInputFieldState extends State<_TextInputField> {
     _focus.removeListener(_onFocusChange);
     _focus.dispose();
     _ctrl.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
+    final fill = widget.minHeight != null;
+    // room for the scrollbar beside the text
+    final padding = (Theme.of(context).inputDecorationTheme.contentPadding ??
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 8))
+        .resolve(Directionality.of(context));
+    final input = TextFormField(
       controller: _ctrl,
       focusNode: _focus,
       autofocus: widget.autofocus,
-      decoration: widget.decoration,
+      // (a floating label at the top, not in the middle of the area)
+      decoration: fill
+          ? widget.decoration.copyWith(
+              alignLabelWithHint: true,
+              contentPadding: padding.copyWith(right: textFieldEndSpace(context)))
+          : widget.decoration,
       readOnly: widget.readOnly,
       keyboardType: widget.keyboardType,
       inputFormatters: widget.inputFormatters,
-      maxLines: widget.obscureText ? 1 : widget.maxLines,
+      maxLines: widget.obscureText ? 1 : (fill ? null : widget.maxLines),
+      expands: fill,
+      scrollController: fill ? _scroll : null,
+      textAlignVertical: fill ? TextAlignVertical.top : null,
       obscureText: widget.obscureText,
       // Update local state on every keystroke (no RPC)
       onChanged: (v) => widget.onChanged?.call(v),
     );
+    return fill
+        ? TextAreaBox(
+            minHeight: widget.minHeight!,
+            maxHeight: textAreaMaxHeight(context),
+            fixed: resizedTextHeight(widget.heightKey, widget.minHeight!),
+            child: TextOverflowHint(
+                controller: _scroll,
+                onEnlarge: _enlarge,
+                onResize: (height) =>
+                    TextAreaHeights.instance.set(widget.heightKey, height),
+                child: input))
+        : input;
   }
 }
 

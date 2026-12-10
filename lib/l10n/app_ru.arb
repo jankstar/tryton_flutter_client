@@ -615,5 +615,7 @@
   "updateNone": "Обновлений нет",
   "updateAvailable": "Доступна новая версия {version}",
   "updateDownload": "Скачать",
-  "updateCheckFailed": "Не удалось проверить обновления"
+  "updateCheckFailed": "Не удалось проверить обновления",
+  "textMore": "ещё",
+  "enlarge": "Увеличить"
 }
