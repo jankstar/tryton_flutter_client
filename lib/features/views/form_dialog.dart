@@ -352,6 +352,7 @@ class _FormDialogState extends ConsumerState<FormDialog> {
               onEdit: null,
               child: RecordForm(
               key: ObjectKey(record),
+              hideButtons: _screen.screenReadonly,
               model: _screen.model.name,
               root: view!.formRoot!,
               viewDef: _viewDef ?? view.definition,

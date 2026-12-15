@@ -420,7 +420,9 @@ class _TreeViewState extends ConsumerState<TreeView> {
     return _inColumnOrder([
       for (final c in _allColumns)
         if (c.isButton)
-          if (!invisible(c)) c else ...[]
+          // a read-only screen has no buttons (Python 8.2
+          // `TreeXMLViewParser._parse_button`)
+          if (!invisible(c) && !screen.screenReadonly) c else ...[]
         else if (!invisible(c) &&
             !(c.optional != null && (optional[c.key] ?? c.optional!)) &&
             c.name != screen.attributes.excludeField &&
@@ -2239,7 +2241,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
   /// `<button multiple="1">`: buttons for the selected records.
   Widget? _buildFooterButtons() {
     final buttons = _tree.buttons;
-    if (buttons.isEmpty) return null;
+    if (buttons.isEmpty || _screen.screenReadonly) return null;
     final selected = _screen.selectedRecords;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

@@ -265,6 +265,7 @@ class _ListFormViewState extends ConsumerState<ListFormView> {
                     )
                   : RecordForm(
                       key: ObjectKey(record),
+                      hideButtons: _screen.screenReadonly,
                       model: _screen.model.name,
                       root: root,
                       viewDef: widget.view.definition,

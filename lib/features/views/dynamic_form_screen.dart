@@ -1260,6 +1260,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
             onChangedImmediate: _onFieldChangedImmediate,
             isReadOnly: record.readonly,
             onButton: _executeButton,
+            hideButtons: _screen.screenReadonly,
           ),
         );
       },
@@ -1277,7 +1278,8 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
           readOnly: record.readonly || _saving,
           onSubmit: _save,
         ),
-        if (split.buttons.isNotEmpty)
+        // a read-only screen has no buttons (Python 8.2 `screen_readonly`)
+        if (split.buttons.isNotEmpty && !_screen.screenReadonly)
           FormButtonFooter(
             nodes: split.buttons,
             record: record,

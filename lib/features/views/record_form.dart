@@ -54,6 +54,12 @@ class RecordForm extends StatefulWidget {
   /// The editor of a list cell: texts keep a fixed number of lines.
   final bool cell;
 
+  /// The screen is read only (`screen_readonly`, the `readonly` of the
+  /// action/screen, not missing rights): its `<button>`s are left out, an
+  /// empty cell in their place (Python 8.2 `FormXMLViewParser.
+  /// _parse_button` adds `None`).
+  final bool hideButtons;
+
   /// Called when the user activates a <button> in the form.
   final Future<void> Function(ButtonNode)? onButton;
 
@@ -71,6 +77,7 @@ class RecordForm extends StatefulWidget {
     this.breadcrumb = const [],
     this.excludeField,
     this.cell = false,
+    this.hideButtons = false,
   });
 
   @override
@@ -526,7 +533,9 @@ class _RecordFormState extends State<RecordForm> {
     if (node is FieldNode) return _withHelp(node, _buildField(node));
     if (node is LabelNode) return _buildLabel(node);
     if (node is GroupNode) return _buildGroup(node);
-    if (node is ButtonNode) return _buildButton(node);
+    if (node is ButtonNode) {
+      return widget.hideButtons ? const SizedBox.shrink() : _buildButton(node);
+    }
     if (node is NotebookNode) return _buildNotebook(node);
     if (node is SeparatorNode) return _buildSeparator(node);
     if (node is LinkNode) {

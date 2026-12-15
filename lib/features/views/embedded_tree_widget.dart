@@ -1289,6 +1289,9 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
             Text(l.delete, style: TextStyle(color: cs.error, fontSize: 12)),
           RecordForm(
             key: ObjectKey(current),
+            // the child screen is read only with the parent (Python
+            // `Screen(readonly=…)` of One2Many): no buttons
+            hideButtons: widget.parentReadOnly,
             model: _relModel,
             root: _formRoot!,
             viewDef: _inlineView(current),
