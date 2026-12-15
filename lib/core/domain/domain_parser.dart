@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../serialization/tryton_serializer.dart';
 import 'date_text.dart';
+import 'fold_text.dart';
 
 const operators = ['!=', '<=', '>=', '=', '!', '<', '>'];
 
@@ -564,7 +565,8 @@ List<dynamic> completeValue(Map field, dynamic value) {
       test = '$test'.replaceAll(RegExp(r'^%+|%+$'), '');
       return [
         for (final [key, text] in _selection(field))
-          if ('$text'.toLowerCase().startsWith('$test'.toLowerCase()))
+          // Python 8.2: contained, case and diacritics ignored
+          if (containsWithoutDiacritics('$text', '$test'))
             value is List ? [...value.sublist(0, value.length - 1), key] : key
       ];
     case 'reference':
@@ -572,7 +574,7 @@ List<dynamic> completeValue(Map field, dynamic value) {
       test = '$test'.replaceAll(RegExp(r'^%+|%+$'), '');
       return [
         for (final [key, text] in _selection(field))
-          if ('$text'.toLowerCase().startsWith('$test'.toLowerCase()))
+          if (containsWithoutDiacritics('$text', '$test'))
             value is List
                 ? [...value.sublist(0, value.length - 1), key]
                 : likify('$key')

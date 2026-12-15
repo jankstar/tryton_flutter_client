@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/domain/fold_text.dart';
 import '../../core/l10n/locale_provider.dart';
 import '../../core/theme/tryton_sizes.dart';
 
@@ -18,30 +19,9 @@ const selectionItemExtent = 32.0;
 /// Highest share of the window the popup list takes.
 const selectionPopupMaxHeight = 0.6;
 
-const _fold = {
-  'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', 'ā': 'a',
-  'ă': 'a', 'ą': 'a', 'æ': 'ae', 'ç': 'c', 'ć': 'c', 'č': 'c', 'ď': 'd',
-  'đ': 'd', 'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e', 'ē': 'e', 'ė': 'e',
-  'ę': 'e', 'ě': 'e', 'ğ': 'g', 'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i',
-  'ī': 'i', 'į': 'i', 'ı': 'i', 'ł': 'l', 'ľ': 'l', 'ñ': 'n', 'ń': 'n',
-  'ň': 'n', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ø': 'o',
-  'ō': 'o', 'ő': 'o', 'œ': 'oe', 'ř': 'r', 'ś': 's', 'š': 's', 'ş': 's',
-  'ș': 's', 'ß': 'ss', 'ť': 't', 'ţ': 't', 'ț': 't', 'ù': 'u', 'ú': 'u',
-  'û': 'u', 'ü': 'u', 'ū': 'u', 'ů': 'u', 'ű': 'u', 'ų': 'u', 'ý': 'y',
-  'ÿ': 'y', 'ź': 'z', 'ż': 'z', 'ž': 'z',
-};
-
 /// [text] for comparing: lower case, accents and umlauts folded to their
 /// base letters („Zürich“ → „zurich“).
-String foldSelectionText(String text) {
-  final lower = text.toLowerCase();
-  final out = StringBuffer();
-  for (final rune in lower.runes) {
-    final c = String.fromCharCode(rune);
-    out.write(_fold[c] ?? c);
-  }
-  return out.toString();
-}
+String foldSelectionText(String text) => foldText(text);
 
 bool _isWordChar(int unit) {
   final c = String.fromCharCode(unit);

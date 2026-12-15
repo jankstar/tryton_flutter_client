@@ -114,6 +114,35 @@ void main() {
     ]);
   });
 
+  testWidgets('M12: typing part of a selection label in the middle proposes '
+      'it (Python 8.2 contains_without_diacritics)', (tester) async {
+    final rpc = server(extraArch: '<field name="status"/>', extraFields: {
+      'status': {
+        'type': 'selection',
+        'string': 'Status',
+        'selection': [
+          ['draft', 'Entwurf'],
+          ['posted', 'Festgeschrieben'],
+          ['paid', 'Bezahlt'],
+        ],
+      },
+    });
+    await pumpScreen(tester, rpc, const ScreenAttributes('test.form'),
+        settle: false, metadata: true);
+    await tester.tap(text());
+    await tester.enterText(text(), 'Status: gesch');
+    await pumpFrames(tester);
+    final proposal = find.text('Status: Festgeschrieben');
+    expect(proposal, findsOneWidget);
+    await tester.tap(proposal);
+    await pumpFrames(tester);
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await pumpFrames(tester);
+    expect(lastSearch(rpc).params[0], [
+      ['status', '=', 'posted']
+    ]);
+  });
+
   testWidgets('the action search_value is the first search, shown as text',
       (tester) async {
     final rpc = server();

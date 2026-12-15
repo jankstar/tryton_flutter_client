@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/core/domain/date_text.dart';
 import 'package:tryton_flutter_client/core/domain/domain_parser.dart';
+import 'package:tryton_flutter_client/core/domain/fold_text.dart';
 import 'package:tryton_flutter_client/core/serialization/tryton_serializer.dart';
 
 /// Port of the Python client's `tryton/tests/test_common_domain_parser.py`
@@ -338,6 +339,43 @@ void main() {
     expect(completeValue(field, false), [true]);
   });
 
+  test('contains without diacritics (Python 8.2)', () {
+    for (final (main, sub, expected) in [
+      ('Café au lait', 'cafe', true),
+      ('Café au lait', 'café', true),
+      ('Café au lait', 'lait', true),
+      ('Café au lait', 'the', false),
+      ('Héllò Wörld', 'hello', true),
+      ('Héllò Wörld', 'world', true),
+      ('Héllò Wörld', 'hallo', false),
+    ]) {
+      expect(containsWithoutDiacritics(main, sub), expected,
+          reason: '$main / $sub');
+    }
+  });
+
+  test('complete selection: contained, not only at the start (Python 8.2)',
+      () {
+    const field = {
+      'type': 'selection',
+      'selection': [
+        ['male', 'Male'],
+        ['female', 'Female'],
+        ['cafe', 'Café'],
+      ],
+    };
+    expect(completeValue(field, 'male'), ['male', 'female']);
+    expect(completeValue(field, 'CAFE'), ['cafe']);
+    const reference = {
+      'type': 'reference',
+      'selection': [
+        ['party.party', 'Partei'],
+        ['account.invoice', 'Rechnung'],
+      ],
+    };
+    expect(completeValue(reference, 'nung'), ['%account.invoice%']);
+  });
+
   test('complete selection', () {
     const field = {
       'type': 'selection',
@@ -347,7 +385,7 @@ void main() {
       ],
     };
     for (final (value, result) in <(Object?, List)>[
-      ('m', ['male']),
+      ('f', ['female']),
       ('test', []),
       ('', ['male', 'female']),
       (null, ['male', 'female']),
@@ -364,7 +402,7 @@ void main() {
       ],
     };
     for (final (value, result) in <(Object?, List)>[
-      ('m', ['male']),
+      ('f', ['female']),
       ('test', []),
       ('', ['male', 'female', '']),
       (null, ['male', 'female', '']),
