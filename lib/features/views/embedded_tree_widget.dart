@@ -697,6 +697,8 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
         selectedIds: [for (final r in selected) r.id],
       );
       if (result.isEmpty) return;
+      // Delete through the search window deletes (like SAO); Python 8.2
+      // removes here, reported as Tryton issue #15354.
       _markRecords([for (final r in result) ?group.get(r.id)],
           remove: remove);
     });
