@@ -36,6 +36,9 @@ FakeRpc _server() => FakeRpc({
     });
 
 /// URLs of screens (spec 8.9) and their evaluation (spec 12.7, E7).
+const _contextDomain =
+    '[["company", "=", {"__class__": "Eval", "v": "company", "d": -1}]]';
+
 void main() {
   final domain = [
     ['date', '>=', const TrytonDate(2026, 1, 31)],
@@ -48,6 +51,8 @@ void main() {
       ScreenAttributes('party.party',
           viewsPreload: _views,
           domain: domain,
+          // M21: the PYSON string of the action, passed on unchanged
+          contextDomain: _contextDomain,
           context: {'company': 1, 'at': const TrytonDate(2026, 2, 1)},
           tabDomain: const [
             TabDomain('All', []),
@@ -72,6 +77,8 @@ void main() {
     expect(attributes.model, 'party.party');
     expect(attributes.mode, ['tree', 'form'], reason: 'without id');
     expect(attributes.domain, domain, reason: 'with the date type');
+    expect(attributes.contextDomain, _contextDomain,
+        reason: 'context_domain kept as PYSON text (Python open_url)');
     expect(attributes.context, {'company': 1, 'at': const TrytonDate(2026, 2, 1)});
     expect(attributes.viewIds, [11]);
     expect([for (final t in attributes.tabDomain) (t.name, t.count)],
