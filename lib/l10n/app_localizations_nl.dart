@@ -817,6 +817,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get x2mRemove => 'Geselecteerd record verwijderen';
 
   @override
+  String x2mToAdd(String name) {
+    return '$name om toe te voegen';
+  }
+
+  @override
+  String x2mToRemove(String name) {
+    return '$name om te ontkoppelen';
+  }
+
+  @override
+  String x2mToDelete(String name) {
+    return '$name om te verwijderen';
+  }
+
+  @override
   String get x2mUndelete => 'Geselecteerd record herstellen';
 
   @override

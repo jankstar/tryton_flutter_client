@@ -166,7 +166,8 @@ void main() {
     expect(find.byKey(const ValueKey('x2m-new')), findsNothing);
     expect(find.byKey(const ValueKey('x2m-open')), findsNothing);
     expect(button(tester, 'undelete')!.tooltip, 'Restore selected record');
-    expect(active(tester, 'remove'), isFalse, reason: 'no selection');
+    expect(active(tester, 'remove'), isTrue,
+        reason: 'Python 8.2: without selection the search dialog chooses');
     await select(tester, 'L11');
     expect(active(tester, 'remove'), isTrue);
 
@@ -341,5 +342,66 @@ void main() {
     expect(find.textContaining('(1/'), findsNothing);
     await ok();
     expect(find.byType(Dialog), findsNothing);
+  }, variant: desktop);
+
+  testWidgets('M6: Delete without selection: search dialog „Lines to '
+      'delete“ on the field\'s records, the chosen ones marked (Python 8.2 '
+      '_sig_delete)', (tester) async {
+    final rpc = server({'type': 'one2many'}, [11, 12, 13], extra: {
+      'model.test.line.search': (_) => [11, 12, 13],
+      'model.test.line.search_count': (_) => 3,
+    });
+    await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
+    expect(position(tester), '_/3');
+    expect(active(tester, 'delete'), isTrue,
+        reason: 'no selection, all records saved');
+    await tester.tap(find.byKey(const ValueKey('x2m-delete')));
+    await tester.pumpAndSettle();
+    expect(find.text('Search Lines to delete'), findsOneWidget);
+    final search = rpc.named('model.test.line.search').last;
+    expect(search.params[0].toString(), contains('[id, in, [11, 12, 13]]'));
+    expect(find.byKey(const ValueKey('search-dialog-new')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('search-dialog-check-11')));
+    await tester.tap(find.byKey(const ValueKey('search-dialog-check-13')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search Lines to delete'), findsNothing);
+    for (final (text, marked) in [('L11', true), ('L12', false), ('L13', true)]) {
+      await select(tester, text);
+      expect(active(tester, 'undelete'), marked, reason: text);
+    }
+  }, variant: desktop);
+
+  testWidgets('M6: many2many Remove with 20 or more selected rows: search '
+      'dialog „Lines to remove“ with the selection chosen; Add titled '
+      '„Lines to add“', (tester) async {
+    final ids = [for (var i = 1; i <= 21; i++) i];
+    final rpc = server({'type': 'many2many'}, ids, extra: {
+      'model.test.line.search': (_) => ids,
+      'model.test.line.search_count': (_) => ids.length,
+    });
+    await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
+    await tester.tap(find.byWidgetPredicate((w) => w is Checkbox && w.tristate));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('x2m-remove')));
+    await tester.pumpAndSettle();
+    expect(find.text('Search Lines to remove'), findsOneWidget);
+    expect(
+        tester
+            .widget<Checkbox>(find.byKey(const ValueKey('search-dialog-check-1')))
+            .value,
+        isTrue,
+        reason: 'the selection is chosen');
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search Lines to remove'), findsNothing);
+    expect(active(tester, 'remove'), isFalse, reason: 'all removed');
+
+    // Add: "%s to add" with the button Add
+    await tester.tap(find.byKey(const ValueKey('x2m-add')));
+    await tester.pumpAndSettle();
+    expect(find.text('Search Lines to add'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Add'), findsOneWidget);
   }, variant: desktop);
 }

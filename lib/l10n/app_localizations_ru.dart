@@ -815,6 +815,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get x2mRemove => 'Отвязать выбранную запись';
 
   @override
+  String x2mToAdd(String name) {
+    return '$name: добавить';
+  }
+
+  @override
+  String x2mToRemove(String name) {
+    return '$name: отвязать';
+  }
+
+  @override
+  String x2mToDelete(String name) {
+    return '$name: удалить';
+  }
+
+  @override
   String get x2mUndelete => 'Восстановить выбранную запись';
 
   @override

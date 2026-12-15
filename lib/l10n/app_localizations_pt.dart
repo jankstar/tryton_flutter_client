@@ -816,6 +816,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get x2mRemove => 'Remover o registro selecionado';
 
   @override
+  String x2mToAdd(String name) {
+    return '$name para adicionar';
+  }
+
+  @override
+  String x2mToRemove(String name) {
+    return '$name para remover';
+  }
+
+  @override
+  String x2mToDelete(String name) {
+    return '$name para apagar';
+  }
+
+  @override
   String get x2mUndelete => 'Recuperar o registro selecionado';
 
   @override

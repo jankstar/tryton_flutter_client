@@ -29,7 +29,9 @@ Future<String> _recName(Record record) async {
 /// stored (`set_width`) and dragged, optional columns, sorting –, single
 /// or multiple ([multi]) choice and the buttons Cancel, Find, New
 /// ([allowNew]) and OK ([okLabel]). With [searchText] and exactly one
-/// hit, the hit is returned without dialog.
+/// hit, the hit is returned without dialog. The records of [selectedIds]
+/// found by the search are chosen at the start (Python 8.2
+/// `select_nodes` of the x2many remove/delete search).
 ///
 /// Returns the chosen records; empty when cancelled.
 Future<List<SearchResult>> showSearchDialog(
@@ -47,6 +49,7 @@ Future<List<SearchResult>> showSearchDialog(
   String? title,
   String? excludeField,
   String? okLabel,
+  List<int> selectedIds = const [],
 }) async {
   final screen = TrytonScreen(
     ScreenAttributes(
@@ -87,6 +90,18 @@ Future<List<SearchResult>> showSearchDialog(
       // without parser the text searches the rec_name
     }
     await screen.searchFilter(searchText ?? '');
+    if (selectedIds.isNotEmpty) {
+      final ids = selectedIds.toSet();
+      final selected = [
+        for (final r in screen.group)
+          if (ids.contains(r.id)) r
+      ];
+      if (selected.isNotEmpty) {
+        // the table takes the current record as its selection
+        screen.currentRecord = multi ? null : selected.first;
+        screen.selectedRecords = multi ? selected : [selected.first];
+      }
+    }
     if ((searchText ?? '').isNotEmpty && screen.group.length == 1) {
       final record = screen.group.first;
       return [(id: record.id, name: await _recName(record))];

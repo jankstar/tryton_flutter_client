@@ -817,6 +817,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get x2mRemove => 'Ausgewählten Datensatz löschen';
 
   @override
+  String x2mToAdd(String name) {
+    return '$name hinzuzufügen';
+  }
+
+  @override
+  String x2mToRemove(String name) {
+    return '$name zu entfernen';
+  }
+
+  @override
+  String x2mToDelete(String name) {
+    return '$name zu löschen';
+  }
+
+  @override
   String get x2mUndelete =>
       'Löschung der ausgewählten Datensätze rückgängig machen';
 

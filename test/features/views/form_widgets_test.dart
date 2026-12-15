@@ -951,7 +951,9 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.delete);
     await tester.pumpAndSettle();
     expect(x2m('undelete').onPressed, isNotNull, reason: 'marked for deletion');
-    expect(x2m('delete').onPressed, isNull);
+    // Python 8.2: Delete stays active while the group has an unmarked
+    // record (L12; it would open the search dialog)
+    expect(x2m('delete').onPressed, isNotNull);
     await tester.sendKeyEvent(LogicalKeyboardKey.insert);
     await tester.pumpAndSettle();
     expect(x2m('undelete').onPressed, isNull, reason: 'undeleted');

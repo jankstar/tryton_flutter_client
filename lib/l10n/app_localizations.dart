@@ -1599,6 +1599,24 @@ abstract class AppLocalizations {
   /// **'Remove selected record'**
   String get x2mRemove;
 
+  /// Title of the search dialog of x2many Add (Python "%s to add")
+  ///
+  /// In en, this message translates to:
+  /// **'{name} to add'**
+  String x2mToAdd(String name);
+
+  /// Title of the search dialog of x2many Remove (Python "%s to remove")
+  ///
+  /// In en, this message translates to:
+  /// **'{name} to remove'**
+  String x2mToRemove(String name);
+
+  /// Title of the search dialog of x2many Delete (Python "%s to delete")
+  ///
+  /// In en, this message translates to:
+  /// **'{name} to delete'**
+  String x2mToDelete(String name);
+
   /// No description provided for @x2mUndelete.
   ///
   /// In en, this message translates to:

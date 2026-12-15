@@ -883,6 +883,33 @@
   "@x2mAdd": {},
   "x2mRemove": "Remove selected record",
   "@x2mRemove": {},
+  "x2mToAdd": "{name} to add",
+  "@x2mToAdd": {
+    "description": "Title of the search dialog of x2many Add (Python \"%s to add\")",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "x2mToRemove": "{name} to remove",
+  "@x2mToRemove": {
+    "description": "Title of the search dialog of x2many Remove (Python \"%s to remove\")",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "x2mToDelete": "{name} to delete",
+  "@x2mToDelete": {
+    "description": "Title of the search dialog of x2many Delete (Python \"%s to delete\")",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "x2mUndelete": "Undelete selected record",
   "@x2mUndelete": {},
   "x2mRestore": "Restore selected record",

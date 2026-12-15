@@ -58,6 +58,10 @@ void clearEmbeddedViewCache() => _viewCache.clear();
 ///
 /// Nothing is saved here: the parent writes the children with its x2many
 /// commands (`add`, `create`, `write`, `remove`, `delete`).
+/// From this many selected records (or none) x2many Remove/Delete choose
+/// the records in a search dialog (Python 8.2 `0 < len(selected) < 20`).
+const int x2mRemoveSearchThreshold = 20;
+
 class EmbeddedTreeWidget extends ConsumerStatefulWidget {
   final Record parent;
   final FieldDefinition fieldDef;
@@ -558,7 +562,8 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
           multi: true,
           allowNew: _canCreate,
           searchText: text.isEmpty ? null : text,
-          title: widget.fieldDef.label,
+          // Python 8.2: "%s to add" with the button „Add“
+          title: context.l10n.x2mToAdd(widget.fieldDef.label),
           okLabel: context.l10n.add,
         );
         _addText?.clear();
@@ -649,11 +654,62 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
   /// else the selection of the table.
   List<Record> get _actionRecords => _formMode ? [?_current] : _selected;
 
-  /// Delete (one2many) or remove the link – both only marked.
-  void _markSelected({required bool remove}) {
+  /// Remove/Delete (Python 8.2 `One2Many._sig_delete`,
+  /// `Many2Many._sig_remove`): with no or at least
+  /// [x2mRemoveSearchThreshold] selected records (and, for a one2many, all
+  /// listed records saved) a search dialog on the field's records (domain
+  /// `id in <value>`, multiple choice, the selection chosen, title „… to
+  /// remove/delete“, button Remove/Delete) chooses the records; else the
+  /// selected ones are marked.
+  Future<void> _removeRecords({required bool remove}) async {
     final group = _group;
     if (group == null) return;
-    final records = _actionRecords.toList();
+    final selected = _actionRecords.toList();
+    final searchable =
+        _isMany2Many || _navRecords.every((r) => r.id >= 0);
+    if ((selected.isNotEmpty &&
+            selected.length < x2mRemoveSearchThreshold) ||
+        !searchable) {
+      _markSelected(remove: remove);
+      return;
+    }
+    await _popupRun(() async {
+      final l = context.l10n;
+      final label = widget.fieldDef.label;
+      final result = await showSearchDialog(
+        context,
+        model: _relModel,
+        session: group.model.session,
+        domain: [
+          ['id', 'in', _field.getEval(widget.parent)]
+        ],
+        searchContext: _field.getSearchContext(widget.parent),
+        // Python: the field's `order`; that of a many2many (also with
+        // widget="one2many") sorts the relation table, not the searched
+        // model – the server's order then
+        order: _field.description['type'] == 'one2many'
+            ? _asList(_field.description['order'])
+            : null,
+        viewIds: [?_viewIdFor('tree')],
+        multi: true,
+        title: remove ? l.x2mToRemove(label) : l.x2mToDelete(label),
+        okLabel: remove ? l.remove : l.delete,
+        selectedIds: [for (final r in selected) r.id],
+      );
+      if (result.isEmpty) return;
+      _markRecords([for (final r in result) ?group.get(r.id)],
+          remove: remove);
+    });
+  }
+
+  /// Delete (one2many) or remove the link of the selected records – both
+  /// only marked.
+  void _markSelected({required bool remove}) =>
+      _markRecords(_actionRecords.toList(), remove: remove);
+
+  void _markRecords(List<Record> records, {required bool remove}) {
+    final group = _group;
+    if (group == null) return;
     for (final r in records) {
       group.remove(r, remove: remove);
     }
@@ -715,15 +771,21 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
     final position = _position;
     final length = _navRecords.length;
     final records = _actionRecords;
-    final removable = records.any((r) => !r.deleted && !r.removed);
     final unremovable = records.any((r) => r.deleted || r.removed);
+    // Python 8.2: Remove/Delete need a record of the group that is not
+    // marked, and a selection or all listed records saved (the search
+    // dialog finds only saved ones)
+    final removable =
+        _group?.any((r) => !r.deleted && !r.removed) ?? false;
+    final searchable = _navRecords.every((r) => r.id >= 0);
+    final choosable = records.isNotEmpty || searchable;
     if (_isMany2Many) {
       return (
         switchView: false,
         previous: false,
         next: false,
         add: !readonly && !limit,
-        remove: !readonly && removable && position != null,
+        remove: !readonly && removable,
         create: !readonly && _canCreate && !limit,
         open: position != null && _canOpen,
         delete: false,
@@ -736,14 +798,14 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
       previous: length > 0 && (position == null || position > 1),
       next: length > 0 && (position == null || position < length),
       add: !readonly && !limit && rights,
-      remove: !readonly && position != null && rights,
+      remove: !readonly && rights && removable && choosable,
       create: !readonly && _canCreate && !limit,
       open: position != null && _canOpen && _hasForm,
       delete: !readonly &&
           _canDelete &&
           removable &&
-          records.every((r) => r.deletable) &&
-          position != null,
+          choosable &&
+          records.every((r) => r.deletable),
       undelete: !readonly && !limit && unremovable && position != null,
     );
   }
@@ -828,7 +890,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
             enabled.add ? _addRecords : null, true),
         if (_isMany2Many) ('position', Icons.tag, positionText, null, false),
         ('remove', Icons.link_off, l.x2mRemove,
-            enabled.remove ? () => _markSelected(remove: true) : null, true),
+            enabled.remove ? () => _removeRecords(remove: true) : null, true),
       ],
       if (!_isMany2Many) ...[
         ('new', Icons.add, l.x2mCreate,
@@ -841,7 +903,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
                 : null,
             false),
         ('delete', Icons.delete_outline, l.x2mDelete,
-            enabled.delete ? () => _markSelected(remove: false) : null, false),
+            enabled.delete ? () => _removeRecords(remove: false) : null, false),
       ],
       ('undelete', Icons.restore_from_trash_outlined,
           _isMany2Many ? l.x2mRestore : l.x2mUndelete,
@@ -1018,7 +1080,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
           HardwareKeyboard.instance.isMetaPressed;
       final remove = _isMany2Many || (!ctrl && _addRemove != null);
       if (remove ? enabled.remove : enabled.delete) {
-        _markSelected(remove: remove);
+        _removeRecords(remove: remove);
         return KeyEventResult.handled;
       }
     }

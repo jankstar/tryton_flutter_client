@@ -813,6 +813,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get x2mRemove => 'Remove selected record';
 
   @override
+  String x2mToAdd(String name) {
+    return '$name to add';
+  }
+
+  @override
+  String x2mToRemove(String name) {
+    return '$name to remove';
+  }
+
+  @override
+  String x2mToDelete(String name) {
+    return '$name to delete';
+  }
+
+  @override
   String get x2mUndelete => 'Undelete selected record';
 
   @override

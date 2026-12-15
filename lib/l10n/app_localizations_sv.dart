@@ -814,6 +814,21 @@ class AppLocalizationsSv extends AppLocalizations {
   String get x2mRemove => 'Koppla bort vald post';
 
   @override
+  String x2mToAdd(String name) {
+    return '$name att lägga till';
+  }
+
+  @override
+  String x2mToRemove(String name) {
+    return '$name att koppla bort';
+  }
+
+  @override
+  String x2mToDelete(String name) {
+    return '$name att ta bort';
+  }
+
+  @override
   String get x2mUndelete => 'Återställ vald post';
 
   @override

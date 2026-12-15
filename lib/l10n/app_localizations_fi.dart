@@ -814,6 +814,21 @@ class AppLocalizationsFi extends AppLocalizations {
   String get x2mRemove => 'Irrota valittu tietue';
 
   @override
+  String x2mToAdd(String name) {
+    return 'Lisättävät: $name';
+  }
+
+  @override
+  String x2mToRemove(String name) {
+    return 'Irrotettavat: $name';
+  }
+
+  @override
+  String x2mToDelete(String name) {
+    return 'Poistettavat: $name';
+  }
+
+  @override
   String get x2mUndelete => 'Palauta valittu tietue';
 
   @override

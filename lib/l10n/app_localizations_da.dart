@@ -814,6 +814,21 @@ class AppLocalizationsDa extends AppLocalizations {
   String get x2mRemove => 'Fjern valgte post';
 
   @override
+  String x2mToAdd(String name) {
+    return '$name at tilføje';
+  }
+
+  @override
+  String x2mToRemove(String name) {
+    return '$name at fjerne';
+  }
+
+  @override
+  String x2mToDelete(String name) {
+    return '$name at slette';
+  }
+
+  @override
   String get x2mUndelete => 'Gendan valgte post';
 
   @override

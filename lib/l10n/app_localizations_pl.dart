@@ -814,6 +814,21 @@ class AppLocalizationsPl extends AppLocalizations {
   String get x2mRemove => 'Usuń wybrany rekord';
 
   @override
+  String x2mToAdd(String name) {
+    return '$name do dodania';
+  }
+
+  @override
+  String x2mToRemove(String name) {
+    return '$name do odłączenia';
+  }
+
+  @override
+  String x2mToDelete(String name) {
+    return '$name do usunięcia';
+  }
+
+  @override
   String get x2mUndelete => 'Przywróć zaznaczony rekord';
 
   @override
