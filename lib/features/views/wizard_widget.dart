@@ -231,9 +231,13 @@ class _WizardWidgetState extends ConsumerState<WizardWidget> {
   }
 
   void _pressDefault() {
+    final record = _wizard.screen?.currentRecord;
     for (final b in _wizard.buttons) {
       if (b.isDefault) {
-        _press(b);
+        // not while hidden or read only by its states (SAO: a disabled
+        // submit button does not submit)
+        final states = b.statesOn(record);
+        if (!states.invisible && !states.readonly) _press(b);
         return;
       }
     }
@@ -320,7 +324,11 @@ class _WizardWidgetState extends ConsumerState<WizardWidget> {
             readOnly: _wizard.processing,
             onSubmit: _pressDefault,
           ),
-        _buildButtons(),
+        // the buttons' states follow the record (its group notifies)
+        ListenableBuilder(
+          listenable: Listenable.merge([?_wizard.screen?.group]),
+          builder: (context, _) => _buildButtons(),
+        ),
       ],
     );
 
@@ -393,14 +401,21 @@ class _WizardWidgetState extends ConsumerState<WizardWidget> {
   }
 
   Widget _buildButtons() {
-    final disabled = _wizard.processing || _wizard.done;
-    Widget label(WizardButton b) => b.icon == null
-        ? Text(b.string)
-        : Row(mainAxisSize: MainAxisSize.min, children: [
-            TrytonIcon(iconName: b.icon, size: 16, fallback: Icons.circle),
-            const SizedBox(width: 6),
-            Text(b.string),
-          ]);
+    final busy = _wizard.processing || _wizard.done;
+    // Python 8.2 `update_buttons`: the `states` on the view's record
+    final record = _wizard.screen?.currentRecord;
+    final states = {for (final b in _wizard.buttons) b: b.statesOn(record)};
+    bool disabled(WizardButton b) => busy || states[b]!.readonly;
+    Widget label(WizardButton b) {
+      final icon = states[b]!.icon;
+      return icon == null
+          ? Text(b.string)
+          : Row(mainAxisSize: MainAxisSize.min, children: [
+              TrytonIcon(iconName: icon, size: 16, fallback: Icons.circle),
+              const SizedBox(width: 6),
+              Text(b.string),
+            ]);
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
       child: Wrap(
@@ -417,17 +432,22 @@ class _WizardWidgetState extends ConsumerState<WizardWidget> {
                   child: CircularProgressIndicator(strokeWidth: 2)),
             ),
           for (final b in _wizard.buttons)
-            if (b.isDefault)
+            if (states[b]!.invisible)
+              const SizedBox.shrink()
+            else if (b.isDefault)
               FilledButton(
-                  onPressed: disabled ? null : () => _press(b),
+                  key: ValueKey('wizard-button-${b.state}'),
+                  onPressed: disabled(b) ? null : () => _press(b),
                   child: label(b))
             else if (b.state == _wizard.endState)
               TextButton(
-                  onPressed: disabled ? null : () => _press(b),
+                  key: ValueKey('wizard-button-${b.state}'),
+                  onPressed: disabled(b) ? null : () => _press(b),
                   child: label(b))
             else
               OutlinedButton(
-                  onPressed: disabled ? null : () => _press(b),
+                  key: ValueKey('wizard-button-${b.state}'),
+                  onPressed: disabled(b) ? null : () => _press(b),
                   child: label(b)),
         ],
       ),

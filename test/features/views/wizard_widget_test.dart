@@ -208,4 +208,90 @@ void main() {
     // the date keeps its natural width (spec 9.2.2), not a tenth either
     expect(widths.first, inInclusiveRange(120, 250));
   });
+
+  testWidgets('M20: the buttons follow their states on the record '
+      '(invisible, readonly; Enter respects them)', (tester) async {
+    final calls = <String>[];
+    // like ir.module.activate_upgrade: OK readonly while `modules` is empty
+    const notModules = '{"readonly": {"__class__": "Not", "v": '
+        '{"__class__": "Eval", "v": "modules", "d": ""}}}';
+    final w = TrytonWizard(
+      action: 'test.wiz',
+      name: 'Upgrade',
+      session: fakeSession(FakeRpc()),
+      rpc: (method, params, {context}) async {
+        calls.add(method.split('.').last);
+        return switch (method.split('.').last) {
+          'create' => [1, 'start', 'end'],
+          'execute' when calls.where((c) => c == 'execute').length == 1 => {
+              'view': {
+                'fields_view': {
+                  'model': 'test.wiz.start',
+                  'type': 'form',
+                  'arch': '<form><label name="modules"/>'
+                      '<field name="modules"/></form>',
+                  'fields': {
+                    'modules': {'type': 'char', 'string': 'Modules'}
+                  },
+                },
+                'buttons': [
+                  {'state': 'end', 'string': 'Cancel', 'states': '{}'},
+                  {
+                    'state': 'upgrade',
+                    'string': 'OK',
+                    'default': true,
+                    'states': notModules,
+                  },
+                  {
+                    'state': 'force',
+                    'string': 'Force',
+                    'states': '{"invisible": true}',
+                  },
+                ],
+                'defaults': <String, dynamic>{},
+                'values': <String, dynamic>{},
+                'state': 'start',
+              }
+            },
+          _ => null,
+        };
+      },
+    );
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => runWizardDialog(context, w),
+            child: const Text('Start'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+
+    FilledButton ok() => tester
+        .widget<FilledButton>(find.byKey(const ValueKey('wizard-button-upgrade')));
+    expect(find.text('Force'), findsNothing, reason: 'invisible');
+    expect(find.text('Cancel'), findsOneWidget);
+    expect(ok().onPressed, isNull, reason: 'readonly without modules');
+
+    // Enter does not run a read-only default button
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(calls.where((c) => c == 'execute'), hasLength(1));
+
+    await tester.enterText(find.byType(TextField), 'sale');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    expect(ok().onPressed, isNotNull, reason: 'modules chosen');
+    await tester.tap(find.byKey(const ValueKey('wizard-button-upgrade')));
+    await tester.pumpAndSettle();
+    expect(calls.where((c) => c == 'execute'), hasLength(2));
+  });
 }

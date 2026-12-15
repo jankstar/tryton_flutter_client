@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show ChangeNotifier;
 
 import '../model/model.dart';
+import '../pyson/pyson_evaluator.dart';
 import '../screen/screen.dart';
 import '../xml/view_definition.dart';
 
@@ -20,7 +21,7 @@ typedef WizardRpc = Future<dynamic> Function(
     {Map<String, dynamic>? context});
 
 /// A button of a wizard view (`StateView` button: state, string, icon,
-/// default, validate).
+/// default, validate, states).
 class WizardButton {
   final String state;
   final String string;
@@ -28,12 +29,17 @@ class WizardButton {
   final bool isDefault;
   final bool validate;
 
+  /// PYSON `states` (`invisible`, `readonly`, `icon`) as sent by the
+  /// server (encoded string); evaluated on the view's record.
+  final String? statesRaw;
+
   const WizardButton(
       {required this.state,
       this.string = '',
       this.icon,
       this.isDefault = false,
-      this.validate = false});
+      this.validate = false,
+      this.statesRaw});
 
   factory WizardButton.fromJson(Map<String, dynamic> json) => WizardButton(
         state: '${json['state']}',
@@ -43,7 +49,24 @@ class WizardButton {
             : null,
         isDefault: json['default'] == true,
         validate: json['validate'] == true,
+        statesRaw: json['states'] is String ? json['states'] as String : null,
       );
+
+  /// The states on [record] (Python `common.Button.state_set`): without a
+  /// record the button is invisible; `icon` replaces [icon].
+  ({bool invisible, bool readonly, String? icon}) statesOn(Record? record) {
+    if (record == null) return (invisible: true, readonly: false, icon: icon);
+    final raw = statesRaw;
+    final evaluated =
+        raw == null || raw.isEmpty ? const {} : record.exprEval(raw);
+    final states = evaluated is Map ? evaluated : const {};
+    final stateIcon = states['icon'];
+    return (
+      invisible: PYSONEvaluator.truthy(states['invisible']),
+      readonly: PYSONEvaluator.truthy(states['readonly']),
+      icon: stateIcon is String && stateIcon.isNotEmpty ? stateIcon : icon,
+    );
+  }
 }
 
 /// One wizard session: `create` → `execute` per state → `delete`.
