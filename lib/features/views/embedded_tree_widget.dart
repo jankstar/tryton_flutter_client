@@ -388,19 +388,33 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
   }
 
   /// Open: form popup on the record of the child group (spec 11.1).
-  Future<void> _openRecord(Record record) => _popupRun(() async {
+  Future<void> _openRecord(Record record) => _editRecords([record]);
+
+  /// Open/Edit: the [records] (the selected rows) one after another in the
+  /// form popup, the title with `(i/n)`; Cancel (or OK on a read-only
+  /// record) ends the sequence (Python 8.2 `One2Many._sig_edit`,
+  /// `edit_next_record`).
+  Future<void> _editRecords(List<Record> records) => _popupRun(() async {
         final group = _group;
-        if (group == null) return;
+        if (group == null || records.isEmpty) return;
+        final queue = [...records];
+        final size = queue.length;
         final screen = await _childScreen(group);
         try {
           await screen.switchView();
-          screen.currentRecord = record;
-          if (!mounted) return;
-          await showFormDialog(context, screen,
-              x2many: true,
-              removeOnDelete: _isMany2Many,
-              title: widget.fieldDef.label,
-              breadcrumb: widget.breadcrumb);
+          for (var i = 0; i < size; i++) {
+            final record = queue[i];
+            if (!mounted) return;
+            if (record.destroyed || !group.contains(record)) continue;
+            screen.currentRecord = record;
+            final label = widget.fieldDef.label;
+            final ok = await showFormDialog(context, screen,
+                x2many: true,
+                removeOnDelete: _isMany2Many,
+                title: size > 1 ? '$label (${i + 1}/$size)' : label,
+                breadcrumb: widget.breadcrumb);
+            if (!ok) break;
+          }
         } finally {
           screen.dispose();
         }
@@ -822,7 +836,10 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
         // „Open“ with the icon of the many2one field's Open (SAO
         // `tryton-open`): the form of the record opens
         ('open', Icons.open_in_new, l.open,
-            enabled.open && first != null ? () => _openRecord(first) : null, false),
+            enabled.open && first != null
+                ? () => _editRecords(_actionRecords)
+                : null,
+            false),
         ('delete', Icons.delete_outline, l.x2mDelete,
             enabled.delete ? () => _markSelected(remove: false) : null, false),
       ],
@@ -985,7 +1002,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
             key == LogicalKeyboardKey.f2) &&
         first != null &&
         _canOpen) {
-      _openRecord(first);
+      _editRecords(_actionRecords);
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.f3 && enabled.create) {

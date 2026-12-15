@@ -291,4 +291,55 @@ void main() {
       expect(find.byKey(ValueKey('x2m-more-$name')), findsOneWidget, reason: name);
     }
   }, variant: desktop);
+
+  testWidgets('M5: Edit opens the selected rows one after another (i/n); '
+      'Cancel ends the sequence (Python 8.2 _sig_edit)', (tester) async {
+    final rpc = server({'type': 'one2many'}, [11, 12, 13]);
+    await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
+    Future<void> check(int id) async {
+      await tester.tap(find.byKey(ValueKey('x2m-check-$id')));
+      await tester.pumpAndSettle();
+    }
+
+    String? nameInDialog() => tester
+        .widget<TextField>(find.descendant(
+            of: find.byType(Dialog), matching: find.byType(TextField)))
+        .controller
+        ?.text;
+    Future<void> ok() async {
+      await tester.tap(find.descendant(
+          of: find.byType(Dialog), matching: find.byType(FilledButton)));
+      await tester.pumpAndSettle();
+    }
+
+    await check(11);
+    await check(13);
+    await tester.tap(find.byKey(const ValueKey('x2m-open')));
+    await tester.pumpAndSettle();
+    expect(find.text('Lines (1/2)'), findsOneWidget);
+    expect(nameInDialog(), 'L11');
+    await ok();
+    expect(find.text('Lines (2/2)'), findsOneWidget);
+    expect(nameInDialog(), 'L13');
+    await ok();
+    expect(find.byType(Dialog), findsNothing);
+
+    // Cancel ends the sequence
+    await tester.tap(find.byKey(const ValueKey('x2m-open')));
+    await tester.pumpAndSettle();
+    expect(find.text('Lines (1/2)'), findsOneWidget);
+    await tester.tap(find.descendant(
+        of: find.byType(Dialog), matching: find.byType(TextButton)));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+
+    // one selected row: the plain title
+    await check(13);
+    await tester.tap(find.byKey(const ValueKey('x2m-open')));
+    await tester.pumpAndSettle();
+    expect(nameInDialog(), 'L11');
+    expect(find.textContaining('(1/'), findsNothing);
+    await ok();
+    expect(find.byType(Dialog), findsNothing);
+  }, variant: desktop);
 }
