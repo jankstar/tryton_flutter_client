@@ -117,6 +117,50 @@ void main() {
     expect((values['data'] as TrytonBytes).bytes, [1, 2, 3]);
   });
 
+  testWidgets('M7: filename_ext added on Open/Save As and removed from a '
+      'selected file; without a file name the rec_name (Python 8.2)',
+      (tester) async {
+    final rpc = server(
+        '<form><field name="data" filename="name" filename_visible="1"/>'
+            '<field name="name" invisible="1"/></form>',
+        {
+          'data': {
+            'type': 'binary',
+            'string': 'File',
+            'filename': 'name',
+            'filename_ext': 'jpg',
+          },
+          'name': {'type': 'char', 'string': 'Name'},
+        },
+        {'data': 5, 'name': null},
+        {
+          'data': TrytonBytes('hello'.codeUnits),
+          'rec_name': 'Administrator',
+        });
+    await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
+    await tester.tap(find.byKey(const ValueKey('binary-save-data')));
+    await tester.pumpAndSettle();
+    expect(files.saved.single.$1, 'Administrator.jpg',
+        reason: 'no file name: rec_name + filename_ext');
+    await tester.tap(find.byTooltip('Open...'));
+    await tester.pumpAndSettle();
+    expect(files.written.single.$1, 'Administrator.jpg');
+    expect(files.opened.single, '/tmp/Administrator.jpg');
+
+    await tester.tap(find.byKey(const ValueKey('binary-clear-data')));
+    await tester.pumpAndSettle();
+    files.picks = [(name: 'photo.jpg', bytes: Uint8List.fromList([1, 2]))];
+    await tester.tap(find.byKey(const ValueKey('binary-select-data')));
+    await tester.pumpAndSettle();
+    expect(find.text('photo'), findsOneWidget, reason: 'extension removed');
+    await tester.tap(find.byKey(const ValueKey('binary-save-data')));
+    await tester.pumpAndSettle();
+    expect(files.saved.last.$1, 'photo.jpg');
+    await save(tester);
+    expect((rpc.named('model.test.form.write').single.params[1] as Map)['name'],
+        'photo');
+  });
+
   testWidgets('image: preview of the separately read content, Clear',
       (tester) async {
     final rpc = server(

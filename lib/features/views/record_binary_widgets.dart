@@ -36,9 +36,22 @@ Uint8List? binaryBytes(dynamic value) => switch (value) {
 /// actions, shared by the form widgets and the list cells (`TreeView`).
 class BinaryValue {
   BinaryValue(this.record, this.field,
-      {Object? filenameAttr, required this.fallbackName})
+      {Object? filenameAttr,
+      required this.fallbackName,
+      this.formNames = false})
       : filenameName = _name(filenameAttr) ??
             _name(field.description['filename']);
+
+  /// The names of the form widget (Python 8.2 `BinaryMixin`): without a
+  /// file name the record's `rec_name`, the field's `filename_ext` added
+  /// on Open/Save As and removed from a selected file's name. The list
+  /// cells keep the plain filename (Python list_gtk `_BinaryOpen`/
+  /// `_BinarySave`).
+  final bool formNames;
+
+  /// The extension of the field's files (trytond 8.2 `filename_ext`, e.g.
+  /// `jpg` of `res.user.avatar`), or null.
+  String? get filenameExt => _name(field.description['filename_ext']);
 
   final Record record;
   final Field field;
@@ -85,12 +98,30 @@ class BinaryValue {
     }
   }
 
+  /// The name of the file for Open/Save As: the filename field's;
+  /// [formNames]: else the record's `rec_name`, with `.<filename_ext>`.
+  Future<String> _fileName() async {
+    var name = filename;
+    if (!formNames) return name ?? fallbackName;
+    if (name == null && record.id >= 0) {
+      try {
+        final recName = await record.recName();
+        if (recName.isNotEmpty) name = recName;
+      } catch (_) {
+        // the fallback name
+      }
+    }
+    name ??= fallbackName;
+    final ext = filenameExt;
+    return ext == null ? name : '$name.$ext';
+  }
+
   /// „Save As…“ with the file name of the filename field.
   Future<void> saveAs() async {
     await _loadFilename();
     final bytes = await data();
     if (bytes == null) return;
-    await FileActions.instance.save(filename ?? fallbackName, bytes);
+    await FileActions.instance.save(await _fileName(), bytes);
   }
 
   /// „Open…“: written to a temporary file with its name (and extension)
@@ -100,7 +131,7 @@ class BinaryValue {
     final bytes = await data();
     if (bytes == null) return;
     final path =
-        await FileActions.instance.writeTemp(filename ?? fallbackName, bytes);
+        await FileActions.instance.writeTemp(await _fileName(), bytes);
     await FileActions.instance.open(path);
   }
 
@@ -112,7 +143,14 @@ class BinaryValue {
     if (files.isEmpty) return;
     final file = files.first;
     final f = filenameField;
-    if (f != null) await f.setClient(record, file.name);
+    if (f != null) {
+      var name = file.name;
+      final ext = filenameExt;
+      if (formNames && ext != null && name.endsWith('.$ext')) {
+        name = name.substring(0, name.length - ext.length - 1);
+      }
+      await f.setClient(record, name);
+    }
     onValue(TrytonBytes(file.bytes));
   }
 
@@ -139,7 +177,9 @@ mixin _BinaryActions<T extends StatefulWidget> on State<T> {
   RecordFieldArgs get args;
 
   BinaryValue get _value => BinaryValue(args.record, args.field,
-      filenameAttr: args.node.filename, fallbackName: args.fd.name);
+      filenameAttr: args.node.filename,
+      fallbackName: args.fd.name,
+      formNames: true);
 
   String? get _filenameName => _value.filenameName;
 
