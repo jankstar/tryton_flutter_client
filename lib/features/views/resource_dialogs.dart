@@ -31,6 +31,12 @@ typedef ResourceRef = ({String model, int id, String recName, Map<String, dynami
 
 String _resource(ResourceRef r) => '${r.model},${r.id}';
 
+/// The record's model may be written: its attachments may be added,
+/// changed and deleted (Python 8.2 `Attachment(readonly=not
+/// access['write'])`, `Form.sig_attach`). Unknown rights: writable.
+bool attachmentsWritable(ModelService svc, String model) =>
+    svc.metadata?.accessOf(model)?.write ?? true;
+
 /// `ir.attachment.search_read` of [r] (at most 20, Python
 /// `Attachment.get_attachments`).
 Future<List<Map<String, dynamic>>> attachmentsOf(ModelService svc, ResourceRef r) async {
@@ -157,6 +163,12 @@ Future<void> _showScreenDialog(BuildContext context,
 /// saves (Python `Attachment.callback`).
 Future<void> showAttachments(BuildContext context, ResourceRef r,
     {List<PickedFile> add = const [], VoidCallback? onChanged}) {
+  // without write access on the record's model: read only, nothing added
+  final readonly = !attachmentsWritable(
+      ProviderScope.containerOf(context, listen: false)
+          .read(modelServiceProvider),
+      r.model);
+  if (readonly) add = const [];
   return _showScreenDialog(
     context,
     key: const ValueKey('attachments-dialog'),
@@ -166,7 +178,8 @@ Future<void> showAttachments(BuildContext context, ResourceRef r,
         domain: [
           ['resource', '=', _resource(r)]
         ],
-        context: r.context),
+        context: r.context,
+        readonly: readonly),
     onReady: add.isEmpty
         ? null
         : (screen) async {
@@ -325,6 +338,14 @@ class AttachmentMenuButton extends ConsumerWidget {
     } catch (_) {
       attachments = const [];
     }
+    // „Add…“ only with write access on the record's model (Python 8.2)
+    var writable = true;
+    try {
+      await svc.metadata?.access(r.model);
+      writable = attachmentsWritable(svc, r.model);
+    } catch (_) {
+      // unknown rights: like the screen, writable
+    }
     if (!context.mounted) return;
     final choice = await showMenu<Object>(
       context: context,
@@ -341,8 +362,11 @@ class AttachmentMenuButton extends ConsumerWidget {
             ]),
           ),
         if (attachments.isNotEmpty) const PopupMenuDivider(),
-        PopupMenuItem<Object>(
-            key: const ValueKey('attachment-add'), value: 'add', child: Text(l.addFiles)),
+        if (writable)
+          PopupMenuItem<Object>(
+              key: const ValueKey('attachment-add'),
+              value: 'add',
+              child: Text(l.addFiles)),
         if (onPreview != null)
           PopupMenuItem<Object>(
               key: const ValueKey('attachment-preview'),

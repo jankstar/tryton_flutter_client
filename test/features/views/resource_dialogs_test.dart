@@ -159,6 +159,54 @@ void main() {
     expect((first['data'] as TrytonBytes).bytes, [1]);
   });
 
+  testWidgets('M11: without write access on the model no „Add…“; the '
+      'attachments dialog is read only (Python 8.2)', (tester) async {
+    final rpc = server({
+      'model.ir.model.list_models': (_) => ['test.form', 'ir.attachment'],
+      'model.ir.model.access.get_access': (p) => {
+            for (final m in p[0] as List)
+              m: {
+                'read': 1,
+                'write': m == 'test.form' ? 0 : 1,
+                'create': 1,
+                'delete': 1
+              },
+          },
+      'model.ir.attachment.search_read': (p) => [
+            {'id': 10, 'rec_name': 'contract.pdf', 'name': 'contract.pdf', 'type': 'data', 'link': null},
+          ],
+      'model.ir.attachment.fields_view_get': (p) => p[1] == 'tree'
+          ? {'type': 'tree', 'view_id': 1, 'arch': '<tree><field name="name"/></tree>', 'fields': attachmentFields}
+          : formView('<form><field name="name"/></form>', attachmentFields),
+      'model.ir.attachment.search': (_) => [10],
+      'model.ir.attachment.search_count': (_) => 1,
+      'model.ir.attachment.read': (p) => [
+            {'id': 10, 'name': 'contract.pdf', 'rec_name': 'contract.pdf', '_timestamp': '1'}
+          ],
+      'model.ir.attachment.view_toolbar_get': (_) => <String, dynamic>{},
+      'model.ir.attachment.resources': (_) => <String, dynamic>{},
+    });
+    await pumpForm(tester, rpc, model: 'test.form', recordId: 1, metadata: true);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('attachment-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('contract.pdf'), findsOneWidget);
+    expect(find.byKey(const ValueKey('attachment-add')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('attachment-manage')));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pumpFrames(tester);
+    final dialog = find.byKey(const ValueKey('attachments-dialog'));
+    expect(dialog, findsOneWidget);
+    final create = tester.widget<IconButton>(find.descendant(
+        of: find.descendant(
+            of: dialog, matching: find.byKey(const ValueKey('toolbar-new'))),
+        matching: find.byType(IconButton)));
+    expect(create.onPressed, isNull, reason: 'read only: no new attachment');
+    await tester.tap(find.byKey(const ValueKey('resource-dialog-close')));
+    await pumpFrames(tester);
+    expect(rpc.named('model.ir.attachment.create'), isEmpty);
+  });
+
   testWidgets('notes: closing marks the shown notes as read', (tester) async {
     final rpc = server({
       'model.ir.note.fields_view_get': (p) => p[1] == 'tree'
