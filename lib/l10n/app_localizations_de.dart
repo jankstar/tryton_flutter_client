@@ -1146,6 +1146,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Warten auf den Server beendet. Er verarbeitet die Anfrage möglicherweise noch; das Ergebnis ist unbekannt – bitte die Daten neu laden.';
 
   @override
+  String get serverTimeout =>
+      'Der Server hat die Anfrage nicht rechtzeitig abgeschlossen (Zeitüberschreitung). Hat der Server sie abgebrochen, wurde nichts geändert; hinter einem Proxy läuft sie möglicherweise noch – bitte die Daten neu laden, bevor Sie es erneut versuchen.';
+
+  @override
   String waitingForServer(String elapsed) {
     return 'Warten auf den Server … $elapsed';
   }

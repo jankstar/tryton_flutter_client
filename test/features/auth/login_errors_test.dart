@@ -76,6 +76,8 @@ void main() {
     expect(text(const RpcConnectException('refused')), de.serverUnreachable);
     expect(text(const RpcConnectionLostException('closed')), de.connectionLost);
     expect(text(const RpcWaitAbandonedException()), de.waitAbandoned);
+    // M4: 504 = the server's rpc.timeout (trytond 8.2)
+    expect(text(const RpcHttpException(504, '')), de.serverTimeout);
     expect(de.serverUnreachable, isNot(de.connectionLost));
     expect(localizeLoginError('version_mismatch:7.0:8.0', de),
         de.versionMismatch('7.0', '8.0'));

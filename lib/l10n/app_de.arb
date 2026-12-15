@@ -600,6 +600,7 @@
   "serverUnreachable": "Server nicht erreichbar. Bitte Serveradresse und Netzwerkverbindung prüfen.",
   "connectionLost": "Die Verbindung wurde während der Verarbeitung unterbrochen. Der Server hat die Aktion möglicherweise ausgeführt – bitte die Daten neu laden, bevor Sie es erneut versuchen.",
   "waitAbandoned": "Warten auf den Server beendet. Er verarbeitet die Anfrage möglicherweise noch; das Ergebnis ist unbekannt – bitte die Daten neu laden.",
+  "serverTimeout": "Der Server hat die Anfrage nicht rechtzeitig abgeschlossen (Zeitüberschreitung). Hat der Server sie abgebrochen, wurde nichts geändert; hinter einem Proxy läuft sie möglicherweise noch – bitte die Daten neu laden, bevor Sie es erneut versuchen.",
   "waitingForServer": "Warten auf den Server … {elapsed}",
   "stopWaiting": "Nicht mehr warten",
   "appearance": "Darstellung",

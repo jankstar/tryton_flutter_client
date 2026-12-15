@@ -1140,6 +1140,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Przestano czekać na serwer. Może on nadal przetwarzać żądanie; wynik jest nieznany – odśwież dane.';
 
   @override
+  String get serverTimeout =>
+      'Serwer nie zakończył żądania na czas (przekroczono limit czasu). Jeśli serwer je przerwał, nic nie zostało zmienione; za serwerem proxy może nadal trwać – odśwież dane przed ponowną próbą.';
+
+  @override
   String waitingForServer(String elapsed) {
     return 'Oczekiwanie na serwer… $elapsed';
   }

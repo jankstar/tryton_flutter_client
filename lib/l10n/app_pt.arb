@@ -600,6 +600,7 @@
   "serverUnreachable": "Não é possível contactar o servidor. Verifique o endereço do servidor e a ligação de rede.",
   "connectionLost": "A ligação foi interrompida enquanto o servidor processava o pedido. O servidor pode ter executado a ação – recarregue os dados antes de tentar novamente.",
   "waitAbandoned": "Deixou de esperar pelo servidor. Ele pode ainda estar a processar o pedido; o resultado é desconhecido – recarregue os dados.",
+  "serverTimeout": "O servidor não concluiu a solicitação a tempo (tempo esgotado). Se o servidor a interrompeu, nada foi alterado; atrás de um proxy ela ainda pode estar em execução – recarregue os dados antes de tentar novamente.",
   "waitingForServer": "A aguardar o servidor… {elapsed}",
   "stopWaiting": "Deixar de esperar",
   "appearance": "Aparência",

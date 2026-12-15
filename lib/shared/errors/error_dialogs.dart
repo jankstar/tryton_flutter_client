@@ -39,6 +39,7 @@ String connectionProblemText(ConnectionProblem problem, AppLocalizations l) =>
       ConnectionProblem.unreachable => l.serverUnreachable,
       ConnectionProblem.interrupted => l.connectionLost,
       ConnectionProblem.abandoned => l.waitAbandoned,
+      ConnectionProblem.serverTimeout => l.serverTimeout,
     };
 
 /// The standard dialogs (spec 11.3, `tryton_dialogs.dart`) for

@@ -600,6 +600,7 @@
   "serverUnreachable": "Nie można połączyć się z serwerem. Sprawdź adres serwera i połączenie sieciowe.",
   "connectionLost": "Połączenie zostało przerwane podczas przetwarzania żądania przez serwer. Serwer mógł wykonać operację – odśwież dane przed ponowną próbą.",
   "waitAbandoned": "Przestano czekać na serwer. Może on nadal przetwarzać żądanie; wynik jest nieznany – odśwież dane.",
+  "serverTimeout": "Serwer nie zakończył żądania na czas (przekroczono limit czasu). Jeśli serwer je przerwał, nic nie zostało zmienione; za serwerem proxy może nadal trwać – odśwież dane przed ponowną próbą.",
   "waitingForServer": "Oczekiwanie na serwer… {elapsed}",
   "stopWaiting": "Przestań czekać",
   "appearance": "Wygląd",

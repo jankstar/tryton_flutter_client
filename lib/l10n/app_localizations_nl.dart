@@ -1144,6 +1144,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Gestopt met wachten op de server. Mogelijk verwerkt hij het verzoek nog; het resultaat is onbekend – laad de gegevens opnieuw.';
 
   @override
+  String get serverTimeout =>
+      'De server heeft het verzoek niet op tijd afgerond (time-out). Als de server het heeft afgebroken, is er niets gewijzigd; achter een proxy loopt het mogelijk nog – laad de gegevens opnieuw voordat u het nogmaals probeert.';
+
+  @override
   String waitingForServer(String elapsed) {
     return 'Wachten op de server… $elapsed';
   }

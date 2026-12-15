@@ -309,6 +309,7 @@ class RpcClient {
         case 404: return 'Server endpoint not found (404) – check the URL.';
         case 500: return 'Server error (500).';
         case 503: return 'Server unavailable (503) – please try again later.';
+        case 504: return 'Server timeout (504) – the request took too long.';
         default:  return 'HTTP error $status.';
       }
     }

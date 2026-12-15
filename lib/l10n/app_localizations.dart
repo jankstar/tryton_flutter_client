@@ -2193,6 +2193,12 @@ abstract class AppLocalizations {
   /// **'Stopped waiting for the server. It may still be processing the request; the result is unknown – reload the data.'**
   String get waitAbandoned;
 
+  /// Error: HTTP 504, the server (or a proxy) stopped the request after its timeout
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not finish the request in time (timeout). If the server stopped it, nothing was changed; behind a proxy it may still be running – reload the data before you try again.'**
+  String get serverTimeout;
+
   /// Wait indicator shown after 3 s of a running server call; elapsed time like 0:42
   ///
   /// In en, this message translates to:

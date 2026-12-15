@@ -85,6 +85,17 @@ void main() {
       expect(sleeps, [for (var i = 1; i <= 4; i++) Duration(seconds: i)]);
     });
 
+    test('M4: 504 (server timeout) is not repeated (Python 8.2)', () async {
+      final (rpc, adapter) = client([(504, '', {})]);
+      await expectLater(
+        rpc.call('tryton', 'model.party.party.read', []),
+        throwsA(isA<RpcHttpException>()
+            .having((e) => e.statusCode, 'statusCode', 504)),
+      );
+      expect(adapter.requests, 1);
+      expect(sleeps, isEmpty);
+    });
+
     test('Retry-After is honoured and capped', () async {
       final (rpc, _) = client([
         (503, '', {'retry-after': ['2']}),

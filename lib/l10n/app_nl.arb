@@ -600,6 +600,7 @@
   "serverUnreachable": "De server is niet bereikbaar. Controleer het serveradres en de netwerkverbinding.",
   "connectionLost": "De verbinding werd onderbroken terwijl de server het verzoek verwerkte. De server heeft de actie mogelijk uitgevoerd – laad de gegevens opnieuw voordat u het nogmaals probeert.",
   "waitAbandoned": "Gestopt met wachten op de server. Mogelijk verwerkt hij het verzoek nog; het resultaat is onbekend – laad de gegevens opnieuw.",
+  "serverTimeout": "De server heeft het verzoek niet op tijd afgerond (time-out). Als de server het heeft afgebroken, is er niets gewijzigd; achter een proxy loopt het mogelijk nog – laad de gegevens opnieuw voordat u het nogmaals probeert.",
   "waitingForServer": "Wachten op de server… {elapsed}",
   "stopWaiting": "Niet meer wachten",
   "appearance": "Weergave",

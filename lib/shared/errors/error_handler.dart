@@ -16,6 +16,11 @@ enum ConnectionProblem {
 
   /// The user stopped waiting ([RpcWaitAbandonedException]).
   abandoned,
+
+  /// HTTP 504: the server stopped the call after its `rpc.timeout`
+  /// (trytond 8.2, rolled back) or a proxy gave up waiting; not repeated
+  /// (Python 8.2 repeats only 503).
+  serverTimeout,
 }
 
 /// Shows the dialogs of the central error handling. Implemented with real
@@ -127,6 +132,8 @@ class ErrorHandler implements RpcErrorProcessor {
         presenter.userError(message, description),
       ConcurrencyException() => presenter.concurrency(),
       LoginException(:final message) => presenter.userError(message, ''),
+      RpcHttpException(statusCode: 504) =>
+        presenter.connectionError(ConnectionProblem.serverTimeout),
       RpcHttpException(:final statusCode) =>
         presenter.httpError(statusCode, httpReason(statusCode)),
       RpcConnectException() =>

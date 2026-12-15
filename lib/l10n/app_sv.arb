@@ -600,6 +600,7 @@
   "serverUnreachable": "Det går inte att nå servern. Kontrollera serveradressen och nätverksanslutningen.",
   "connectionLost": "Anslutningen bröts medan servern behandlade begäran. Servern kan ha utfört åtgärden – läs in data igen innan du försöker på nytt.",
   "waitAbandoned": "Slutade vänta på servern. Den kan fortfarande behandla begäran; resultatet är okänt – läs in data igen.",
+  "serverTimeout": "Servern slutförde inte begäran i tid (tidsgräns). Om servern avbröt den ändrades ingenting; bakom en proxy kan den fortfarande pågå – läs in data igen innan du försöker på nytt.",
   "waitingForServer": "Väntar på servern… {elapsed}",
   "stopWaiting": "Sluta vänta",
   "appearance": "Utseende",

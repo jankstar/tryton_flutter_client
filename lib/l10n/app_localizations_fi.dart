@@ -1142,6 +1142,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Palvelimen odottaminen lopetettiin. Se saattaa yhä käsitellä pyyntöä; tulos on tuntematon – lataa tiedot uudelleen.';
 
   @override
+  String get serverTimeout =>
+      'Palvelin ei saanut pyyntöä valmiiksi ajoissa (aikakatkaisu). Jos palvelin keskeytti sen, mitään ei muutettu; välityspalvelimen takana se voi olla yhä käynnissä – lataa tiedot uudelleen ennen kuin yrität uudelleen.';
+
+  @override
   String waitingForServer(String elapsed) {
     return 'Odotetaan palvelinta… $elapsed';
   }

@@ -1140,6 +1140,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stopped waiting for the server. It may still be processing the request; the result is unknown – reload the data.';
 
   @override
+  String get serverTimeout =>
+      'The server did not finish the request in time (timeout). If the server stopped it, nothing was changed; behind a proxy it may still be running – reload the data before you try again.';
+
+  @override
   String waitingForServer(String elapsed) {
     return 'Waiting for the server… $elapsed';
   }

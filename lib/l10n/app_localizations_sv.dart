@@ -1142,6 +1142,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Slutade vänta på servern. Den kan fortfarande behandla begäran; resultatet är okänt – läs in data igen.';
 
   @override
+  String get serverTimeout =>
+      'Servern slutförde inte begäran i tid (tidsgräns). Om servern avbröt den ändrades ingenting; bakom en proxy kan den fortfarande pågå – läs in data igen innan du försöker på nytt.';
+
+  @override
   String waitingForServer(String elapsed) {
     return 'Väntar på servern… $elapsed';
   }

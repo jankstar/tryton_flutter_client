@@ -11,7 +11,7 @@ import '../../l10n/app_localizations.dart';
 /// e.g. no password authentication for the reset),
 /// `too_many_requests` (429), `database_not_found` (404),
 /// `http_error:<code>:<text>`, `server_unreachable`, `connection_lost`,
-/// `wait_abandoned` (spec T1), `network_error:<text>`; other errors their
+/// `wait_abandoned` (spec T1), `server_timeout` (504), `network_error:<text>`; other errors their
 /// text.
 String loginErrorCode(Object error) {
   if (error is RpcHttpException) {
@@ -20,6 +20,7 @@ String loginErrorCode(Object error) {
       403 => 'forbidden',
       429 => 'too_many_requests',
       404 => 'database_not_found',
+      504 => 'server_timeout',
       _ => 'http_error:${error.statusCode}:${error.message}',
     };
   }
@@ -54,6 +55,8 @@ String localizeLoginError(String code, AppLocalizations l) {
       return l.connectionLost;
     case 'wait_abandoned':
       return l.waitAbandoned;
+    case 'server_timeout':
+      return l.serverTimeout;
     case 'network_error':
       return l.networkError(parts.sublist(1).join(':'));
   }

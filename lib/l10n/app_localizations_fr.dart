@@ -1147,6 +1147,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Attente du serveur arrêtée. Il traite peut-être encore la requête ; le résultat est inconnu : rechargez les données.';
 
   @override
+  String get serverTimeout =>
+      'Le serveur n’a pas terminé la requête à temps (délai dépassé). Si le serveur l’a arrêtée, rien n’a été modifié ; derrière un proxy, elle est peut-être encore en cours – rechargez les données avant de réessayer.';
+
+  @override
   String waitingForServer(String elapsed) {
     return 'En attente du serveur… $elapsed';
   }

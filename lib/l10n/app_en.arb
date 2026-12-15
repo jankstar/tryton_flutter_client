@@ -1140,6 +1140,10 @@
   "@waitAbandoned": {
     "description": "Notice after the user pressed \"Stop waiting\" in the wait indicator"
   },
+  "serverTimeout": "The server did not finish the request in time (timeout). If the server stopped it, nothing was changed; behind a proxy it may still be running – reload the data before you try again.",
+  "@serverTimeout": {
+    "description": "Error: HTTP 504, the server (or a proxy) stopped the request after its timeout"
+  },
   "waitingForServer": "Waiting for the server… {elapsed}",
   "@waitingForServer": {
     "description": "Wait indicator shown after 3 s of a running server call; elapsed time like 0:42",

@@ -264,6 +264,10 @@ void main() {
       expect(await shown(const RpcNetworkException('Connection timed out')),
           'http:null|Connection timed out');
     });
+    test('M4: HTTP 504 is a server timeout with its own message', () async {
+      expect(await shown(const RpcHttpException(504, 'x')),
+          'connection:serverTimeout');
+    });
     test('connection problems have their own messages (T1)', () async {
       expect(await shown(const RpcConnectException('refused')),
           'connection:unreachable');

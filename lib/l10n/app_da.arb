@@ -600,6 +600,7 @@
   "serverUnreachable": "Serveren kan ikke nås. Kontrollér serveradressen og netværksforbindelsen.",
   "connectionLost": "Forbindelsen blev afbrudt, mens serveren behandlede anmodningen. Serveren kan have udført handlingen – genindlæs dataene, før du prøver igen.",
   "waitAbandoned": "Holdt op med at vente på serveren. Den behandler muligvis stadig anmodningen; resultatet er ukendt – genindlæs dataene.",
+  "serverTimeout": "Serveren afsluttede ikke forespørgslen i tide (timeout). Hvis serveren afbrød den, blev intet ændret; bag en proxy kører den måske stadig – genindlæs dataene, før du prøver igen.",
   "waitingForServer": "Venter på serveren… {elapsed}",
   "stopWaiting": "Stop med at vente",
   "appearance": "Udseende",

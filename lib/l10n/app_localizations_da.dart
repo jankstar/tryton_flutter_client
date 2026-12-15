@@ -1141,6 +1141,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Holdt op med at vente på serveren. Den behandler muligvis stadig anmodningen; resultatet er ukendt – genindlæs dataene.';
 
   @override
+  String get serverTimeout =>
+      'Serveren afsluttede ikke forespørgslen i tide (timeout). Hvis serveren afbrød den, blev intet ændret; bag en proxy kører den måske stadig – genindlæs dataene, før du prøver igen.';
+
+  @override
   String waitingForServer(String elapsed) {
     return 'Venter på serveren… $elapsed';
   }
