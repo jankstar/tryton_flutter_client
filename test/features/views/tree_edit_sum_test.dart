@@ -170,7 +170,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('list-column-menu')));
     await tester.pumpAndSettle();
     await tester.tap(find.byWidgetPredicate(
-        (w) => w is CheckedPopupMenuItem<String> && w.value == 'amount'));
+        (w) => w is CheckedPopupMenuItem<String> && w.value == 'amount#0'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('list-sum-row')), findsOneWidget);
   }, variant: desktop);

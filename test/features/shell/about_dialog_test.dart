@@ -16,7 +16,7 @@ class _Server extends RpcClient {
   _Server() : super(baseUrl: 'http://localhost:8000');
 
   @override
-  Future<String> serverVersion() async => '8.0.5';
+  Future<String> serverVersion() async => '8.2.5';
 }
 
 void main() {
@@ -82,7 +82,7 @@ void main() {
     expect(find.text('Version $kAppVersion (development)'), findsOneWidget);
     expect(find.byKey(const ValueKey('prerelease-badge')), findsNothing);
     expect(find.text('modularity, scalability and security'), findsNothing);
-    for (final text in ['8.0.5', 'admin']) {
+    for (final text in ['8.2.5', 'admin']) {
       expect(find.text(text), findsNothing, reason: text);
     }
     expect(find.text('Copyright (C) 2026 jankstar'), findsOneWidget);
@@ -149,18 +149,18 @@ void main() {
       home: Builder(builder: (context) {
         l = AppLocalizations.of(context)!;
         return const Column(children: [
-          PrereleaseBadge(label: '8.0.0-beta.1'),
-          PrereleaseBadge(label: '8.0.0'),
+          PrereleaseBadge(label: '8.2.0-beta.1'),
+          PrereleaseBadge(label: '8.2.0'),
         ]);
       }),
     ));
-    expect(appVersionText(l, label: '8.0.0-beta.1', build: '42'),
-        '8.0.0-beta.1 (Build 42)');
-    expect(appVersionText(l, label: '8.0.0', build: ''), '8.0.0');
+    expect(appVersionText(l, label: '8.2.0-beta.1', build: '42'),
+        '8.2.0-beta.1 (Build 42)');
+    expect(appVersionText(l, label: '8.2.0', build: ''), '8.2.0');
     expect(appVersionText(l, label: '', build: ''), '$kAppVersion (Entwicklung)');
-    expect(isPrerelease('8.0.0-beta.1'), isTrue);
-    expect(isPrerelease('8.0.0-dev.7'), isTrue);
-    expect(isPrerelease('8.0.0'), isFalse);
+    expect(isPrerelease('8.2.0-beta.1'), isTrue);
+    expect(isPrerelease('8.2.0-dev.7'), isTrue);
+    expect(isPrerelease('8.2.0'), isFalse);
     expect(find.text('Testversion'), findsOneWidget, reason: 'only the beta');
   });
 

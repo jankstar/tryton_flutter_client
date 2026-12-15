@@ -3,6 +3,9 @@
 # creates a DRAFT release; workflow_dispatch builds the same without a
 # release (workflow artifacts only). Signing only when the secrets are
 # set; every job writes its signature check into the job summary.
+# One branch per series (8.0, main = 8.2): the workflow is the same on
+# every branch – series from the tag, checked against pubspec.yaml; app
+# names and IDs come from the platform files and scripts of the branch.
 name: Release
 
 on:
@@ -30,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: v
-        name: Version from the tag (v8.0.0-beta.1 → 8.0.0, series 8.0)
+        name: Version from the tag (v8.2.0-beta.1 → 8.2.0, series 8.2)
         env:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
@@ -146,7 +149,9 @@ jobs:
           SIGNED: ${{ secrets.MACOS_CERTIFICATE_P12 != '' }}
         run: |
           dmg="build/dist/TrytonFlutterClient-$LABEL-macos.dmg"
-          app="build/macos/Build/Products/Release/Tryton Flutter Client.app"
+          # the app's name depends on the series (PRODUCT_NAME of the branch)
+          apps=(build/macos/Build/Products/Release/*.app)
+          app="${apps[0]}"
           # the certificate names the owner (Authority=, spctl origin=): log
           # and summary show its kind and SHA-256 fingerprint instead
           hide() { sed -E 's/^(Authority|origin)=.*/\1=(hidden, see the certificate below)/'; }
@@ -462,6 +467,7 @@ jobs:
       - name: Notes
         env:
           PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          SERIES: ${{ needs.version.outputs.series }}
         run: |
           {
             if [[ "$PRERELEASE" == "true" ]]; then
@@ -472,8 +478,9 @@ jobs:
 
           NOTES
             fi
+            echo "Requires a **Tryton server ${SERIES}** (the client checks the server series at login)."
+            echo "It is installed beside the apps of other series (own name and app ID)."
             cat <<'NOTES'
-          Requires a **Tryton server 8.0** (the client checks the server series at login).
           iOS is not included.
 
           | Platform | File | Notes |

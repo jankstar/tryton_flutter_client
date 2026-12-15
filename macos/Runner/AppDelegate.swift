@@ -11,7 +11,7 @@ class AppDelegate: FlutterAppDelegate {
     return true
   }
 
-  /// "About Tryton Flutter Client" of the app menu (MainMenu.xib): the
+  /// "About Tryton Flutter Client 8.2" of the app menu (MainMenu.xib): the
   /// Flutter dialog instead of the standard panel (channel tryton/app_menu).
   @IBAction func showAboutPanel(_ sender: Any?) {
     guard let controller = mainFlutterWindow?.contentViewController

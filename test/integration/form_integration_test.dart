@@ -190,7 +190,9 @@ void main() {
     List<String> texts() => [
           for (final t in tester.widgetList<Text>(find.byType(Text))) t.data ?? ''
         ];
-    final time = RegExp(r'^\d\d:\d\d:\d\d\.\d{6}$');
+    // trytond 8.2: last_modification, datetime with format %H:%M:%S
+    // (8.0: create_date, timestamp with fractions of seconds)
+    final time = RegExp(r'^\d\d:\d\d:\d\d$');
 
     Future<void> show(String model, bool Function() ready,
         {List<dynamic> domain = const [], List<dynamic>? order}) async {
@@ -238,12 +240,15 @@ void main() {
       ['id', 'ASC']
     ]);
     expect(tester.takeException(), isNull);
-    // the same field twice: Date and Hour (with fractions of seconds)
-    expect(find.byKey(const ValueKey('header-create_date#0')), findsOneWidget);
-    expect(find.byKey(const ValueKey('header-create_date#1')), findsOneWidget);
+    // the same field twice: Date and Hour;
+    // trytond 8.2 shows last_modification (8.0: create_date)
+    expect(find.byKey(const ValueKey('header-last_modification#0')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('header-last_modification#1')),
+        findsOneWidget);
     final shown = texts();
     expect(shown.any(time.hasMatch), isTrue,
-        reason: 'time column %H:%M:%S.%f');
+        reason: 'time column %H:%M:%S');
     // (the locale date format of the user: German 31.12.2026 or English
     // 12/31/2026 – the language of admin is set on the server)
     expect(

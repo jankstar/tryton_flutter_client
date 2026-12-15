@@ -10,6 +10,8 @@ import 'package:tryton_flutter_client/core/rpc/rpc_exceptions.dart';
 import 'package:tryton_flutter_client/core/rpc/server_address.dart';
 import 'package:tryton_flutter_client/core/session/profiles.dart' show demoLogin;
 import 'package:tryton_flutter_client/core/session/session.dart';
+import 'package:tryton_flutter_client/features/actions/url_opener.dart'
+    show pendingTrytonUrlProvider;
 import 'package:tryton_flutter_client/features/auth/auth_provider.dart';
 import 'package:tryton_flutter_client/features/auth/login_errors.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
@@ -20,10 +22,13 @@ class _Server extends RpcClient {
   final calls = <(String, String, List<dynamic>)>[];
   Object? resetError;
 
+  /// The version reported by `common.server.version`.
+  String version = '$kClientVersion.0';
+
   _Server() : super(baseUrl: 'http://localhost:8000/');
 
   @override
-  Future<String> serverVersion() async => '$kClientVersion.0';
+  Future<String> serverVersion() async => version;
 
   @override
   Future<List<String>> listDatabases() async => ['tryton'];
@@ -161,5 +166,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Wrong user name or password.'), findsOneWidget);
     expect(find.textContaining('RpcHttpException'), findsNothing);
+  });
+
+  testWidgets('a tryton:// link to a server of the other series: the usual '
+      '"incompatible server version" message (like the Python client, no '
+      'own scheme per series)', (tester) async {
+    final other = kClientVersion == '8.2' ? '8.0' : '8.2';
+    SharedPreferences.setMockInitialValues({
+      'tryton_profiles': '[{"name":"Old","server_url":"http://old.example:8000",'
+          '"database":"tryton","login":"admin"}]',
+    });
+    final server = _Server()..version = '$other.15';
+    final container = ProviderContainer(
+        overrides: [rpcClientProvider.overrideWithValue(server)]);
+    addTearDown(container.dispose);
+    // the link of the OS before the login (cold start)
+    container.read(pendingTrytonUrlProvider.notifier).state =
+        'tryton://old.example:8000/tryton/model/party.party/1';
+    await tester.pumpWidget(UncontrolledProviderScope(
+        container: container, child: const TrytonFlutterClientApp()));
+    await tester.pumpAndSettle();
+    // the link's profile is preselected
+    expect(find.text('http://old.example:8000'), findsOneWidget);
+    await tester.enterText(
+        find.ancestor(of: find.text('Password'), matching: find.byType(TextField)),
+        'secret');
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(find.text(en.versionMismatch(other, kClientVersion)), findsOneWidget);
+    expect(server.calls.where((c) => c.$2 == 'common.db.login'), isEmpty,
+        reason: 'no login on a server of another series');
   });
 }

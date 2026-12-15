@@ -21,6 +21,7 @@ import '../../shared/errors/error_dialogs.dart';
 import '../../core/screen/tryton_url.dart';
 import '../../core/theme/tryton_colors.dart';
 import '../actions/url_opener.dart';
+import '../shell/about_dialog.dart' show appName;
 import 'menu_scale.dart';
 
 // ─── Menu screen (spec 10.1) ──────────────────────────────────────────────────
@@ -239,7 +240,7 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
           color: tc.menuHeaderBackground,
           child: _colored(tc.menuHeaderForeground, Row(children: [
             Expanded(
-              child: Text(l.appTitle,
+              child: Text(appName,
                   style: TextStyle(
                       fontSize: m(13), fontWeight: FontWeight.w600),
                   overflow: TextOverflow.ellipsis),

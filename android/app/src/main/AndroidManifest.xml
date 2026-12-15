@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="Tryton Flutter Client"
+        android:label="Tryton Flutter Client 8.2"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

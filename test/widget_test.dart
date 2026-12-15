@@ -14,6 +14,6 @@ void main() {
   testWidgets('App startet und zeigt Login-Screen', (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: TrytonFlutterClientApp()));
     await tester.pumpAndSettle();
-    expect(find.text('Tryton Flutter Client'), findsOneWidget);
+    expect(find.text('Tryton Flutter Client 8.2'), findsOneWidget);
   });
 }

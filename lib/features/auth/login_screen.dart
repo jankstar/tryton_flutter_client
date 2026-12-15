@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/rpc/server_address.dart';
-import '../shell/about_dialog.dart' show PrereleaseBadge, isPrerelease;
+import '../shell/about_dialog.dart'
+    show PrereleaseBadge, appName, isPrerelease;
 import '../../shared/dialogs/tryton_dialogs.dart' show showMessage;
 import 'auth_provider.dart';
 import 'login_errors.dart';
@@ -388,7 +389,7 @@ class _TrytonLogo extends StatelessWidget {
             size: 64, color: Theme.of(context).colorScheme.primary),
         const SizedBox(height: 8),
         Text(
-          'Tryton Flutter Client',
+          appName,
           style: Theme.of(context)
               .textTheme
               .headlineSmall

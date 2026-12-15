@@ -183,8 +183,8 @@ void main() {
     });
 
     test('serverVersion also uses /rpc/', () async {
-      final (rpc, adapter) = client([(200, _ok('8.0'), _jsonHeaders)]);
-      expect(await rpc.serverVersion(), '8.0');
+      final (rpc, adapter) = client([(200, _ok('8.2'), _jsonHeaders)]);
+      expect(await rpc.serverVersion(), '8.2');
       expect(adapter.paths, ['/rpc/']);
     });
   });

@@ -30,7 +30,7 @@ void main() {
               profiles: const [standard],
               selected: 'Standard',
               probe: probe ??
-                  (url) async => (version: '8.0.3', databases: ['tryton', 'test']))),
+                  (url) async => (version: '8.2.3', databases: ['tryton', 'test']))),
           child: const Text('open'),
         ),
       ),
@@ -83,12 +83,12 @@ void main() {
   testWidgets('server check: database list, incompatible version, no '
       'connection', (tester) async {
     ({String? version, List<String>? databases}) probe =
-        (version: '8.0.3', databases: <String>['tryton', 'test']);
+        (version: '8.2.3', databases: <String>['tryton', 'test']);
     await open(tester, (_) {}, probe: (url) async => probe);
     await tester.tap(find.byKey(const ValueKey('profile-check')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('profile-database-list')), findsOneWidget);
-    expect(find.text('Tryton 8.0.3'), findsOneWidget);
+    expect(find.text('Tryton 8.2.3'), findsOneWidget);
 
     probe = (version: '7.6.1', databases: <String>['tryton']);
     await tester.tap(find.byKey(const ValueKey('profile-check')));

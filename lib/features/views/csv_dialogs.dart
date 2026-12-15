@@ -869,7 +869,7 @@ class _CsvExportDialogState extends State<_CsvExportDialog> {
     }
   }
 
-  /// The export as URL of the server's `/<db>/data/<model>` route in the
+  /// The export as URL of the server's `/<db>/r/base/data/<model>` route in the
   /// clipboard (spec 11.9, Python `WinExport.get_url`): the ids of the
   /// selected records, else the search domain with limit/page (unless
   /// the search limit is ignored) and order; the screen's local context.

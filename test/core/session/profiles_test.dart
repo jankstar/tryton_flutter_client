@@ -42,9 +42,9 @@ void main() {
       final profiles = await store.load();
       expect(profiles, [
         const ConnectionProfile(
-            name: 'demo8.0.tryton.org',
-            serverUrl: 'https://demo8.0.tryton.org',
-            database: 'demo8.0',
+            name: 'demo8.2.tryton.org',
+            serverUrl: 'https://demo8.2.tryton.org',
+            database: 'demo8.2',
             login: 'demo'),
       ]);
       expect(isDemoProfile(profiles.single), isTrue);
@@ -60,7 +60,7 @@ void main() {
     test('a stored empty list (all deleted) gives the demo profile again',
         () async {
       SharedPreferences.setMockInitialValues({ProfileStore.profilesKey: '[]'});
-      expect((await ProfileStore().load()).single.name, 'demo8.0.tryton.org');
+      expect((await ProfileStore().load()).single.name, 'demo8.2.tryton.org');
     });
 
     test('existing profiles: no demo profile (also after deleting it)',
@@ -74,7 +74,7 @@ void main() {
       expect(ProfileStore.preselected([firma], null), firma);
     });
 
-    test('old demo7.6.tryton.org is removed, demo8.0 added; others stay',
+    test('old demo7.6.tryton.org is removed, demo8.2 added; others stay',
         () async {
       const firma = ConnectionProfile(
           name: 'Firma', serverUrl: 'erp.example.com', database: 'f', login: 'jan');
@@ -92,8 +92,8 @@ void main() {
       });
       final store = ProfileStore();
       final profiles = await store.load();
-      expect(profiles.map((p) => p.name), ['Firma', 'demo8.0.tryton.org']);
-      expect(profiles.last, demoProfile('8.0'));
+      expect(profiles.map((p) => p.name), ['Firma', 'demo8.2.tryton.org']);
+      expect(profiles.last, demoProfile('8.2'));
       // saved: the next start reads the cleaned list
       final raw = (await SharedPreferences.getInstance())
           .getString(ProfileStore.profilesKey)!;

@@ -15,7 +15,7 @@ struct _MyApplication {
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 // Name of the app in the title bar.
-static const char* kAppTitle = "Tryton Flutter Client";
+static const char* kAppTitle = "Tryton Flutter Client 8.2";
 
 // The window icon: assets/app_icon.png of the bundle
 // (<executable dir>/data/flutter_assets/assets/app_icon.png).

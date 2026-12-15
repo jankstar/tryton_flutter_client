@@ -84,13 +84,23 @@ class SecureSessionStore implements SessionStore {
   static const _prefix = 'tryton_session_v2/';
   static const _lastKey = 'tryton_session_last';
 
+  /// Keychain service (`kSecAttrService`) of this series' app: the macOS
+  /// legacy keychain is shared by all apps of the user, so the 8.0 and
+  /// the 8.2 app would read and overwrite the same items under the
+  /// default service. iOS keeps them per app anyway; Android, Windows
+  /// (ProductName) and Linux (APPLICATION_ID) separate by the app identity.
+  static const keychainService = 'de.jankstar.tryton-flutter-client-82';
+
   // macOS: legacy keychain → no `keychain-access-groups` entitlement and no
   // provisioning profile needed (see flutter_secure_storage README).
   final FlutterSecureStorage _storage;
   SecureSessionStore([FlutterSecureStorage? storage])
       : _storage = storage ??
             const FlutterSecureStorage(
-              mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+              mOptions: MacOsOptions(
+                  usesDataProtectionKeychain: false,
+                  accountName: keychainService),
+              iOptions: IOSOptions(accountName: keychainService),
             );
 
   StoredSession? _decode(String? raw) {

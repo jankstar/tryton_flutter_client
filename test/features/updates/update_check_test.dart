@@ -144,6 +144,25 @@ void main() {
           _v('8.0.1'));
     });
 
+    test('the app of branch main (series 8.2) sees only 8.2 releases', () {
+      // default series = kClientVersion of this branch
+      expect(
+          newestRelease(list,
+                  installed: _v('8.2.0-beta.1'), includePrereleases: true)!
+              .version,
+          _v('8.2.1-beta.1'));
+      expect(
+          newestRelease(list,
+                  installed: _v('8.2.0-beta.1'), includePrereleases: false)!
+              .version,
+          _v('8.2.0'));
+      expect(
+          newestRelease([_release('v8.0.9'), _release('v8.4.0')],
+              installed: _v('8.2.0'), includePrereleases: true),
+          isNull,
+          reason: 'releases of 8.0 and 8.4 are never announced');
+    });
+
     test('GitHub prerelease flag without a suffix counts as test version', () {
       final flagged = [_release('v8.0.4', prerelease: true)];
       expect(
@@ -188,6 +207,7 @@ void main() {
   });
 
   group('UpdateNotifier', () {
+    // the notifier uses the series of this branch (kClientVersion = 8.2)
     late _FakeGitHub github;
     late DateTime now;
 
@@ -206,30 +226,30 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       now = DateTime(2026, 12, 4, 9);
       github = _FakeGitHub([
-        _release('v8.2.0'),
-        _release('v8.0.1'),
-        _release('v8.0.1-beta.2'),
+        _release('v8.0.0'),
+        _release('v8.2.1'),
+        _release('v8.2.1-beta.2'),
       ]);
     });
 
     test('a newer version is announced with the download of the platform',
         () async {
-      final n = notifier('8.0.0');
+      final n = notifier('8.2.0');
       await n.checkIfDue();
-      expect(n.state.available!.version, _v('8.0.1'));
-      expect(n.downloadUrl(n.state.available!), 'https://dl/v8.0.1/macos.dmg');
+      expect(n.state.available!.version, _v('8.2.1'));
+      expect(n.downloadUrl(n.state.available!), 'https://dl/v8.2.1/macos.dmg');
     });
 
     test('beta default: on for an installed test version, off otherwise',
         () async {
-      final beta = notifier('8.0.1-beta.1');
+      final beta = notifier('8.2.1-beta.1');
       await beta.checkIfDue();
       expect(beta.state.includeBeta, isTrue);
-      expect(beta.state.available!.version, _v('8.0.1'));
+      expect(beta.state.available!.version, _v('8.2.1'));
 
       SharedPreferences.setMockInitialValues({});
-      github.releases = [_release('v8.0.1-beta.2')];
-      final stable = notifier('8.0.0');
+      github.releases = [_release('v8.2.1-beta.2')];
+      final stable = notifier('8.2.0');
       await stable.checkIfDue();
       expect(stable.state.includeBeta, isFalse);
       expect(stable.state.available, isNull, reason: 'betas off');
@@ -237,39 +257,39 @@ void main() {
 
     test('a dismissed version is not announced again, a newer one is',
         () async {
-      var n = notifier('8.0.0');
+      var n = notifier('8.2.0');
       await n.checkIfDue();
       await n.dismiss();
       expect(n.state.available, isNull);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(UpdateNotifier.dismissedKey), '8.0.1');
+      expect(prefs.getString(UpdateNotifier.dismissedKey), '8.2.1');
 
       // the next day, the same release: nothing
       now = now.add(const Duration(days: 2));
-      n = notifier('8.0.0');
+      n = notifier('8.2.0');
       await n.checkIfDue();
       expect(github.requests, 2);
       expect(n.state.available, isNull);
 
       // a newer release
-      github.releases = [_release('v8.0.2'), ...github.releases];
+      github.releases = [_release('v8.2.2'), ...github.releases];
       now = now.add(const Duration(days: 2));
-      n = notifier('8.0.0');
+      n = notifier('8.2.0');
       await n.checkIfDue();
-      expect(n.state.available!.version, _v('8.0.2'));
+      expect(n.state.available!.version, _v('8.2.2'));
     });
 
     test('at most one automatic check per day; a found version stays shown',
         () async {
-      var n = notifier('8.0.0');
+      var n = notifier('8.2.0');
       await n.checkIfDue();
       expect(github.requests, 1);
 
       now = now.add(const Duration(hours: 20));
-      n = notifier('8.0.0'); // next start the same day
+      n = notifier('8.2.0'); // next start the same day
       await n.checkIfDue();
       expect(github.requests, 1, reason: 'within the interval');
-      expect(n.state.available!.version, _v('8.0.1'),
+      expect(n.state.available!.version, _v('8.2.1'),
           reason: 'the release found before is still shown');
 
       now = now.add(const Duration(hours: 5));
@@ -279,7 +299,7 @@ void main() {
 
     test('switched off: no automatic check, „Check now“ still works',
         () async {
-      final n = notifier('8.0.0');
+      final n = notifier('8.2.0');
       await n.setEnabled(false);
       await n.checkIfDue();
       expect(github.requests, 0);
@@ -289,7 +309,7 @@ void main() {
 
     test('offline and rate limit: silent; offline is tried again', () async {
       github.offline = true;
-      final n = notifier('8.0.0');
+      final n = notifier('8.2.0');
       await n.checkIfDue();
       expect(n.state.available, isNull);
       expect(n.state.checking, isFalse);
@@ -315,42 +335,42 @@ void main() {
     });
 
     test('„Check now“ without update and after a dismiss', () async {
-      github.releases = [_release('v8.0.0')];
-      var n = notifier('8.0.0');
+      github.releases = [_release('v8.2.0')];
+      var n = notifier('8.2.0');
       expect(await n.checkNow(), UpdateCheckResult.none);
       expect(n.state.available, isNull);
 
-      github.releases = [_release('v8.0.1')];
-      n = notifier('8.0.0');
+      github.releases = [_release('v8.2.1')];
+      n = notifier('8.2.0');
       await n.checkNow();
       await n.dismiss();
       expect(await n.checkNow(), UpdateCheckResult.available);
-      expect(n.state.available!.version, _v('8.0.1'),
+      expect(n.state.available!.version, _v('8.2.1'),
           reason: 'asked for explicitly');
     });
 
     test('settings are saved and loaded', () async {
-      var n = notifier('8.0.0');
+      var n = notifier('8.2.0');
       await n.setEnabled(false);
       await n.setIncludeBeta(true);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool(UpdateNotifier.enabledKey), isFalse);
       expect(prefs.getBool(UpdateNotifier.betaKey), isTrue);
-      n = notifier('8.0.0');
+      n = notifier('8.2.0');
       await n.checkNow(); // awaits the load
       expect(n.state.enabled, isFalse);
       expect(n.state.includeBeta, isTrue);
     });
 
     test('switching betas off hides a found test version', () async {
-      github.releases = [_release('v8.0.1-beta.3')];
-      final n = notifier('8.0.1-beta.2');
+      github.releases = [_release('v8.2.1-beta.3')];
+      final n = notifier('8.2.1-beta.2');
       await n.checkIfDue();
-      expect(n.state.available!.version, _v('8.0.1-beta.3'));
+      expect(n.state.available!.version, _v('8.2.1-beta.3'));
       await n.setIncludeBeta(false);
       expect(n.state.available, isNull);
       await n.setIncludeBeta(true);
-      expect(n.state.available!.version, _v('8.0.1-beta.3'));
+      expect(n.state.available!.version, _v('8.2.1-beta.3'));
     });
   });
 
@@ -368,7 +388,7 @@ void main() {
           overrides: [
             updateProvider.overrideWith((ref) => UpdateNotifier(
                   githubReleaseFetcher(Dio()..httpClientAdapter = github),
-                  installed: '8.0.0',
+                  installed: '8.2.0',
                   platformOverride: TargetPlatform.macOS,
                 )),
           ],
@@ -387,7 +407,7 @@ void main() {
 
     setUp(() {
       SharedPreferences.setMockInitialValues({});
-      github = _FakeGitHub([_release('v8.0.0')]);
+      github = _FakeGitHub([_release('v8.2.0')]);
     });
 
     testWidgets('„Check now“ without and with update; the bar and closing it',
@@ -402,10 +422,10 @@ void main() {
       expect(find.text('No update available'), findsOneWidget);
       expect(find.byKey(const ValueKey('update-banner')), findsNothing);
 
-      github.releases = [_release('v8.0.1'), _release('v8.0.0')];
+      github.releases = [_release('v8.2.1'), _release('v8.2.0')];
       await tester.tap(find.byKey(const ValueKey('update-check-now')));
       await settle(tester);
-      expect(find.text('New version 8.0.1 available'), findsNWidgets(2),
+      expect(find.text('New version 8.2.1 available'), findsNWidgets(2),
           reason: 'result in the dialog and the bar');
       expect(find.byKey(const ValueKey('update-download')), findsOneWidget);
 
@@ -413,7 +433,7 @@ void main() {
       await settle(tester);
       expect(find.byKey(const ValueKey('update-banner')), findsNothing);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(UpdateNotifier.dismissedKey), '8.0.1');
+      expect(prefs.getString(UpdateNotifier.dismissedKey), '8.2.1');
     });
 
     testWidgets('the switches save the settings', (tester) async {

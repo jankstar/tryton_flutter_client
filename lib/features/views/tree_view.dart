@@ -47,8 +47,27 @@ typedef TreeRow = ({Record record, int depth});
 /// `width` of the view.
 final Map<String, Map<String, List<int?>>> _treeColumnWidth = {};
 
-/// Hidden optional columns per view id (Python `tree_column_optional`).
+/// Hidden optional columns per view id (Python `tree_column_optional`):
+/// column key (`name#occurrence`) → hidden. Since trytond 8.2 every
+/// occurrence of a field is optional on its own (Python 8.2
+/// `ViewTree.optionals` is a list of columns).
 final Map<int?, Map<String, bool>> _treeColumnOptional = {};
+
+/// Argument of `ir.ui.view_tree_optional.set_optional` (trytond 8.2,
+/// Python 8.2 `ViewTree.save_optional`): per field the hidden state of
+/// each of its optional columns in the order of the view – the server
+/// stores them by occurrence. [hidden] holds the choices by column key;
+/// other columns keep the `optional` of the view.
+@visibleForTesting
+Map<String, List<bool>> optionalFields(
+    List<TreeColumn> columns, Map<String, bool> hidden) {
+  final fields = <String, List<bool>>{};
+  for (final c in columns) {
+    if (c.optional == null || c.isButton) continue;
+    (fields[c.name] ??= []).add(hidden[c.key] ?? c.optional!);
+  }
+  return fields;
+}
 
 /// Column order per view moved by dragging the headers (column keys;
 /// only for the session).
@@ -403,7 +422,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
         if (c.isButton)
           if (!invisible(c)) c else ...[]
         else if (!invisible(c) &&
-            !(c.optional != null && (optional[c.name] ?? c.optional!)) &&
+            !(c.optional != null && (optional[c.key] ?? c.optional!)) &&
             c.name != screen.attributes.excludeField &&
             !_uniqueByDomain(c.name, domain))
           c
@@ -572,22 +591,17 @@ class _TreeViewState extends ConsumerState<TreeView> {
     _rpcCache?.clear('model.$_model.fields_view_get');
   }
 
-  /// Shows/hides the optional column [name] (`set_optional` with all
-  /// optional fields of the view).
-  Future<void> _toggleOptional(String name, bool visible) async {
+  /// Shows/hides the optional column [key] (`set_optional` with all
+  /// optional columns of the view).
+  Future<void> _toggleOptional(String key, bool visible) async {
     final viewId = _view.viewId;
     final current = {..._treeColumnOptional[viewId] ?? const <String, bool>{}};
-    for (final c in _allColumns) {
-      if (c.optional != null && !c.isButton) {
-        current.putIfAbsent(c.name, () => c.optional!);
-      }
-    }
-    current[name] = !visible;
+    current[key] = !visible;
     setState(() => _treeColumnOptional[viewId] = current);
     if (viewId == null) return;
     try {
       await _screen.model.related('ir.ui.view_tree_optional').execute(
-          'set_optional', [viewId, current],
+          'set_optional', [viewId, optionalFields(_allColumns, current)],
           processException: false);
     } catch (_) {}
   }
@@ -1457,14 +1471,12 @@ class _TreeViewState extends ConsumerState<TreeView> {
   Widget _buildColumnMenu() {
     final l = context.l10n;
     final optional = _treeColumnOptional[_view.viewId] ?? const {};
-    final names = <String, String>{};
-    for (final c in _allColumns) {
-      if (c.optional != null && !c.isButton) {
-        names[c.name] = names.containsKey(c.name)
-            ? '${names[c.name]} / ${c.label}'
-            : c.label;
-      }
-    }
+    // one entry per optional column (Python 8.2 `optional_menu`)
+    final columns = [
+      for (final c in _allColumns)
+        if (c.optional != null && !c.isButton) c
+    ];
+    bool hidden(TreeColumn c) => optional[c.key] ?? c.optional!;
     return PopupMenuButton<String>(
       key: ValueKey('${widget.keyPrefix}-column-menu'),
       icon: Icon(Icons.view_column_outlined, size: _sizes.icon(18)),
@@ -1476,20 +1488,17 @@ class _TreeViewState extends ConsumerState<TreeView> {
         } else if (v == '__copy') {
           _copy();
         } else {
-          final hidden = optional[v] ??
-              _allColumns.firstWhere((c) => c.name == v).optional!;
-          _toggleOptional(v, hidden);
+          _toggleOptional(v, hidden(columns.firstWhere((c) => c.key == v)));
         }
       },
       itemBuilder: (context) => [
-        for (final MapEntry(key: name, value: label) in names.entries)
+        for (final c in columns)
           CheckedPopupMenuItem<String>(
-            value: name,
-            checked: !(optional[name] ??
-                _allColumns.firstWhere((c) => c.name == name).optional!),
-            child: Text(label),
+            value: c.key,
+            checked: !hidden(c),
+            child: Text(c.label),
           ),
-        if (names.isNotEmpty) const PopupMenuDivider(),
+        if (columns.isNotEmpty) const PopupMenuDivider(),
         PopupMenuItem(value: '__reset', child: Text(l.resetColumnWidths)),
         PopupMenuItem(
           value: '__copy',

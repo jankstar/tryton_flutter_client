@@ -5,7 +5,7 @@
 #
 #   scripts/build_linux_packages.sh <label> <arch>
 #
-# <label>: the tag, e.g. v8.0.0-beta.1; <arch>: x64 or arm64.
+# <label>: the tag, e.g. v8.2.0-beta.1; <arch>: x64 or arm64.
 # Results in build/dist/:
 #   TrytonFlutterClient-<label>-linux-<arch>.tar.gz   bundle, LICENSE, COPYRIGHT
 #   TrytonFlutterClient-<label>-linux-<arch>.AppImage AppDir with the bundle
@@ -15,9 +15,11 @@ LABEL="${1:?usage: $0 <label> <x64|arm64>}"
 ARCH="${2:?usage: $0 <label> <x64|arm64>}"
 cd "$(dirname "$0")/.."
 
-APP_NAME="Tryton Flutter Client"
-BINARY="tryton_flutter_client"
-APP_ID="de.jankstar.tryton-flutter-client"
+# series 8.2: name, executable and ID of linux/CMakeLists.txt (beside the
+# 8.0 app of branch 8.0)
+APP_NAME="Tryton Flutter Client 8.2"
+BINARY="tryton_flutter_client_82"
+APP_ID="de.jankstar.tryton-flutter-client-82"
 BUNDLE="build/linux/${ARCH}/release/bundle"
 DIST="build/dist"
 BASE="TrytonFlutterClient-${LABEL}-linux-${ARCH}"
@@ -73,11 +75,11 @@ cp "$APPDIR/$APP_ID.desktop" "$APPDIR/usr/share/applications/"
 cp "$ICON" "$APPDIR/$APP_ID.png"
 cp "$ICON" "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APP_ID.png"
 
-cat > "$APPDIR/AppRun" <<'APPRUN'
+cat > "$APPDIR/AppRun" <<APPRUN
 #!/bin/sh
 # the bundle keeps its lib/ and data/ next to the executable
-HERE="$(dirname "$(readlink -f "$0")")"
-exec "$HERE/usr/bin/tryton_flutter_client" "$@"
+HERE="\$(dirname "\$(readlink -f "\$0")")"
+exec "\$HERE/usr/bin/$BINARY" "\$@"
 APPRUN
 chmod 755 "$APPDIR/AppRun"
 

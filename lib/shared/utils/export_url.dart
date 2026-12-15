@@ -4,8 +4,10 @@ import '../../core/serialization/tryton_serializer.dart';
 
 // URL export of the CSV export dialog (spec 11.9; Python client
 // gui/window/win_export.py `WinExport.get_url`): the server's
-// `/<db>/data/<model>` route with the export as query string, built
-// character for character like the Python client.
+// `/<db>/r/base/data/<model>` route (trytond 8.2: route `data` of the
+// router `base`, ir/routes.py; the 8.0 path `/<db>/data/<model>` answers
+// 405) with the export as query string, built character for character
+// like the Python client.
 
 /// The export URL (Python `get_url`): [domain] is the list of ids
 /// (selected records) or the search domain; [limit]/[page] (`s`/`p`) only
@@ -50,11 +52,11 @@ String exportUrl({
   ];
   final queryString =
       [for (final (k, v) in query) '${quotePlus(k)}=${quotePlus(v)}'].join('&');
-  return '${_origin(baseUrl)}/$database/data/$model?$queryString';
+  return '${_origin(baseUrl)}/$database/r/base/data/$model?$queryString';
 }
 
 /// Scheme and host of [baseUrl] like Python `get_url`: the port is left
-/// out only for http:80 and https:445 (sic, Python client 8.0); a path
+/// out only for http:80 and https:445 (sic, Python client 8.0 and 8.2); a path
 /// of the base (reverse proxy) is kept.
 String _origin(String baseUrl) {
   final uri = Uri.parse(baseUrl);

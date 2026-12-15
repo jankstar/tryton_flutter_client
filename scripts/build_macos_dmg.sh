@@ -5,11 +5,11 @@
 #
 #   scripts/build_macos_dmg.sh <label>
 #
-# <label>: the tag, e.g. v8.0.0-beta.1 → build/dist/TrytonFlutterClient-
-# v8.0.0-beta.1-macos.dmg. Optional environment:
+# <label>: the tag, e.g. v8.2.0-beta.1 → build/dist/TrytonFlutterClient-
+# v8.2.0-beta.1-macos.dmg. Optional environment:
 #   BUILD_NAME, BUILD_NUMBER   version of the build (default: pubspec.yaml)
 #   TRYTON_SERIES              server series, --dart-define (default: code)
-#   APP_LABEL                  release label for About (e.g. 8.0.0-beta.1)
+#   APP_LABEL                  release label for About (e.g. 8.2.0-beta.1)
 #   SKIP_BUILD=1               package an existing release build
 #   MACOS_SIGN_IDENTITY        signing identity: the SHA-1 hash of the
 #                              certificate (release workflow, keeps the
@@ -19,10 +19,11 @@
 #                              with the identity: notarize and staple the DMG
 set -euo pipefail
 
-LABEL="${1:?usage: $0 <label, e.g. v8.0.0-beta.1>}"
+LABEL="${1:?usage: $0 <label, e.g. v8.2.0-beta.1>}"
 cd "$(dirname "$0")/.."
 
-APP_NAME="Tryton Flutter Client"
+# series 8.2: PRODUCT_NAME of macos/Runner/Configs/AppInfo.xcconfig
+APP_NAME="Tryton Flutter Client 8.2"
 APP="build/macos/Build/Products/Release/${APP_NAME}.app"
 DIST="build/dist"
 DMG="${DIST}/TrytonFlutterClient-${LABEL}-macos.dmg"
@@ -34,7 +35,7 @@ if [[ "${SKIP_BUILD:-0}" != "1" ]]; then
   [[ -n "${BUILD_NAME:-}" ]] && args+=(--build-name "$BUILD_NAME" "--dart-define=APP_VERSION=${BUILD_NAME}")
   [[ -n "${BUILD_NUMBER:-}" ]] && args+=(--build-number "$BUILD_NUMBER" "--dart-define=APP_BUILD=${BUILD_NUMBER}")
   [[ -n "${TRYTON_SERIES:-}" ]] && args+=("--dart-define=TRYTON_SERIES=${TRYTON_SERIES}")
-  # the release label shown in About (8.0.0-beta.1)
+  # the release label shown in About (8.2.0-beta.1)
   [[ -n "${APP_LABEL:-}" ]] && args+=("--dart-define=APP_LABEL=${APP_LABEL}")
   flutter "${args[@]}"
 fi

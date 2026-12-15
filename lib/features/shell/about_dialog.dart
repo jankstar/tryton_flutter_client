@@ -17,8 +17,9 @@ import '../actions/action_service.dart' show DialogActionUi;
 /// Apache 2.0 like the other icons of that directory).
 const trytonLogoAsset = 'assets/icons/tryton/tryton.svg';
 
-/// Name of the app (window title, About, licences).
-const appName = 'Tryton Flutter Client';
+/// Name of the app with its series (window title, About, licences): the
+/// apps of the series 8.0 and 8.2 are installed side by side.
+const appName = 'Tryton Flutter Client $kClientVersion';
 
 /// Project page of this client.
 const appProjectUrl = 'https://github.com/jankstar/tryton_flutter_client';

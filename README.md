@@ -1,10 +1,10 @@
 # Tryton Flutter Client
 
-A native cross-platform client for the [Tryton ERP system](https://www.tryton.org/), written in Flutter. It talks to a Tryton server (**trytond 8.0**) with the same protocol as the official clients and ports their client logic to Dart. The **Tryton desktop client 8.0 (Python/GTK)** is the primary reference for behaviour and features; the **SAO web client** is used as a supplementary reference for asynchronous flows and the mobile/responsive layout.
+A native cross-platform client for the [Tryton ERP system](https://www.tryton.org/), written in Flutter. It talks to a Tryton server (**trytond 8.2**) with the same protocol as the official clients and ports their client logic to Dart. The **Tryton desktop client 8.2 (Python/GTK)** is the primary reference for behaviour and features; the **SAO web client** is used as a supplementary reference for asynchronous flows and the mobile/responsive layout.
 
 > **Status:** feature-complete against the internal specification; manual acceptance testing on macOS, iOS and Android is in progress. Not yet released.
 >
-> **Supported Tryton version:** only **Tryton 8.0** (trytond 8.0.x). Servers of other series (e.g. 7.x or 8.2) are refused at login – see [Tryton compatibility](#tryton-compatibility).
+> **Supported Tryton version:** this branch (`main`) supports only **Tryton 8.2** (trytond 8.2.x). For **Tryton 8.0** use the branch [`8.0`](https://github.com/jankstar/tryton_flutter_client/tree/8.0) and its `v8.0.N` releases. Servers of other series are refused at login – see [Tryton compatibility](#tryton-compatibility).
 
 ## Features
 
@@ -54,17 +54,20 @@ A native cross-platform client for the [Tryton ERP system](https://www.tryton.or
 
 ## Platforms
 
-| Platform | Status |
-|---|---|
-| macOS (≥ 12) | primary development platform |
-| iOS (≥ 15), Android | supported, acceptance tests in progress |
-| Windows | builds available (installer), not tested |
-| Linux | builds available (tarball, AppImage), not tested |
-| Web | configured, not tested |
+| Platform | Status | App of the series 8.2 |
+|---|---|---|
+| macOS (≥ 12) | primary development platform | „Tryton Flutter Client 8.2“, bundle ID `de.jankstar.tryton-flutter-client-82` |
+| iOS (≥ 15) | supported, acceptance tests in progress | bundle ID `de.jankstar.tryton-flutter-client-82` |
+| Android | supported, acceptance tests in progress | application ID `de.jankstar.tryton_flutter_client_82` |
+| Windows | builds available (installer), not tested | own installer ID, folder and Start menu entry „Tryton Flutter Client 8.2“ |
+| Linux | builds available (tarball, AppImage), not tested | executable `tryton_flutter_client_82`, application ID `de.jankstar.tryton-flutter-client-82` |
+| Web | configured, not tested | – |
+
+The apps of the series 8.0 and 8.2 have their own name and app ID and can be installed side by side; profiles, saved logins and settings are kept apart.
 
 ## Getting started
 
-Prerequisites: Flutter SDK with Dart ≥ 3.12, a Tryton 8.0 server.
+Prerequisites: Flutter SDK with Dart ≥ 3.12, a Tryton 8.2 server.
 
 ```bash
 flutter pub get
@@ -72,7 +75,7 @@ flutter gen-l10n          # after changing lib/l10n/app_*.arb
 flutter run -d macos      # or: -d ios, -d android
 ```
 
-On first start a profile for the public Tryton demo server of the series is preselected (`demo8.0.tryton.org`, user and password `demo`); for your own server add a profile with its URL (e.g. `http://localhost:8000`), choose the database and log in.
+On first start a profile for the public Tryton demo server of the series is preselected (`demo8.2.tryton.org`, user and password `demo`); for your own server add a profile with its URL (e.g. `http://localhost:8000`), choose the database and log in.
 
 Build:
 
@@ -173,9 +176,16 @@ Apache: `ProxyTimeout 3600` (or `timeout=3600` on the `ProxyPass` line).
 
 ## Tryton compatibility
 
-The client currently supports **only Tryton 8.0** (trytond 8.0.x). It is developed and tested against trytond 8.0; reference implementations are the Tryton desktop client 8.0 (primary) and SAO.
+Like Tryton, there is one branch per series:
 
-Like the official clients, it checks the server version before the database list and the login (`common.server.version`): only the series (major.minor) is compared with the client's (`8.0`), so every 8.0.x server works, while servers of other series (e.g. 7.0, 7.6 or 8.2) are refused with *Incompatible server version*. The series is set at build time (`--dart-define=TRYTON_SERIES=8.0`, taken from the release tag); building for another series alone does not make the client compatible with it, as the protocol details and the client logic follow trytond 8.0.
+| Branch | Tryton series | Releases |
+|---|---|---|
+| `main` | **8.2** (trytond 8.2.x) | `v8.2.N`, test versions `v8.2.N-beta.N` |
+| [`8.0`](https://github.com/jankstar/tryton_flutter_client/tree/8.0) | 8.0 (trytond 8.0.x) | `v8.0.N` (fixes only) |
+
+This branch is developed and tested against trytond 8.2; reference implementations are the Tryton desktop client 8.2 (primary) and SAO 8.2. The changes from 8.0 are listed in the specification (`specs/MIGRATION-8.2.md`).
+
+Like the official clients, it checks the server version before the database list and the login (`common.server.version`): only the series (major.minor) is compared with the client's (`8.2`), so every 8.2.x server works, while servers of other series (e.g. 8.0 or 7.6) are refused with *Incompatible server version*. The series is set at build time (`--dart-define=TRYTON_SERIES=8.2`, taken from the release tag); building for another series alone does not make the client compatible with it, as the protocol details and the client logic follow the series of the branch. The update notice only announces releases of the app's own series.
 
 ## License
 

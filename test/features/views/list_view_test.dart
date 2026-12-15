@@ -124,7 +124,62 @@ void main() {
     expect(rpc.named('model.ir.ui.view_tree_optional.set_optional').single.params,
         [
           7,
-          {'code': false}
+          {
+            'code': [false]
+          }
+        ],
+        reason: 'trytond 8.2: a list per field, one value per occurrence');
+  });
+
+  testWidgets('two optional occurrences of one field are chosen apart and '
+      'stored as a list in their order (trytond 8.2, MIGRATION-8.2 M3)',
+      (tester) async {
+    final rpc = server(
+        '<tree><field name="name"/>'
+            '<field name="created" widget="date" string="Date" optional="0"/>'
+            '<field name="created" widget="time" string="Hour" optional="1"/>'
+            '</tree>',
+        {
+          ...nameAmount,
+          'created': {'type': 'timestamp', 'string': 'Created'},
+        },
+        [
+          {'id': 1, 'name': 'A', 'created': DateTime(2026, 11, 7, 9, 5, 3)}
+        ],
+        {'model.ir.ui.view_tree_optional.set_optional': (_) => null});
+    await pumpList(tester, rpc);
+    await settle(tester);
+    expect(find.text('Date'), findsOneWidget);
+    expect(find.text('Hour'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('list-column-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CheckedPopupMenuItem<String>), findsNWidgets(2),
+        reason: 'one entry per column (Python 8.2), not one per field');
+    await tester.tap(find.widgetWithText(CheckedPopupMenuItem<String>, 'Hour'));
+    await tester.pumpAndSettle();
+    expect(find.text('Date'), findsOneWidget);
+    expect(find.text('Hour'), findsOneWidget);
+    expect(rpc.named('model.ir.ui.view_tree_optional.set_optional').last.params,
+        [
+          7,
+          {
+            'created': [false, false]
+          }
+        ]);
+
+    await tester.tap(find.byKey(const ValueKey('list-column-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CheckedPopupMenuItem<String>, 'Date'));
+    await tester.pumpAndSettle();
+    expect(find.text('Date'), findsNothing);
+    expect(find.text('Hour'), findsOneWidget);
+    expect(rpc.named('model.ir.ui.view_tree_optional.set_optional').last.params,
+        [
+          7,
+          {
+            'created': [true, false]
+          }
         ]);
   });
 

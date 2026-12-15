@@ -4,10 +4,13 @@ project(runner LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
-set(BINARY_NAME "tryton_flutter_client")
+# series 8.2: own executable name and application ID, so that it can be
+# installed beside the 8.0 app (path_provider_linux falls back to a data
+# directory named after the executable)
+set(BINARY_NAME "tryton_flutter_client_82")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
-set(APPLICATION_ID "de.jankstar.tryton-flutter-client")
+set(APPLICATION_ID "de.jankstar.tryton-flutter-client-82")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.

@@ -25,6 +25,7 @@ import 'search_dialog.dart';
 import '../../shared/dialogs/tryton_dialogs.dart';
 import 'form_label_style.dart';
 import '../../core/theme/tryton_sizes.dart';
+import '../shell/about_dialog.dart' show appName;
 
 // Form widgets that work on the record and its field (spec 9.2.4): they
 // format with `field.get`/digits/converter and hand the converted value
@@ -1281,20 +1282,29 @@ class _DictEntryState extends ConsumerState<_DictEntry> {
 // ─── html (spec 9.2.4) ───────────────────────────────────────────────────────
 
 /// widget="html": a link to the server's HTML editor
-/// `<server>/<db>/ir/html/<model>/<id>/<field>?language=…&title=…` (trytond
-/// `ir/routes.py`), opened in the browser; with `translate` one link per
+/// `<server>/<db>/r/base/html/<model>/<id>/<field>?language=…&title=…`
+/// (trytond 8.2: route `html_editor` of the router `base`, ir/routes.py;
+/// Python `form_gtk/url.py` `HTMLButton.uri`; the 8.0 path `ir/html`
+/// answers 405), opened in the browser; with `translate` one link per
 /// language.
 class RecordHtmlButton extends ConsumerWidget {
   final RecordFieldArgs args;
   const RecordHtmlButton({super.key, required this.args});
 
   static Uri? uri(String baseUrl, String database, Record record, String field,
-      String language, String title) {
-    if (record.id < 0) return null;
+          String language, String title) =>
+      htmlEditorUri(baseUrl, database, record.model.name, record.id, field,
+          language, title);
+
+  /// The editor URL of [field] of the record [id] of [model]; null for an
+  /// unsaved record.
+  static Uri? htmlEditorUri(String baseUrl, String database, String model,
+      int id, String field, String language, String title) {
+    if (id < 0) return null;
     final base = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/');
     return base.resolve(
-        '${Uri.encodeComponent(database)}/ir/html/${record.model.name}/'
-        '${record.id}/$field').replace(queryParameters: {
+        '${Uri.encodeComponent(database)}/r/base/html/$model/$id/$field')
+        .replace(queryParameters: {
       'language': language,
       'title': title,
     });
@@ -1304,7 +1314,7 @@ class RecordHtmlButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.read(sessionProvider);
     final language = '${session.context['language'] ?? 'en'}';
-    final title = context.l10n.appTitle;
+    final title = appName;
     Uri? link(String lang) => uri(ref.read(rpcClientProvider).baseUrl,
         session.database ?? '', args.record, args.node.name, lang, title);
     final translate = args.node.attrs['translate'] == true;

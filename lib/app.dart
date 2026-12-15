@@ -125,7 +125,7 @@ class _TrytonFlutterClientAppState extends ConsumerState<TrytonFlutterClientApp>
     });
 
     return MaterialApp.router(
-      title: 'Tryton Flutter Client',
+      title: appName,
       // in-app messages of the bus (notifications, spec 14.1)
       scaffoldMessengerKey: rootMessengerKey,
       locale: locale,

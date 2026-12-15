@@ -26,6 +26,10 @@ void main() {
     expect('${version!.group(1)}.${version.group(2)}', kClientVersion);
   });
 
+  test('branch main is the series 8.2 (branch 8.0 keeps 8.0)', () {
+    expect(kClientVersion, '8.2');
+  });
+
   test('the default app version is the one of pubspec.yaml', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     final version = RegExp(r'^version:\s*(\d+\.\d+\.\d+)', multiLine: true)
@@ -43,5 +47,15 @@ void main() {
         throwsA(isA<VersionMismatchException>()
             .having((e) => e.serverVersion, 'server', '7.6')
             .having((e) => e.clientVersion, 'client', kClientVersion)));
+  });
+
+  test('only 8.2 servers are accepted, 8.0 and 8.4 are refused', () async {
+    await TrytonSession(rpcClient: _Server('8.2.5')).checkCompatibility();
+    for (final other in ['8.0.15', '8.4.0', '8.20.1']) {
+      await expectLater(
+          TrytonSession(rpcClient: _Server(other)).checkCompatibility(),
+          throwsA(isA<VersionMismatchException>()),
+          reason: other);
+    }
   });
 }

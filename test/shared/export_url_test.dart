@@ -3,8 +3,9 @@ import 'package:tryton_flutter_client/core/serialization/tryton_serializer.dart'
 import 'package:tryton_flutter_client/shared/utils/export_url.dart';
 
 /// URL export (spec 11.9): character for character the URL of the
-/// Python client 8.0 (`WinExport.get_url`). The expected strings were
-/// produced with its code (json.dumps, urllib.parse.urlencode).
+/// Python client (`WinExport.get_url`). The expected strings were
+/// produced with its code (json.dumps, urllib.parse.urlencode); since
+/// 8.2 the path is `/<db>/r/base/data/<model>` (MIGRATION-8.2 M1).
 void main() {
   test('selected records: ids, context, fields, locale', () {
     expect(
@@ -20,7 +21,7 @@ void main() {
           quote: '"',
           localeFormat: true,
         ),
-        'http://localhost:8000/tryton/data/party.party?d=%5B1%2C2%2C3%5D'
+        'http://localhost:8000/tryton/r/base/data/party.party?d=%5B1%2C2%2C3%5D'
         '&c=%7B%22language%22%3A%22de%22%7D&f=name&f=addresses%2Fcity'
         '&enc=utf_8_sig&dl=%2C&qc=%22&loc=1');
   });
@@ -58,7 +59,7 @@ void main() {
           quote: "'",
           header: false,
         ),
-        'http://localhost:8000/tryton/data/party.party?d=%5B%22OR%22%2C%5B%5B'
+        'http://localhost:8000/tryton/r/base/data/party.party?d=%5B%22OR%22%2C%5B%5B'
         '%22name%22%2C%22ilike%22%2C%22%25M%5Cu00fcller+%26+S%5Cu00f6hne%25'
         '%22%5D%5D%2C%5B%5B%22code%22%2C%22%3D%22%2C%22a%2Fb+c%22%5D%5D%5D'
         '&s=1000&p=2&o=name%2CASC&o=id&c=%7B%22company%22%3A1%2C%22date%22'
@@ -83,7 +84,7 @@ void main() {
           quote: '"',
           localeFormat: true,
         ),
-        'https://erp.example.com/db/data/account.invoice?d=%5B%5B%22state%22'
+        'https://erp.example.com/db/r/base/data/account.invoice?d=%5B%5B%22state%22'
         '%2C%22%3D%22%2C%22posted%22%5D%5D&f=number&dl=%09&qc=%22&loc=1');
     expect(
         exportUrl(
@@ -99,7 +100,7 @@ void main() {
           quote: '"',
           localeFormat: true,
         ),
-        'https://erp.example.com:443/db/data/m?d=%5B%5D&s=50&p=0&f=%E2%82%AC'
+        'https://erp.example.com:443/db/r/base/data/m?d=%5B%5D&s=50&p=0&f=%E2%82%AC'
         '&enc=utf_8&dl=%2C&qc=%22&loc=1');
   });
 }

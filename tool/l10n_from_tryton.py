@@ -3,8 +3,9 @@
 
 Development tool, not part of the app. Our English ARB texts (template
 lib/l10n/app_en.arb) are matched with the msgids of the Tryton desktop
-client 8.0 (primary) and of SAO (supplementary, only texts the client
-lacks); their translations replace ours, except the keys and terms we
+client (primary) and of SAO (supplementary, only texts the client
+lacks) of the series of this branch (major.minor of pubspec.yaml: branch
+8.0 → 8.0, main → 8.2); their translations replace ours, except the keys and terms we
 keep on purpose (KEEP, KEEP_WORDS). The Tryton translations are GPL-3
 like this project.
 
@@ -12,20 +13,60 @@ like this project.
     python3 tool/l10n_from_tryton.py --apply    # write the ARB files
     flutter gen-l10n                            # after --apply
 
-Paths: TRYTON_CLIENT_DIR (the `tryton` package), SAO_DIR.
+Paths: the references of the series (REFERENCES), or TRYTON_CLIENT_DIR
+(the `tryton` package) and SAO_DIR.
 """
 import json
 import os
 import re
+import subprocess
 import sys
 from collections import OrderedDict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARB = os.path.join(ROOT, 'lib', 'l10n')
-TRYTON = os.environ.get(
-    'TRYTON_CLIENT_DIR',
-    '/Users/jank/python/tryton/.venv/lib/python3.13/site-packages/tryton')
-SAO = os.environ.get('SAO_DIR', '/Users/jank/python/sao')
+
+# Read-only references per series (CLAUDE.md, "Reference Sources").
+REFERENCES = {
+    '8.0': (
+        '/Users/jank/python/tryton/.venv80/lib/python3.13/site-packages/tryton',
+        '/Users/jank/python/sao_8.0'),
+    '8.2': (
+        '/Users/jank/python/tryton/.venv/lib/python3.13/site-packages/tryton',
+        '/Users/jank/python/sao_8.2.0'),
+}
+# The series of each branch (other branches: the series of pubspec.yaml).
+BRANCH_SERIES = {'8.0': '8.0', 'main': '8.2'}
+
+
+def series():
+    "major.minor of pubspec.yaml, checked against the current branch"
+    with open(os.path.join(ROOT, 'pubspec.yaml'), encoding='utf-8') as f:
+        match = re.search(
+            r'^version:\s*(\d+)\.(\d+)\.', f.read(), re.MULTILINE)
+    if not match:
+        sys.exit('pubspec.yaml: no version x.y.z')
+    result = f'{match.group(1)}.{match.group(2)}'
+    try:
+        branch = subprocess.run(
+            ['git', 'branch', '--show-current'], cwd=ROOT, check=True,
+            capture_output=True, text=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        branch = ''
+    expected = BRANCH_SERIES.get(branch)
+    if expected and expected != result:
+        sys.exit(f'branch {branch} is the series {expected}, '
+            f'but pubspec.yaml has {result}')
+    return result
+
+
+SERIES = series()
+if SERIES not in REFERENCES and not (
+        os.environ.get('TRYTON_CLIENT_DIR') and os.environ.get('SAO_DIR')):
+    sys.exit(f'no references for the series {SERIES}: '
+        'set TRYTON_CLIENT_DIR and SAO_DIR')
+TRYTON = os.environ.get('TRYTON_CLIENT_DIR', REFERENCES.get(SERIES, ('',))[0])
+SAO = os.environ.get('SAO_DIR', REFERENCES.get(SERIES, ('', ''))[1])
 
 # Keys that keep our translation in every language: the same English text
 # means something else here (rangeTo: "To" of a date range, not the
@@ -176,6 +217,7 @@ def convert(translation, english, ours):
 
 
 def main(apply):
+    print(f'Series {SERIES}: client {TRYTON}, SAO {SAO}')
     template = json.load(open(os.path.join(ARB, 'app_en.arb')),
                          object_pairs_hook=OrderedDict)
     keys = [k for k, v in template.items()
