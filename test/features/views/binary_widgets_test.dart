@@ -115,7 +115,10 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('binary-clear-data')));
     await tester.pumpAndSettle();
-    expect(find.text('0B'), findsOneWidget);
+    // M9: no file → no size (Python 8.2), the value null
+    expect(
+        tester.widget<Text>(find.byKey(const ValueKey('binary-size-data'))).data,
+        '');
     files.picks = [(name: 'b.pdf', bytes: Uint8List.fromList([1, 2, 3]))];
     await tester.tap(find.byKey(const ValueKey('binary-select-data')));
     await tester.pumpAndSettle();
@@ -247,6 +250,39 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('dialog-ok')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('binary-select-photo')), findsOneWidget);
+  });
+
+  testWidgets('M9: an empty file (size 0) is a file: „0B“, Open, Save As and '
+      'Clear; Save As writes the empty content', (tester) async {
+    final rpc = server(
+        '<form><field name="data" filename="name" filename_visible="1"/>'
+            '<field name="name" invisible="1"/></form>',
+        {
+          'data': {'type': 'binary', 'string': 'File', 'filename': 'name'},
+          'name': {'type': 'char', 'string': 'Name'},
+        },
+        {'data': 0, 'name': 'empty.txt'},
+        {'data': TrytonBytes(const [])});
+    await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
+    expect(
+        tester.widget<Text>(find.byKey(const ValueKey('binary-size-data'))).data,
+        '0B');
+    expect(find.byKey(const ValueKey('binary-select-data')), findsNothing);
+    expect(find.byKey(const ValueKey('binary-clear-data')), findsOneWidget);
+    expect(find.byTooltip('Open...'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('binary-save-data')));
+    await tester.pumpAndSettle();
+    expect(files.saved.single.$1, 'empty.txt');
+    expect(files.saved.single.$2, isEmpty);
+
+    // Clear: null, not an empty file
+    await tester.tap(find.byKey(const ValueKey('binary-clear-data')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('binary-select-data')), findsOneWidget);
+    await save(tester);
+    expect(
+        (rpc.named('model.test.form.write').single.params[1] as Map)['data'],
+        isNull);
   });
 
   testWidgets('image: preview of the separately read content, Clear',

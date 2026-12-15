@@ -189,7 +189,7 @@ hooks                                          2.2.0      BSD-3-Clause  transiti
 html                                           0.15.7     MIT           transitive                     Copyright (c) 2006-2012 The Authors
 http                                           1.6.0      BSD-3-Clause  transitive                     Copyright 2014, the Dart project authors.
 http_parser                                    4.1.2      BSD-3-Clause  transitive                     Copyright 2014, the Dart project authors.
-image                                          4.12.0     MIT           transitive                     Copyright (c) 2013-2022 Brendan Duncan.
+image                                          4.12.0     MIT           direct                         Copyright (c) 2013-2022 Brendan Duncan.
 intl                                           0.20.3     BSD-3-Clause  direct                         Copyright 2013, the Dart project authors.
 is_ios_simulator                               1.0.1      MIT           transitive                     Copyright (c) 2026 Ellet
 jni                                            1.1.1      BSD-3-Clause  transitive                     Copyright 2022, the Dart project authors.

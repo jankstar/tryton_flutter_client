@@ -1880,12 +1880,14 @@ class _TreeViewState extends ConsumerState<TreeView> {
     final readonly = c.readonly ?? PYSONEvaluator.truthy(states['readonly']);
     final id = '${record.id}-${c.key}';
     return Row(children: [
-      if (filenameName != null && size > 0 && binary.filename != null)
+      // trytond 8.2: size null = no file, 0 = an empty file (Python 8.2
+      // `size is not None`)
+      if (filenameName != null && size != null && binary.filename != null)
         _binaryIcon('binary-open-$id', 'tryton-open', Icons.open_in_new,
             l.openFile, binary.openFile),
       Expanded(
         child: Text(
-          size > 0 ? localizedSize(context, size) : '',
+          size != null ? localizedSize(context, size) : '',
           key: ValueKey(_key('binary-size-$id')),
           textAlign: TextAlign.end,
           maxLines: 1,
@@ -1893,10 +1895,10 @@ class _TreeViewState extends ConsumerState<TreeView> {
           style: style,
         ),
       ),
-      if (size > 0)
+      if (size != null)
         _binaryIcon('binary-save-$id', 'tryton-download', Icons.download,
             l.saveAs, binary.saveAs),
-      if (size == 0 && _editableView && !readonly)
+      if (size == null && _editableView && !readonly)
         _binaryIcon('binary-select-$id', 'tryton-search', Icons.search,
             l.selectFile,
             () => binary.select((v) => field.setClient(record, v),

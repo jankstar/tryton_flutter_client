@@ -74,12 +74,17 @@ class BinaryValue {
     return v is String && v.isNotEmpty ? v : null;
   }
 
-  /// Size of the value (`get_size`), 0 without a file.
-  int get size {
+  /// Size of the value (`get_size`): null without a file, 0 for an empty
+  /// file (trytond 8.2 sends None for an empty field; Python 8.2 tests
+  /// `size is not None`).
+  int? get size {
     final f = field;
     final s = f is BinaryField ? f.getSize(record) : null;
-    return s is int ? s : 0;
+    return s is int ? s : null;
   }
+
+  /// The field holds a file (possibly empty).
+  bool get hasFile => size != null;
 
   /// The content, read separately (only this record and field) when only
   /// the size is loaded.
@@ -196,7 +201,7 @@ mixin _BinaryActions<T extends StatefulWidget> on State<T> {
   String? get filename => _value.filename;
 
   /// Size of the value (`get_size`).
-  int get size => _value.size;
+  int? get size => _value.size;
 
   /// The content, read separately when only the size is loaded.
   Future<Uint8List?> data() => _value.data();
@@ -248,7 +253,7 @@ mixin _BinaryActions<T extends StatefulWidget> on State<T> {
   /// and Clear, without one Select.
   List<Widget> toolbar(BuildContext context, {bool images = false}) {
     final l = context.l10n;
-    final hasValue = size > 0;
+    final hasValue = size != null;
     final name = args.node.name;
     return [
       if (hasValue)
@@ -297,7 +302,7 @@ class _RecordBinaryFieldState extends State<RecordBinaryField>
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                prefixIcon: size > 0
+                prefixIcon: size != null
                     ? IconButton(
                         icon: TrytonIcon(
                             iconName: 'tryton-open', size: TrytonSizes.of(context).icon(16), fallback: Icons.open_in_new),
@@ -314,7 +319,8 @@ class _RecordBinaryFieldState extends State<RecordBinaryField>
           ),
         Expanded(
           flex: showName ? 0 : 1,
-          child: Text(localizedSize(context, size),
+          // Python 8.2: empty without a file, „0B“ for an empty one
+          child: Text(size == null ? '' : localizedSize(context, size!),
               key: ValueKey('binary-size-${args.node.name}'),
               textAlign: TextAlign.end),
         ),
@@ -449,7 +455,7 @@ class _RecordDocumentFieldState extends State<RecordDocumentField>
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         preview,
         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-          if (size > 0)
+          if (size != null)
             toolButton(Icons.open_in_new, 'tryton-open', context.l10n.openFile, openFile,
                 key: ValueKey('document-open-${args.node.name}')),
           ...toolbar(context),

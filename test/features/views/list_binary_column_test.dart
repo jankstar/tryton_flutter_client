@@ -55,8 +55,9 @@ void main() {
   setUp(() => FileActions.instance = files = _FakeFiles());
   tearDown(() => FileActions.instance = FileActions());
 
-  const sizes = {1: 23900, 2: null, 3: 500};
-  const names = {1: 'msg1.xml', 2: null, 3: null};
+  // 4: an empty file (trytond 8.2: size 0; null = no file)
+  const sizes = {1: 23900, 2: null, 3: 500, 4: 0};
+  const names = {1: 'msg1.xml', 2: null, 3: null, 4: 'empty.txt'};
 
   FakeFormRpc server({bool editable = false, bool hidden = false}) {
     late final FakeFormRpc rpc;
@@ -181,6 +182,10 @@ void main() {
     expect(size(2, 'message'), '');
     expect(size(3, 'message'), '500B');
     expect(find.text('23900'), findsNothing);
+    // M9: an empty file is a file (Python 8.2 `size is not None`)
+    expect(size(4, 'message'), '0B');
+    expect(key('binary-open-4-message#0'), findsOneWidget);
+    expect(key('binary-save-4-message#0'), findsOneWidget);
   }, variant: desktop);
 
   testWidgets('Open only with a filename attribute and a file name; Save As '
@@ -253,6 +258,8 @@ void main() {
       findsNothing,
       reason: 'has a file',
     );
+    expect(key('binary-select-4-message#0'), findsNothing,
+        reason: 'M9: an empty file is a file');
     files.picks = [
       (name: 'new.xml', bytes: Uint8List.fromList([9, 9, 9, 9])),
     ];
