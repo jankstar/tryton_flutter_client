@@ -10,6 +10,8 @@ import '../../core/l10n/locale_provider.dart';
 import '../../core/model/model.dart' hide TextField;
 import '../../core/serialization/tryton_serializer.dart';
 import '../../shared/utils/file_actions.dart';
+import '../../shared/utils/heic_to_jpeg.dart';
+import '../../shared/dialogs/tryton_dialogs.dart' show showMessage;
 import '../auth/user_preferences_provider.dart' show numberLocaleProvider;
 import 'record_field_widgets.dart';
 import '../../shared/errors/error_dialogs.dart';
@@ -137,11 +139,17 @@ class BinaryValue {
 
   /// „Select…“: the file becomes the value ([onValue]), its name the
   /// filename field.
+  ///
+  /// [images] without [filters] (the image widget without its own): a
+  /// photo; HEIC/HEIF is stored as JPEG (`heicToJpeg`, throws
+  /// [HeicConversionException]).
   Future<void> select(void Function(dynamic value) onValue,
-      {bool images = false}) async {
-    final files = await FileActions.instance.pick(images: images);
+      {String? filters, bool images = false}) async {
+    final files =
+        await FileActions.instance.pick(filters: filters, images: images);
     if (files.isEmpty) return;
-    final file = files.first;
+    var file = files.first;
+    if (images && filters == null) file = await heicToJpeg(file);
     final f = filenameField;
     if (f != null) {
       var name = file.name;
@@ -203,8 +211,18 @@ mixin _BinaryActions<T extends StatefulWidget> on State<T> {
   }
 
   /// „Select…“: the file becomes the value, its name the filename field.
-  Future<void> select({bool images = false}) =>
-      run(() => _value.select(args.onValue, images: images));
+  /// The `filters` attribute; the image widget without it chooses a photo
+  /// ([FileActions.pick] `images`, HEIC converted to JPEG).
+  Future<void> select({bool images = false}) => run(() async {
+        try {
+          await _value.select(args.onValue,
+              filters: args.node.filters, images: images);
+        } on HeicConversionException {
+          if (mounted) {
+            await showMessage(context, context.l10n.heicNotConvertible);
+          }
+        }
+      });
 
   /// „Save As…“.
   Future<void> saveAs() => run(_value.saveAs);

@@ -473,6 +473,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get selectFile => 'Auswählen …';
 
   @override
+  String get heicNotConvertible =>
+      'Das HEIC-Bild kann auf diesem Gerät nicht in JPEG umgewandelt werden. Bitte wählen Sie ein JPEG- oder PNG-Bild.';
+
+  @override
   String get clear => 'Leeren';
 
   @override

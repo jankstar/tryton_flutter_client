@@ -396,6 +396,7 @@
   "editUserPreferences": "Voorkeuren gebruiker aanpassen",
   "saveAs": "Opslaan als…",
   "selectFile": "Selecteer…",
+  "heicNotConvertible": "De HEIC-afbeelding kan op dit apparaat niet naar JPEG worden omgezet. Kies een JPEG- of PNG-afbeelding.",
   "clear": "Wissen",
   "openFile": "Openen…",
   "attachmentsOf": "Bijlagen ({name})",

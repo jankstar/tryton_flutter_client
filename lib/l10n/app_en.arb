@@ -621,6 +621,8 @@
   "@saveAs": {},
   "selectFile": "Select...",
   "@selectFile": {},
+  "heicNotConvertible": "The HEIC image cannot be converted to JPEG on this device. Please choose a JPEG or PNG image.",
+  "@heicNotConvertible": {"description": "HEIC photo of the image widget could not be decoded for the JPEG conversion"},
   "clear": "Clear",
   "@clear": {},
   "openFile": "Open...",

@@ -396,6 +396,7 @@
   "editUserPreferences": "Editar preferências do usuário",
   "saveAs": "Salvar como…",
   "selectFile": "Selecionar…",
+  "heicNotConvertible": "A imagem HEIC não pode ser convertida em JPEG neste dispositivo. Escolha uma imagem JPEG ou PNG.",
   "clear": "Limpar",
   "openFile": "Abrir…",
   "attachmentsOf": "Anexos ({name})",

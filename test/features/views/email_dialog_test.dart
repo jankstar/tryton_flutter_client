@@ -159,6 +159,7 @@ void main() {
 
 class _FakeFiles extends FileActions {
   @override
-  Future<List<PickedFile>> pick({bool multiple = false, bool images = false}) async =>
+  Future<List<PickedFile>> pick(
+          {bool multiple = false, bool images = false, String? filters}) async =>
       [(name: 'note.txt', bytes: Uint8List.fromList([1, 2, 3]))];
 }

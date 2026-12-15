@@ -396,6 +396,7 @@
   "editUserPreferences": "Изменить настройки пользователя",
   "saveAs": "Сохранить как…",
   "selectFile": "Выбрать…",
+  "heicNotConvertible": "Изображение HEIC нельзя преобразовать в JPEG на этом устройстве. Выберите изображение JPEG или PNG.",
   "clear": "Очистить",
   "openFile": "Открыть…",
   "attachmentsOf": "Вложения ({name})",

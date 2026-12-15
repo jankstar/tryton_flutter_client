@@ -396,6 +396,7 @@
   "editUserPreferences": "Muokkaa käyttäjän asetuksia",
   "saveAs": "Tallenna nimellä…",
   "selectFile": "Valitse…",
+  "heicNotConvertible": "HEIC-kuvaa ei voi muuntaa JPEG-muotoon tällä laitteella. Valitse JPEG- tai PNG-kuva.",
   "clear": "Tyhjennä",
   "openFile": "Avaa…",
   "attachmentsOf": "Liitteet ({name})",

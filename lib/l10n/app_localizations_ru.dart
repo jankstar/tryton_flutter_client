@@ -472,6 +472,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get selectFile => 'Выбрать…';
 
   @override
+  String get heicNotConvertible =>
+      'Изображение HEIC нельзя преобразовать в JPEG на этом устройстве. Выберите изображение JPEG или PNG.';
+
+  @override
   String get clear => 'Очистить';
 
   @override

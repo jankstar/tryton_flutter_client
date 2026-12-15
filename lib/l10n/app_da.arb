@@ -396,6 +396,7 @@
   "editUserPreferences": "Rediger brugerindstillinger",
   "saveAs": "Gem som …",
   "selectFile": "Vælg …",
+  "heicNotConvertible": "HEIC-billedet kan ikke konverteres til JPEG på denne enhed. Vælg et JPEG- eller PNG-billede.",
   "clear": "Ryd",
   "openFile": "Åbn …",
   "attachmentsOf": "Vedhæftninger ({name})",

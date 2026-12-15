@@ -1899,7 +1899,12 @@ class _TreeViewState extends ConsumerState<TreeView> {
       if (size == 0 && _editableView && !readonly)
         _binaryIcon('binary-select-$id', 'tryton-search', Icons.search,
             l.selectFile,
-            () => binary.select((v) => field.setClient(record, v))),
+            () => binary.select((v) => field.setClient(record, v),
+                // trytond 8.2 `filters` (Python list_gtk `_BinarySelect`)
+                filters: switch (c.attrs['filters']) {
+                  final String f when f.isNotEmpty => f,
+                  _ => null,
+                })),
     ]);
   }
 

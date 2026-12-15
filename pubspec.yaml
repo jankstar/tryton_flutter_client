@@ -53,6 +53,8 @@ dependencies:
   app_links: ^7.2.2
   fl_chart: ^1.3.0
   mobile_scanner: ^7.5.0
+  # JPEG encoder for HEIC/HEIF photos converted on upload (dart:ui has none)
+  image: ^4.12.0
 
 dev_dependencies:
   flutter_test:

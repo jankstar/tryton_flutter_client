@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 // ignore: deprecated_member_use
@@ -17,9 +18,17 @@ class _FakeFiles extends FileActions {
   final opened = <String>[];
   final written = <(String, List<int>)>[];
 
+  /// The `filters` and `images` of each pick.
+  final filters = <String?>[];
+  final images = <bool>[];
+
   @override
-  Future<List<PickedFile>> pick({bool multiple = false, bool images = false}) async =>
-      picks;
+  Future<List<PickedFile>> pick(
+      {bool multiple = false, bool images = false, String? filters}) async {
+    this.filters.add(filters);
+    this.images.add(images);
+    return picks;
+  }
 
   @override
   Future<bool> save(String name, Uint8List bytes) async {
@@ -159,6 +168,85 @@ void main() {
     await save(tester);
     expect((rpc.named('model.test.form.write').single.params[1] as Map)['name'],
         'photo');
+  });
+
+  testWidgets('M8: Select passes the filters attribute; the image widget '
+      'defaults to the image types of Python 8.2', (tester) async {
+    final rpc = server(
+        '<form><field name="data" filters=".csv,text/plain"/>'
+            '<field name="photo" widget="image"/>'
+            '<field name="logo" widget="image" filters=".png"/></form>',
+        {
+          'data': {'type': 'binary', 'string': 'File'},
+          'photo': {'type': 'binary', 'string': 'Photo'},
+          'logo': {'type': 'binary', 'string': 'Logo'},
+        },
+        {'data': null, 'photo': null, 'logo': null},
+        const {});
+    await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
+    for (final name in ['data', 'photo', 'logo']) {
+      await tester.tap(find.byKey(ValueKey('binary-select-$name')));
+      await tester.pumpAndSettle();
+    }
+    // the image widget without its own filters: a photo (photo library on
+    // mobile, else imageDefaultFilters); its own filters stay
+    expect(files.filters, ['.csv,text/plain', null, '.png']);
+    expect(files.images, [false, true, true]);
+    expect(imageDefaultFilters, contains('.webp'));
+    expect(imageDefaultFilters, contains('.heic'));
+  });
+
+  testWidgets('image widget: a HEIC photo is stored as JPEG; a field with '
+      'its own filters keeps it', (tester) async {
+    final heic = File('test/fixtures/photo.heic').readAsBytesSync();
+    final rpc = server(
+        '<form><field name="photo" widget="image"/>'
+            '<field name="raw" widget="image" filters=".heic"/></form>',
+        {
+          'photo': {'type': 'binary', 'string': 'Photo'},
+          'raw': {'type': 'binary', 'string': 'Raw'},
+        },
+        {'photo': null, 'raw': null},
+        const {});
+    await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
+    files.picks = [(name: 'IMG_0001.HEIC', bytes: heic)];
+    for (final name in ['photo', 'raw']) {
+      // the platform decodes the HEIC outside the fake clock
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(ValueKey('binary-select-$name')));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byIcon(Icons.save));
+    // the previews decode outside the fake clock
+    for (var i = 0; i < 5 && rpc.named('model.test.form.write').isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+    }
+    final values = rpc.named('model.test.form.write').single.params[1] as Map;
+    expect((values['photo'] as TrytonBytes).bytes.sublist(0, 3),
+        [0xFF, 0xD8, 0xFF], reason: 'JPEG');
+    expect((values['raw'] as TrytonBytes).bytes, heic, reason: 'own filters');
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('image widget: an undecodable HEIC shows a message, the value '
+      'stays empty', (tester) async {
+    final rpc = server('<form><field name="photo" widget="image"/></form>',
+        {'photo': {'type': 'binary', 'string': 'Photo'}}, {'photo': null},
+        const {});
+    await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
+    files.picks = [(name: 'broken.heic', bytes: Uint8List.fromList([1, 2]))];
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('binary-select-photo')));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pumpAndSettle();
+    expect(find.textContaining('cannot be converted to JPEG'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('dialog-ok')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('binary-select-photo')), findsOneWidget);
   });
 
   testWidgets('image: preview of the separately read content, Clear',

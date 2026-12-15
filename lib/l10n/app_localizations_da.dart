@@ -472,6 +472,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get selectFile => 'Vælg …';
 
   @override
+  String get heicNotConvertible =>
+      'HEIC-billedet kan ikke konverteres til JPEG på denne enhed. Vælg et JPEG- eller PNG-billede.';
+
+  @override
   String get clear => 'Ryd';
 
   @override

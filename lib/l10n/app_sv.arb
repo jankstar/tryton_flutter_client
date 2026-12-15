@@ -396,6 +396,7 @@
   "editUserPreferences": "Redigera användarinställningar",
   "saveAs": "Spara som …",
   "selectFile": "Välj …",
+  "heicNotConvertible": "HEIC-bilden kan inte konverteras till JPEG på den här enheten. Välj en JPEG- eller PNG-bild.",
   "clear": "Rensa",
   "openFile": "Öppna …",
   "attachmentsOf": "Bilagor ({name})",

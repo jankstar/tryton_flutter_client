@@ -471,6 +471,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get selectFile => 'Valitse…';
 
   @override
+  String get heicNotConvertible =>
+      'HEIC-kuvaa ei voi muuntaa JPEG-muotoon tällä laitteella. Valitse JPEG- tai PNG-kuva.';
+
+  @override
   String get clear => 'Tyhjennä';
 
   @override

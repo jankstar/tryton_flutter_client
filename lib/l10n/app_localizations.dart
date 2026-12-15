@@ -969,6 +969,12 @@ abstract class AppLocalizations {
   /// **'Select...'**
   String get selectFile;
 
+  /// HEIC photo of the image widget could not be decoded for the JPEG conversion
+  ///
+  /// In en, this message translates to:
+  /// **'The HEIC image cannot be converted to JPEG on this device. Please choose a JPEG or PNG image.'**
+  String get heicNotConvertible;
+
   /// No description provided for @clear.
   ///
   /// In en, this message translates to:

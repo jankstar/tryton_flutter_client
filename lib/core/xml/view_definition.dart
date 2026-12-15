@@ -192,6 +192,10 @@ class FieldNode extends FormNode {
 
   /// Field holding the file name of a binary field.
   String? get filename => _string('filename');
+
+  /// File types of the Select dialog of binary/image fields (trytond 8.2
+  /// `filters`: MIME types and `.ext`, comma separated).
+  String? get filters => _string('filters');
   bool get filenameVisible => _flag('filename_visible') ?? false;
 
   /// Spell checking language (PYSON) of text fields.

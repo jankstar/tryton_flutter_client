@@ -9,6 +9,87 @@ import 'package:share_plus/share_plus.dart';
 /// A file chosen by the user: name and content.
 typedef PickedFile = ({String name, Uint8List bytes});
 
+/// The `filters` of the image widget without its own (desktop; mobile
+/// platforms open the photo library, see [FileActions.pick]): those of the
+/// Python client 8.2 (`Image.default_filters`, SAO the same) plus – a
+/// deliberate extension – WebP (Flutter decodes it on every platform) and
+/// HEIC/HEIF, which the image widget converts to JPEG on upload
+/// (`heicToJpeg`: SAO, the Python client and reports cannot show HEIC).
+const imageDefaultFilters =
+    'image/png,image/jpeg,image/gif,image/webp,image/heic,image/heif,'
+    '.png,.jpg,.gif,.webp,.heic,.heif,.tif,.xpm';
+
+/// Extensions of the MIME types a `filters` attribute may name (the file
+/// picker filters by extension only).
+const _mimeExtensions = <String, List<String>>{
+  'image/png': ['png'],
+  'image/jpeg': ['jpg', 'jpeg'],
+  'image/gif': ['gif'],
+  'image/tiff': ['tif', 'tiff'],
+  'image/bmp': ['bmp'],
+  'image/webp': ['webp'],
+  'image/svg+xml': ['svg'],
+  'image/x-xpixmap': ['xpm'],
+  'image/heic': ['heic'],
+  'image/heif': ['heif'],
+  'application/pdf': ['pdf'],
+  'application/zip': ['zip'],
+  'application/json': ['json'],
+  'application/xml': ['xml'],
+  'text/xml': ['xml'],
+  'text/plain': ['txt'],
+  'text/csv': ['csv'],
+  'text/html': ['html', 'htm'],
+  'application/msword': ['doc'],
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': [
+    'docx'
+  ],
+  'application/vnd.ms-excel': ['xls'],
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [
+    'xlsx'
+  ],
+  'application/vnd.oasis.opendocument.text': ['odt'],
+  'application/vnd.oasis.opendocument.spreadsheet': ['ods'],
+};
+
+/// Extensions of `image/*`.
+const _imageExtensions = [
+  'png', 'jpg', 'jpeg', 'gif', 'tif', 'tiff', 'bmp', 'webp', 'svg', 'heic',
+];
+
+/// The file types of a `filters` attribute (trytond 8.2, Python
+/// `BinaryMixin.filters` „All Supported Types“): comma separated MIME
+/// types and extensions (`.png`). The file picker knows only extensions:
+/// known MIME types and `image/*` become theirs; any other MIME type or
+/// wildcard lets every file through (better than hiding allowed ones).
+/// Without filters every file.
+({FileType type, List<String>? extensions}) fileTypeOf(String? filters) {
+  const any = (type: FileType.any, extensions: null);
+  if (filters == null || filters.trim().isEmpty) return any;
+  final types = [
+    for (final t in filters.split(','))
+      if (t.trim().isNotEmpty) t.trim().toLowerCase()
+  ];
+  if (types.length == 1 && types.single == 'image/*') {
+    return (type: FileType.image, extensions: null);
+  }
+  final extensions = <String>{};
+  for (final t in types) {
+    if (t.startsWith('.')) {
+      extensions.add(t.substring(1));
+    } else if (t == 'image/*') {
+      extensions.addAll(_imageExtensions);
+    } else if (_mimeExtensions[t] case final known?) {
+      extensions.addAll(known);
+    } else {
+      return any;
+    }
+  }
+  return extensions.isEmpty
+      ? any
+      : (type: FileType.custom, extensions: extensions.toList());
+}
+
 /// File operations of the client (Python `common.file_open` /
 /// `file_write`, SAO downloads): choosing, saving, opening, sharing and
 /// printing. [instance] is replaced in tests.
@@ -20,13 +101,34 @@ class FileActions {
   bool get desktop =>
       !kIsWeb && (Platform.isMacOS || Platform.isWindows || Platform.isLinux);
 
-  /// Chooses files ([multiple]; [images] only images); empty when
-  /// cancelled.
-  Future<List<PickedFile>> pick({bool multiple = false, bool images = false}) async {
-    final type = images ? FileType.image : FileType.any;
+  /// iOS and Android: photos come from the photo library / gallery.
+  bool get mobile => !kIsWeb && (Platform.isIOS || Platform.isAndroid);
+
+  /// Chooses files ([multiple]; [filters] the types of a `filters`
+  /// attribute, see [fileTypeOf]); empty when cancelled. [images] without
+  /// [filters]: a photo – on iOS/Android from the photo library (iOS hands
+  /// out a compatible representation, i.e. JPEG instead of HEIC), elsewhere
+  /// by the extensions of [imageDefaultFilters]. With [filters] the Files
+  /// picker also on mobile platforms (the field's own types).
+  Future<List<PickedFile>> pick(
+      {bool multiple = false, bool images = false, String? filters}) async {
+    final photos = images && filters == null && mobile;
+    final (:type, :extensions) = photos
+        ? (type: FileType.image, extensions: null)
+        : fileTypeOf(filters ?? (images ? imageDefaultFilters : null));
+    final darwin = photos
+        ? const DarwinOptions(
+            assetRepresentationMode: DarwinAssetRepresentationMode.compatible)
+        : const DarwinOptions();
     final files = multiple
-        ? await FilePicker.pickFiles(type: type)
-        : [?await FilePicker.pickFile(type: type)];
+        ? await FilePicker.pickFiles(
+            type: type, allowedExtensions: extensions, darwinOptions: darwin)
+        : [
+            ?await FilePicker.pickFile(
+                type: type,
+                allowedExtensions: extensions,
+                darwinOptions: darwin)
+          ];
     return [
       for (final f in files) (name: f.name, bytes: await f.xFile.readAsBytes())
     ];

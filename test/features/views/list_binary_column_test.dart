@@ -18,11 +18,18 @@ class _FakeFiles extends FileActions {
   final written = <(String, List<int>)>[];
   final opened = <String>[];
 
+  /// The `filters` of each pick.
+  final filters = <String?>[];
+
   @override
   Future<List<PickedFile>> pick({
     bool multiple = false,
     bool images = false,
-  }) async => picks;
+    String? filters,
+  }) async {
+    this.filters.add(filters);
+    return picks;
+  }
 
   @override
   Future<bool> save(String name, Uint8List bytes) async {
@@ -65,7 +72,8 @@ void main() {
               'view_id': 10,
               'arch':
                   '<tree${editable ? ' editable="1"' : ''}>'
-                  '<field name="name"/><field name="message"/>'
+                  '<field name="name"/>'
+                  '<field name="message" filters=".xml,application/pdf"/>'
                   '<field name="doc"/></tree>',
               'fields': {
                 'name': {'type': 'char', 'string': 'Name'},
@@ -250,6 +258,8 @@ void main() {
     ];
     await tester.tap(key('binary-select-2-message#0'));
     await pumpFrames(tester, 5);
+    expect(files.filters.single, '.xml,application/pdf',
+        reason: 'M8: the column\'s filters (Python 8.2 _BinarySelect)');
     expect(tester.widget<Text>(key('binary-size-2-message#0')).data, '4B');
     expect(key('binary-save-2-message#0'), findsOneWidget);
     expect(
