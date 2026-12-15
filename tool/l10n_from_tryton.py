@@ -127,6 +127,12 @@ def parse_po(path, template=False):
         if msgid and (template or msgstr and not fuzzy) \
                 and 'msgctxt' not in entry:
             result[msgid] = msgstr
+        # the plural (msgid_plural → msgstr[1]): our texts with a count
+        plural = entry.get('msgid_plural')
+        msgstr = entry.get('msgstr[1]')
+        if plural and (template or msgstr and not fuzzy) \
+                and 'msgctxt' not in entry:
+            result[plural] = msgstr
 
     with open(path, encoding='utf-8') as f:
         for line in f:
@@ -154,7 +160,7 @@ def parse_po(path, template=False):
 SHORTCUT = re.compile(r'\s*<[^<>]+>\s*$')  # " <Del>", " <F2>"
 SHORTCUT_ANY = re.compile(r'\s*<[\w+]{1,8}>')  # <Del>, <Supr>, <F2>, <Ins>
 QUOTES = '„“”"\'«»‚‘’'
-PLACEHOLDER_PO = re.compile(r'%\((\w+)\)s|%[sd]')
+PLACEHOLDER_PO = re.compile(r'%\((\w+)\)[sd]|%[sd]')
 PLACEHOLDER_ARB = re.compile(r'\{(\w+)\}')
 
 
@@ -176,9 +182,12 @@ def convert(translation, english, ours):
     if not SHORTCUT.search(english):
         text = SHORTCUT_ANY.sub('', text)
     text = text.strip()
-    # the first letter like the English text („filters“ → „Filters“)
+    # the first letter like the English text, in both directions
+    # („filters“ → „Filters“; our „▾ more“ keeps „mehr“ for Tryton's „More“)
     if text and english[:1].isupper() and text[0].islower():
         text = text[0].upper() + text[1:]
+    elif text and english[:1].islower() and text[0].isupper():
+        text = text[0].lower() + text[1:]
     if not english.rstrip().endswith(':'):
         text = re.sub(r'\s*:$', '', text)
     # placeholders by position: %s / %(name)s → {name} of our English

@@ -67,8 +67,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get deleteRecords => 'Records verwijderen';
 
   @override
-  String get reallyDeleteRecords =>
-      'Weet u zeker dat u deze records wilt verwijderen?';
+  String reallyDeleteRecords(int count) {
+    return 'Weet u zeker dat u deze $count records wilt verwijderen?';
+  }
 
   @override
   String get noRecordsFound => 'Geen records gevonden.';
@@ -1202,7 +1203,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get updateDownload => 'Downloaden';
+  String get updateDownload => 'Download';
 
   @override
   String get updateCheckFailed => 'Kan niet controleren op updates';

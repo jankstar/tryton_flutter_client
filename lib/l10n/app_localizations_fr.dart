@@ -67,8 +67,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteRecords => 'Supprimer les enregistrements';
 
   @override
-  String get reallyDeleteRecords =>
-      'Êtes-vous sûr de vouloir supprimer ces enregistrements ?';
+  String reallyDeleteRecords(int count) {
+    return 'Êtes-vous sûr de vouloir supprimer ces $count enregistrements ?';
+  }
 
   @override
   String get noRecordsFound => 'Aucun enregistrement trouvé.';
@@ -123,7 +124,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reallyDelete =>
-      'Êtes-vous sûr de vouloir supprimer cet enregistrement ?';
+      'Êtes-vous sûr de vouloir supprimer cet enregistrement ?';
 
   @override
   String get add => 'Ajouter';
@@ -263,7 +264,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fieldNotSupported => 'Pas encore pris en charge';
 
   @override
-  String get ok => 'Valider';
+  String get ok => 'OK';
 
   @override
   String get alwaysIgnore => 'Toujours ignorer';

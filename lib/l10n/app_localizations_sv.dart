@@ -67,8 +67,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get deleteRecords => 'Ta bort poster';
 
   @override
-  String get reallyDeleteRecords =>
-      'Är du säker på att du vill ta bort dessa poster?';
+  String reallyDeleteRecords(int count) {
+    return 'Är du säker på att du vill ta bort dessa $count poster?';
+  }
 
   @override
   String get noRecordsFound => 'Inga poster hittades.';

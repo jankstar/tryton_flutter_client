@@ -67,7 +67,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get deleteRecords => 'Usuń rekordy';
 
   @override
-  String get reallyDeleteRecords => 'Czy na pewno usunąć wybrane rekordy?';
+  String reallyDeleteRecords(int count) {
+    return 'Czy na pewno usunąć wybrane rekordy ($count)?';
+  }
 
   @override
   String get noRecordsFound => 'Nie znaleziono rekordów.';

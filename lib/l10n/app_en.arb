@@ -77,9 +77,12 @@
   "@deleteRecords": {
     "description": "Dialog title for multi-record deletion"
   },
-  "reallyDeleteRecords": "Are you sure to remove those records?",
+  "reallyDeleteRecords": "Are you sure you want to delete these {count} records?",
   "@reallyDeleteRecords": {
-    "description": "Confirmation message for deleting several records"
+    "description": "Confirmation message for deleting several records",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
   },
   "noRecordsFound": "No records found.",
   "@noRecordsFound": {
@@ -149,7 +152,7 @@
   "@deleteRecord": {
     "description": "Confirmation dialog title for deleting a single record"
   },
-  "reallyDelete": "Are you sure to remove this record?",
+  "reallyDelete": "Are you sure you want to delete this record?",
   "@reallyDelete": {
     "description": "Confirmation dialog body for deleting a record"
   },

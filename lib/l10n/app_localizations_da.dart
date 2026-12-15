@@ -67,8 +67,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get deleteRecords => 'Slet poster';
 
   @override
-  String get reallyDeleteRecords =>
-      'Er du sikker på, at du vil fjerne disse poster?';
+  String reallyDeleteRecords(int count) {
+    return 'Er du sikker på, at du vil slette disse $count poster?';
+  }
 
   @override
   String get noRecordsFound => 'Ingen poster fundet.';
@@ -122,7 +123,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get deleteRecord => 'Slet post';
 
   @override
-  String get reallyDelete => 'Er du sikker på, at du vil fjerne denne post?';
+  String get reallyDelete => 'Er du sikker på, at du vil slette denne post?';
 
   @override
   String get add => 'Tilføj';

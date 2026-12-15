@@ -67,7 +67,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deleteRecords => 'Poista tietueet';
 
   @override
-  String get reallyDeleteRecords => 'Haluatko varmasti poistaa nämä tietueet?';
+  String reallyDeleteRecords(int count) {
+    return 'Haluatko varmasti poistaa nämä $count tietuetta?';
+  }
 
   @override
   String get noRecordsFound => 'Tietueita ei löydy.';

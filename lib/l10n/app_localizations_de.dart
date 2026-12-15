@@ -67,8 +67,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deleteRecords => 'Datensätze löschen';
 
   @override
-  String get reallyDeleteRecords =>
-      'Möchten Sie diese Datensätze wirklich löschen?';
+  String reallyDeleteRecords(int count) {
+    return 'Möchten Sie diese $count Datensätze wirklich löschen?';
+  }
 
   @override
   String get noRecordsFound => 'Keine Datensätze gefunden.';

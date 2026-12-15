@@ -228,8 +228,8 @@ abstract class AppLocalizations {
   /// Confirmation message for deleting several records
   ///
   /// In en, this message translates to:
-  /// **'Are you sure to remove those records?'**
-  String get reallyDeleteRecords;
+  /// **'Are you sure you want to delete these {count} records?'**
+  String reallyDeleteRecords(int count);
 
   /// Shown when a list view returns no results
   ///
@@ -336,7 +336,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog body for deleting a record
   ///
   /// In en, this message translates to:
-  /// **'Are you sure to remove this record?'**
+  /// **'Are you sure you want to delete this record?'**
   String get reallyDelete;
 
   /// Button label to add a row in an inline tree widget

@@ -77,7 +77,7 @@
   "@deleteRecords": {
     "description": "Dialog title for multi-record deletion"
   },
-  "reallyDeleteRecords": "Er du sikker på, at du vil fjerne disse poster?",
+  "reallyDeleteRecords": "Er du sikker på, at du vil slette disse {count} poster?",
   "@reallyDeleteRecords": {
     "description": "Confirmation message for deleting multiple records",
     "placeholders": {
@@ -154,7 +154,7 @@
   "@deleteRecord": {
     "description": "Confirmation dialog title for deleting a single record"
   },
-  "reallyDelete": "Er du sikker på, at du vil fjerne denne post?",
+  "reallyDelete": "Er du sikker på, at du vil slette denne post?",
   "@reallyDelete": {
     "description": "Confirmation dialog body for deleting a record"
   },

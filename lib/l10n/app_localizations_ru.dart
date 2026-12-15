@@ -67,8 +67,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deleteRecords => 'Удалить записи';
 
   @override
-  String get reallyDeleteRecords =>
-      'Вы уверены, что хотите удалить эти записи?';
+  String reallyDeleteRecords(int count) {
+    return 'Вы уверены, что хотите удалить выбранные записи ($count)?';
+  }
 
   @override
   String get noRecordsFound => 'Записи не найдены.';

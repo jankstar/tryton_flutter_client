@@ -67,8 +67,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteRecords => 'Eliminar registros';
 
   @override
-  String get reallyDeleteRecords =>
-      '¿Está seguro que quiere eliminar estos registros?';
+  String reallyDeleteRecords(int count) {
+    return '¿Está seguro que quiere eliminar estos $count registros?';
+  }
 
   @override
   String get noRecordsFound => 'No se encontraron registros.';

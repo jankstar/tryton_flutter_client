@@ -77,7 +77,7 @@
   "@deleteRecords": {
     "description": "Dialog title for multi-record deletion"
   },
-  "reallyDeleteRecords": "Você tem certeza que deseja apagar estes registros?",
+  "reallyDeleteRecords": "Você tem certeza que deseja apagar estes {count} registros?",
   "@reallyDeleteRecords": {
     "description": "Confirmation message for deleting multiple records",
     "placeholders": {
@@ -618,7 +618,7 @@
   "updateCheckNow": "Verificar agora",
   "updateNone": "Nenhuma atualização disponível",
   "updateAvailable": "Nova versão {version} disponível",
-  "updateDownload": "Transferir",
+  "updateDownload": "Baixar",
   "updateCheckFailed": "Não foi possível procurar atualizações",
   "textMore": "mais",
   "enlarge": "Ampliar"

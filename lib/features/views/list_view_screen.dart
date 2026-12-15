@@ -557,12 +557,11 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
     final screen = _screen;
     if (screen.selectedRecords.isEmpty) return;
     final l = context.l10n;
-    // Python `Form.sig_remove`: one record or several
+    // Python 8.2 `Form.sig_remove`: one record or several with their count
+    final size = screen.selectedRecords.length;
     final confirmed = await showSur(
         context,
-        screen.selectedRecords.length == 1
-            ? l.reallyDelete
-            : l.reallyDeleteRecords,
+        size == 1 ? l.reallyDelete : l.reallyDeleteRecords(size),
         title: l.deleteRecords, okLabel: l.delete, destructive: true);
     if (confirmed != true || !mounted) return;
     await _run(() async {

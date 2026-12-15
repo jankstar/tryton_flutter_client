@@ -67,8 +67,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteRecords => 'Eliminar registos';
 
   @override
-  String get reallyDeleteRecords =>
-      'Você tem certeza que deseja apagar estes registros?';
+  String reallyDeleteRecords(int count) {
+    return 'Você tem certeza que deseja apagar estes $count registros?';
+  }
 
   @override
   String get noRecordsFound => 'Nenhum registo encontrado.';
@@ -1200,7 +1201,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get updateDownload => 'Transferir';
+  String get updateDownload => 'Baixar';
 
   @override
   String get updateCheckFailed => 'Não foi possível procurar atualizações';

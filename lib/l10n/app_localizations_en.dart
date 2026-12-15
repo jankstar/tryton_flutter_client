@@ -67,7 +67,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteRecords => 'Delete records';
 
   @override
-  String get reallyDeleteRecords => 'Are you sure to remove those records?';
+  String reallyDeleteRecords(int count) {
+    return 'Are you sure you want to delete these $count records?';
+  }
 
   @override
   String get noRecordsFound => 'No records found.';
@@ -121,7 +123,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteRecord => 'Delete record';
 
   @override
-  String get reallyDelete => 'Are you sure to remove this record?';
+  String get reallyDelete => 'Are you sure you want to delete this record?';
 
   @override
   String get add => 'Add';

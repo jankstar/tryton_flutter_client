@@ -130,6 +130,38 @@ void main() {
         reason: 'the position in the toolbar (SAO)');
   });
 
+  testWidgets('M13: the delete question names the record count (Python 8.2)',
+      (tester) async {
+    final rpc = server();
+    rpc.handlers['model.test.party.delete'] = (_) => null;
+    await pumpScreen(tester, rpc, const ScreenAttributes('test.party'),
+        settle: false);
+    Future<void> delete() async {
+      await tester.tap(find.byKey(const ValueKey('record-title')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('record-menu-delete')));
+      await pumpFrames(tester);
+    }
+
+    await tester.tap(find.byKey(const ValueKey('check-1')));
+    await tester.tap(find.byKey(const ValueKey('check-2')));
+    await pumpFrames(tester);
+    await delete();
+    expect(find.text('Are you sure you want to delete these 2 records?'),
+        findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('dialog-cancel')));
+    await pumpFrames(tester);
+
+    await tester.tap(find.byKey(const ValueKey('check-1')));
+    await pumpFrames(tester);
+    await delete();
+    expect(find.text('Are you sure you want to delete this record?'),
+        findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('dialog-cancel')));
+    await pumpFrames(tester);
+    expect(rpc.named('model.test.party.delete'), isEmpty);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('form: duplicate, delete and a button with a client action',
       (tester) async {
     final rpc = server();

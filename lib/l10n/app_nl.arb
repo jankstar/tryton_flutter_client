@@ -77,7 +77,7 @@
   "@deleteRecords": {
     "description": "Dialog title for multi-record deletion"
   },
-  "reallyDeleteRecords": "Weet u zeker dat u deze records wilt verwijderen?",
+  "reallyDeleteRecords": "Weet u zeker dat u deze {count} records wilt verwijderen?",
   "@reallyDeleteRecords": {
     "description": "Confirmation message for deleting multiple records",
     "placeholders": {
@@ -618,7 +618,7 @@
   "updateCheckNow": "Nu controleren",
   "updateNone": "Geen update beschikbaar",
   "updateAvailable": "Nieuwe versie {version} beschikbaar",
-  "updateDownload": "Downloaden",
+  "updateDownload": "Download",
   "updateCheckFailed": "Kan niet controleren op updates",
   "textMore": "meer",
   "enlarge": "Vergroten"
