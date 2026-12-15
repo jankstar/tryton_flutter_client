@@ -498,8 +498,27 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String attachmentCount(Object count) {
-    return 'Liite ($count)';
+  String attachmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Liitteet ($count)',
+      one: 'Liite ($count)',
+      zero: 'Liite ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noteCount(int unread, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Muistiinpanot ($unread/$total)',
+      one: 'Muistiinpano ($unread/$total)',
+      zero: 'Muistiinpano ($unread/$total)',
+    );
+    return '$_temp0';
   }
 
   @override

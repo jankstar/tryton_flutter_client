@@ -648,10 +648,19 @@
       "name": {}
     }
   },
-  "attachmentCount": "Attachment ({count})",
+  "attachmentCount": "{count, plural, =0{Attachment ({count})} =1{Attachment ({count})} other{Attachments ({count})}}",
   "@attachmentCount": {
+    "description": "Tooltip of the attachment button (Python 8.2 ngettext, 0 takes the singular)",
     "placeholders": {
-      "count": {}
+      "count": {"type": "int"}
+    }
+  },
+  "noteCount": "{total, plural, =0{Note ({unread}/{total})} =1{Note ({unread}/{total})} other{Notes ({unread}/{total})}}",
+  "@noteCount": {
+    "description": "Tooltip of the notes button: unread/total (Python 8.2 ngettext by total, 0 takes the singular)",
+    "placeholders": {
+      "unread": {"type": "int"},
+      "total": {"type": "int"}
     }
   },
   "addFiles": "Add...",

@@ -480,7 +480,8 @@ class NoteIconButton extends StatelessWidget {
       children: [
         IconButton(
           icon: const Icon(Icons.sticky_note_2_outlined),
-          tooltip: context.l10n.note,
+          // Python 8.2 `Form.update_resources`: „Note(s) (unread/total)“
+          tooltip: context.l10n.noteCount(unread, total),
           onPressed: onPressed,
         ),
         if (total > 0)

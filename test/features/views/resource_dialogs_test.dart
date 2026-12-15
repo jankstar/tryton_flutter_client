@@ -227,7 +227,9 @@ void main() {
       'model.ir.note.view_toolbar_get': (_) => <String, dynamic>{},
     });
     await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
-    await tester.tap(find.byTooltip('Note'));
+    // M14: „Note(s) (unread/total)“, „Attachment(s) (n)“ (Python 8.2)
+    expect(find.byTooltip('Attachments (2)'), findsOneWidget);
+    await tester.tap(find.byTooltip('Note (1/1)'));
     await pumpFrames(tester);
     expect(find.byKey(const ValueKey('notes-dialog')), findsOneWidget);
     expect(find.text('N5'), findsOneWidget);
@@ -262,7 +264,7 @@ void main() {
       'model.ir.note.resources': (_) => <String, dynamic>{},
     });
     await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
-    await tester.tap(find.byTooltip('Note'));
+    await tester.tap(find.byTooltip('Note (1/1)'));
     await pumpFrames(tester);
     final dialog = find.byKey(const ValueKey('notes-dialog'));
     Finder inDialog(Finder f) => find.descendant(of: dialog, matching: f);

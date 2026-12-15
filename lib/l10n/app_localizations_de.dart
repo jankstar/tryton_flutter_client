@@ -499,8 +499,27 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String attachmentCount(Object count) {
-    return 'Anhang ($count)';
+  String attachmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Anhänge ($count)',
+      one: 'Anhang ($count)',
+      zero: 'Anhang ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noteCount(int unread, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Notizen ($unread/$total)',
+      one: 'Notiz ($unread/$total)',
+      zero: 'Notiz ($unread/$total)',
+    );
+    return '$_temp0';
   }
 
   @override

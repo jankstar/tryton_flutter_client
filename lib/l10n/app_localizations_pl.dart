@@ -498,8 +498,31 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String attachmentCount(Object count) {
-    return 'Załącznik ($count)';
+  String attachmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Załączniki ($count)',
+      many: 'Załączników ($count)',
+      few: 'Załączniki ($count)',
+      one: 'Załącznik ($count)',
+      zero: 'Załącznik ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String noteCount(int unread, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Notatki ($unread/$total)',
+      many: 'Notatek ($unread/$total)',
+      few: 'Notatki ($unread/$total)',
+      one: 'Notatka ($unread/$total)',
+      zero: 'Notatka ($unread/$total)',
+    );
+    return '$_temp0';
   }
 
   @override

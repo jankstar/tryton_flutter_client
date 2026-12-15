@@ -1005,11 +1005,17 @@ abstract class AppLocalizations {
   /// **'Logs ({name})'**
   String logsOf(Object name);
 
-  /// No description provided for @attachmentCount.
+  /// Tooltip of the attachment button (Python 8.2 ngettext, 0 takes the singular)
   ///
   /// In en, this message translates to:
-  /// **'Attachment ({count})'**
-  String attachmentCount(Object count);
+  /// **'{count, plural, =0{Attachment ({count})} =1{Attachment ({count})} other{Attachments ({count})}}'**
+  String attachmentCount(int count);
+
+  /// Tooltip of the notes button: unread/total (Python 8.2 ngettext by total, 0 takes the singular)
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =0{Note ({unread}/{total})} =1{Note ({unread}/{total})} other{Notes ({unread}/{total})}}'**
+  String noteCount(int unread, int total);
 
   /// No description provided for @addFiles.
   ///
