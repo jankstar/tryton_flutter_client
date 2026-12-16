@@ -88,6 +88,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Waits until [done]: images are decoded outside the fake clock, how
+  /// long depends on the machine (slow on CI) – no fixed delays.
+  Future<void> waitUntil(
+      WidgetTester tester, bool Function() done, String what) async {
+    final watch = Stopwatch()..start();
+    while (!done()) {
+      if (watch.elapsed > const Duration(seconds: 30)) {
+        fail('Timeout: $what');
+      }
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
   testWidgets('binary: size and filename, Save As reads the content, '
       'Clear, Select sets data and filename', (tester) async {
     final rpc = server(
@@ -214,20 +229,20 @@ void main() {
     await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
     files.picks = [(name: 'IMG_0001.HEIC', bytes: heic)];
     for (final name in ['photo', 'raw']) {
-      // the platform decodes the HEIC outside the fake clock
-      await tester.runAsync(() async {
-        await tester.tap(find.byKey(ValueKey('binary-select-$name')));
-        await Future<void>.delayed(const Duration(milliseconds: 300));
-      });
-      await tester.pumpAndSettle();
+      await tester.runAsync(
+          () => tester.tap(find.byKey(ValueKey('binary-select-$name'))));
+      await waitUntil(
+          tester,
+          () =>
+              find.byKey(ValueKey('binary-clear-$name')).evaluate().isNotEmpty ||
+              find.byKey(const ValueKey('dialog-ok')).evaluate().isNotEmpty,
+          '$name selected');
+      expect(find.textContaining('cannot be converted to JPEG'), findsNothing,
+          reason: 'this macOS decodes HEIC');
     }
     await tester.tap(find.byIcon(Icons.save));
-    // the previews decode outside the fake clock
-    for (var i = 0; i < 5 && rpc.named('model.test.form.write').isEmpty; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    }
+    await waitUntil(tester,
+        () => rpc.named('model.test.form.write').isNotEmpty, 'saved');
     final values = rpc.named('model.test.form.write').single.params[1] as Map;
     expect((values['photo'] as TrytonBytes).bytes.sublist(0, 3),
         [0xFF, 0xD8, 0xFF], reason: 'JPEG');
@@ -241,10 +256,12 @@ void main() {
         const {});
     await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
     files.picks = [(name: 'broken.heic', bytes: Uint8List.fromList([1, 2]))];
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('binary-select-photo')));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
+    await tester.runAsync(
+        () => tester.tap(find.byKey(const ValueKey('binary-select-photo'))));
+    await waitUntil(
+        tester,
+        () => find.byKey(const ValueKey('dialog-ok')).evaluate().isNotEmpty,
+        'message shown');
     await tester.pumpAndSettle();
     expect(find.textContaining('cannot be converted to JPEG'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('dialog-ok')));
