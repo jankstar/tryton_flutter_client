@@ -30,7 +30,7 @@ import 'package:tryton_flutter_client/shared/utils/file_actions.dart';
 /// only with `TRYTON_WRITE_TEST=1` (prefix CLAUDE-TEST, removed again).
 ///
 ///     TRYTON_PASSWORD=… [TRYTON_WRITE_TEST=1] flutter test --run-skipped -t integration
-const _server = 'http://127.0.0.1:8000';
+const _server = 'http://localhost:8000';
 const _database = 'tryton';
 
 class _NoStore implements SessionStore {

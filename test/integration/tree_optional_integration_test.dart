@@ -30,7 +30,7 @@ void main() {
       return;
     }
     HttpOverrides.global = null;
-    final rpc = RpcClient(baseUrl: 'http://127.0.0.1:8000/');
+    final rpc = RpcClient(baseUrl: 'http://localhost:8000/');
     final version = await rpc.serverVersion();
     expect(version.split('.').take(2).join('.'), '8.2',
         reason: 'the test server must run the series of this branch');

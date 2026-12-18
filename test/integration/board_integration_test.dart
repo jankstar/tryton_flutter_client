@@ -24,7 +24,7 @@ import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 /// `ir.ui.view.view_get` and a screen per `<action>`.
 ///
 ///     TRYTON_PASSWORD=… flutter test --run-skipped -t integration
-const _server = 'http://127.0.0.1:8000';
+const _server = 'http://localhost:8000';
 const _database = 'tryton';
 
 void main() {

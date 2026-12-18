@@ -11,7 +11,7 @@ import 'package:tryton_flutter_client/core/rpc/rpc_client.dart';
 /// on a fresh client channel stays open without message (long polling).
 ///
 ///     TRYTON_PASSWORD=… flutter test --run-skipped -t integration
-const _server = 'http://127.0.0.1:8000';
+const _server = 'http://localhost:8000';
 const _database = 'tryton';
 
 void main() {

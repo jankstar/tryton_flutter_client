@@ -29,11 +29,11 @@ ARB = os.path.join(ROOT, 'lib', 'l10n')
 # Read-only references per series (CLAUDE.md, "Reference Sources").
 REFERENCES = {
     '8.0': (
-        '/Users/jank/python/tryton/.venv80/lib/python3.13/site-packages/tryton',
-        '/Users/jank/python/sao_8.0'),
+        os.path.expanduser('~/python/tryton/.venv80/lib/python3.13/site-packages/tryton'),
+        os.path.expanduser('~/python/sao_8.0')),
     '8.2': (
-        '/Users/jank/python/tryton/.venv/lib/python3.13/site-packages/tryton',
-        '/Users/jank/python/sao_8.2.0'),
+        os.path.expanduser('~/python/tryton/.venv/lib/python3.13/site-packages/tryton'),
+        os.path.expanduser('~/python/sao_8.2.0')),
 }
 # The series of each branch (other branches: the series of pubspec.yaml).
 BRANCH_SERIES = {'8.0': '8.0', 'main': '8.2'}

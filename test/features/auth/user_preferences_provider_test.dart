@@ -30,8 +30,8 @@ void main() {
     prefs.state = null; // logout
     expect(container.read(userPreferencesProvider), isNull);
 
-    prefs.state = {'status_bar': 'Jan Kramer'};
-    expect(container.read(userPreferencesProvider)!.initials, 'JK');
+    prefs.state = {'status_bar': 'Ada Lovelace'};
+    expect(container.read(userPreferencesProvider)!.initials, 'AL');
     expect(container.read(userPreferencesProvider)!.avatarUrl, isNull);
   });
 

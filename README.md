@@ -106,7 +106,7 @@ flutter analyze
 flutter test                                   # unit and widget tests
 
 # integration tests against a test server
-# (http://127.0.0.1:8000, database "tryton", user "admin")
+# (http://localhost:8000, database "tryton", user "admin")
 TRYTON_PASSWORD=… flutter test --run-skipped -t integration
 ```
 

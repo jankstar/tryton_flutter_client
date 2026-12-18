@@ -21,7 +21,7 @@ void main() {
       return;
     }
     HttpOverrides.global = null;
-    const base = 'http://127.0.0.1:8000/';
+    const base = 'http://localhost:8000/';
     final rpc = RpcClient(baseUrl: base);
     final result = await rpc.call('tryton', 'common.db.login', [
       'admin',

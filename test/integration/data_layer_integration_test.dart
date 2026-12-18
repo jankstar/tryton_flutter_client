@@ -22,7 +22,7 @@ import 'package:tryton_flutter_client/shared/errors/error_handler.dart';
 /// a party `CLAUDE-TEST …` (with an address; a second one for the
 /// concurrency conflict), change and delete it, and remove leftovers with
 /// that prefix.
-const _server = 'http://127.0.0.1:8000';
+const _server = 'http://localhost:8000';
 const _database = 'tryton';
 const _prefix = 'CLAUDE-TEST';
 

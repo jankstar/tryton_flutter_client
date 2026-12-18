@@ -37,7 +37,7 @@ class UserPreferences {
     return i > 0 ? statusBar.substring(0, i) : statusBar;
   }
 
-  /// Initials for the avatar circle (e.g. "JK" for "Jan Kramer").
+  /// Initials for the avatar circle (e.g. "AL" for "Ada Lovelace").
   String get initials {
     final parts = name.trim().split(RegExp(r'\s+'));
     if (parts.length >= 2 && parts.first.isNotEmpty && parts.last.isNotEmpty) {

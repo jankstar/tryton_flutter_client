@@ -29,7 +29,7 @@ import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 ///
 /// Without `SCREENSHOT_DIR` the test does nothing. Real fonts (Roboto and
 /// the Material icons of the Flutter SDK) replace the test font.
-const _server = 'http://127.0.0.1:8000';
+const _server = 'http://localhost:8000';
 const _database = 'tryton';
 
 /// Forms to take: name, model, id (null: the list), context, size.
