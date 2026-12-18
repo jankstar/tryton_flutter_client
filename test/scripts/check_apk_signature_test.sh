@@ -82,31 +82,31 @@ run "debug key although the upload key is set: fails" 1 true \
   "ANDROID_KEYSTORE is set, but the APK is signed with the debug key"
 
 { header false 2
-  signer "Signer #1" "CN=Jan Kramer, O=jankstar, C=DE" "$D1"
+  signer "Signer #1" "CN=Example Signer, O=Example, C=DE" "$D1"
   signer "Signer #2" "CN=Second, O=jankstar, C=DE" "$D2"; } >"$WORK/out"
 run "upload key, two signers: both listed, no owner name" 0 true \
   "Signer #1" "Key:        upload key (owner not shown)" \
   "Signer #2" "SHA-256:    $D2" "Signer #1 certificate DN: (hidden)" \
-  "!Jan Kramer" "!CN=Second"
+  "!Example Signer" "!CN=Second"
 
 { header true
   signer "Signer (minSdkVersion=33, maxSdkVersion=2147483647)" "CN=Rotated, C=DE" "$D2"
-  signer "Signer (minSdkVersion=24, maxSdkVersion=32)" "CN=Jan Kramer, C=DE" "$D1"
+  signer "Signer (minSdkVersion=24, maxSdkVersion=32)" "CN=Example Signer, C=DE" "$D1"
   signer "Source Stamp Signer" "CN=Stamp, C=DE" "$D1"; } >"$WORK/out"
 run "v3.1 signer names and source stamp" 0 true \
   "Signer (minSdkVersion=33, maxSdkVersion=2147483647)" \
   "Signer (minSdkVersion=24, maxSdkVersion=32)" "Source Stamp Signer" \
-  "!CN=Rotated" "!Jan Kramer"
+  "!CN=Rotated" "!Example Signer"
 
-{ header; echo "Signer #1 certificate DN: CN=Jan Kramer, C=DE"; } >"$WORK/out"
-run "digest missing: fails" 1 false "DN or SHA-256 digest missing" "!Jan Kramer"
+{ header; echo "Signer #1 certificate DN: CN=Example Signer, C=DE"; } >"$WORK/out"
+run "digest missing: fails" 1 false "DN or SHA-256 digest missing" "!Example Signer"
 
 header >"$WORK/out"
 run "no signer printed: fails" 1 false "printed no signer certificate"
 
-{ header; signer "Signer #1" "CN=Jan Kramer, C=DE" "$D1"; } | sed 's/$/\r/' >"$WORK/out"
+{ header; signer "Signer #1" "CN=Example Signer, C=DE" "$D1"; } | sed 's/$/\r/' >"$WORK/out"
 run "CRLF line ends" 0 true "Key:        upload key (owner not shown)" \
-  "keytool:    $K1" "!Jan Kramer"
+  "keytool:    $K1" "!Example Signer"
 
 if [[ $fails -ne 0 ]]; then
   echo "$fails failed"

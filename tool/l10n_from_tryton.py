@@ -24,8 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARB = os.path.join(ROOT, 'lib', 'l10n')
 TRYTON = os.environ.get(
     'TRYTON_CLIENT_DIR',
-    '/Users/jank/python/tryton/.venv/lib/python3.13/site-packages/tryton')
-SAO = os.environ.get('SAO_DIR', '/Users/jank/python/sao')
+    os.path.expanduser('~/python/tryton/.venv/lib/python3.13/site-packages/tryton'))
+SAO = os.environ.get('SAO_DIR', os.path.expanduser('~/python/sao'))
 
 # Keys that keep our translation in every language: the same English text
 # means something else here (rangeTo: "To" of a date range, not the
