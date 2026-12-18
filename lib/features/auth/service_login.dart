@@ -13,24 +13,44 @@ import '../notifications/notifications.dart' show busServiceProvider;
 import 'auth_provider.dart';
 import 'login_errors.dart';
 
-// Login through an external login service on the desktop (spec T9,
-// Python `common.get_credentials`): the service opens in the system
-// browser, a local receiver takes the redirect, a dialog waits with
-// Cancel. iOS, Android and the web have no service login yet.
+// Login through an external login service (spec T9, Python
+// `common.get_credentials`): the service opens in a browser, a local
+// receiver takes the redirect, a dialog waits with Cancel. Desktop: the
+// system browser. iOS/iPadOS: Safari inside the app (SFSafariViewController)
+// – the app stays in the foreground, so its receiver on localhost keeps
+// running (Safari as its own app would suspend it); the view is closed
+// after the redirect. Android and the web have no service login yet.
 
-/// Login services are offered only on macOS, Windows and Linux.
+/// Login services are offered on macOS, Windows, Linux and iOS/iPadOS.
 bool get loginServicesSupported =>
     !kIsWeb &&
     const {
       TargetPlatform.macOS,
       TargetPlatform.windows,
       TargetPlatform.linux,
+      TargetPlatform.iOS,
     }.contains(defaultTargetPlatform);
 
-/// Opens a URL in the system browser; replaced in tests.
+/// The service opens inside the app (iOS: SFSafariViewController), not in
+/// the system browser.
+bool get _inAppBrowser => defaultTargetPlatform == TargetPlatform.iOS;
+
+/// Opens a URL in the browser (desktop: the system browser, iOS: Safari
+/// inside the app); replaced in tests.
 final browserOpenerProvider = Provider<Future<bool> Function(Uri)>(
-  (ref) =>
-      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+  (ref) => (uri) => launchUrl(uri,
+      mode: _inAppBrowser
+          ? LaunchMode.inAppBrowserView
+          : LaunchMode.externalApplication),
+);
+
+/// Closes the browser inside the app after the login (iOS; nothing on
+/// the desktop – the page of the redirect closes itself); replaced in
+/// tests.
+final browserCloserProvider = Provider<Future<void> Function()>(
+  (ref) => () async {
+    if (_inAppBrowser) await closeInAppWebView();
+  },
 );
 
 /// The time to wait for the redirect; replaced in tests.
@@ -98,6 +118,10 @@ Future<ServiceSession?> obtainServiceSession(
     if (e.failure == LoginServiceFailure.cancelled) return null;
     rethrow;
   } finally {
+    // also after a cancel or timeout: the login page must not stay open
+    try {
+      await ref.read(browserCloserProvider)();
+    } catch (_) {}
     if (dialogOpen) navigator.pop();
     await dialog;
   }

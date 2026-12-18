@@ -57,18 +57,25 @@ void main() {
     child: const TrytonFlutterClientApp(),
   );
 
-  testWidgets('desktop: a button per service', (tester) async {
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    expect(find.text('Sign in with Keycloak'), findsOneWidget);
-    expect(find.byKey(const ValueKey('login-service-0')), findsOneWidget);
-  }, variant: TargetPlatformVariant.desktop());
+  testWidgets(
+    'desktop and iOS: a button per service',
+    (tester) async {
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      expect(find.text('Sign in with Keycloak'), findsOneWidget);
+      expect(find.byKey(const ValueKey('login-service-0')), findsOneWidget);
+    },
+    variant: TargetPlatformVariant({
+      ...TargetPlatformVariant.desktop().values,
+      TargetPlatform.iOS,
+    }),
+  );
 
-  testWidgets('mobile: no service buttons', (tester) async {
+  testWidgets('Android: no service buttons (not yet)', (tester) async {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     expect(find.text('Sign in with Keycloak'), findsNothing);
-  }, variant: TargetPlatformVariant.mobile());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('no services: no buttons', (tester) async {
     await tester.pumpWidget(
@@ -155,56 +162,61 @@ void main() {
     return container;
   }
 
-  testWidgets('401 of a service session: renewed through the service', (
-    tester,
-  ) async {
-    final opened = <Uri>[];
-    final container = await serviceSession(tester, [
-      browserOpenerProvider.overrideWithValue(
-        browser(
-          (next) => {
-            'database': 'tryton',
-            'login': 'jan',
-            'user_id': '7',
-            'session': 'new-token',
-          },
-          opened,
+  testWidgets(
+    '401 of a service session: renewed through the service',
+    (tester) async {
+      final opened = <Uri>[];
+      var closed = 0;
+      final container = await serviceSession(tester, [
+        browserCloserProvider.overrideWithValue(() async => closed++),
+        browserOpenerProvider.overrideWithValue(
+          browser(
+            (next) => {
+              'database': 'tryton',
+              'login': 'jan',
+              'user_id': '7',
+              'session': 'new-token',
+            },
+            opened,
+          ),
         ),
-      ),
-    ]);
+      ]);
 
-    Object? error;
-    var done = false;
-    ReAuthService.requestReAuth().then(
-      (_) {
-        done = true;
-      },
-      onError: (Object e) {
-        error = e;
-        done = true;
-      },
-    );
-    await waitUntil(tester, () => done, 'renewal');
-    await tester.pumpAndSettle();
+      Object? error;
+      var done = false;
+      ReAuthService.requestReAuth().then(
+        (_) {
+          done = true;
+        },
+        onError: (Object e) {
+          error = e;
+          done = true;
+        },
+      );
+      await waitUntil(tester, () => done, 'renewal');
+      await tester.pumpAndSettle();
 
-    expect(error, isNull);
-    expect(
-      find.byType(ReLoginDialog),
-      findsNothing,
-      reason: 'no password dialog for a service session',
-    );
-    expect(find.byKey(const ValueKey('login-service-wait')), findsNothing);
-    final url = opened.single;
-    expect(url.path, '/tryton${keycloak.url}');
-    expect(url.queryParameters['renew'], '7');
-    expect(
-      Uri.parse(url.queryParameters['next']!).queryParameters['renew'],
-      '7',
-    );
-    final rpc = container.read(rpcClientProvider);
-    expect(rpc.auth!.token, 'new-token');
-    expect(container.read(sessionProvider).loginService, keycloak.url);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+      expect(error, isNull);
+      expect(
+        find.byType(ReLoginDialog),
+        findsNothing,
+        reason: 'no password dialog for a service session',
+      );
+      expect(find.byKey(const ValueKey('login-service-wait')), findsNothing);
+      final url = opened.single;
+      expect(url.path, '/tryton${keycloak.url}');
+      expect(url.queryParameters['renew'], '7');
+      expect(
+        Uri.parse(url.queryParameters['next']!).queryParameters['renew'],
+        '7',
+      );
+      final rpc = container.read(rpcClientProvider);
+      expect(rpc.auth!.token, 'new-token');
+      expect(container.read(sessionProvider).loginService, keycloak.url);
+      expect(closed, 1, reason: 'the login page is closed (iOS: in the app)');
+    },
+    variant: TargetPlatformVariant({TargetPlatform.macOS, TargetPlatform.iOS}),
+  );
 
   testWidgets('401 of a service session: another user is refused', (
     tester,
@@ -246,35 +258,40 @@ void main() {
     expect(container.read(rpcClientProvider).auth!.token, 'old-token');
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  testWidgets('401 of a service session: Cancel in the wait dialog', (
-    tester,
-  ) async {
-    await serviceSession(tester, [
-      browserOpenerProvider.overrideWithValue((_) async => true),
-    ]);
-    Object? error;
-    var done = false;
-    ReAuthService.requestReAuth().then(
-      (_) {
-        done = true;
-      },
-      onError: (Object e) {
-        error = e;
-        done = true;
-      },
-    );
-    await waitUntil(
-      tester,
-      () => find
-          .byKey(const ValueKey('login-service-wait'))
-          .evaluate()
-          .isNotEmpty,
-      'wait dialog',
-    );
-    await tester.tap(find.byKey(const ValueKey('login-service-cancel')));
-    await waitUntil(tester, () => done, 'cancelled');
-    await tester.pumpAndSettle();
-    expect(error, isNotNull);
-    expect(find.byKey(const ValueKey('login-service-wait')), findsNothing);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  testWidgets(
+    '401 of a service session: Cancel in the wait dialog',
+    (tester) async {
+      var closed = 0;
+      await serviceSession(tester, [
+        browserOpenerProvider.overrideWithValue((_) async => true),
+        browserCloserProvider.overrideWithValue(() async => closed++),
+      ]);
+      Object? error;
+      var done = false;
+      ReAuthService.requestReAuth().then(
+        (_) {
+          done = true;
+        },
+        onError: (Object e) {
+          error = e;
+          done = true;
+        },
+      );
+      await waitUntil(
+        tester,
+        () => find
+            .byKey(const ValueKey('login-service-wait'))
+            .evaluate()
+            .isNotEmpty,
+        'wait dialog',
+      );
+      await tester.tap(find.byKey(const ValueKey('login-service-cancel')));
+      await waitUntil(tester, () => done, 'cancelled');
+      await tester.pumpAndSettle();
+      expect(error, isNotNull);
+      expect(find.byKey(const ValueKey('login-service-wait')), findsNothing);
+      expect(closed, 1, reason: 'the login page closes on Cancel too');
+    },
+    variant: TargetPlatformVariant({TargetPlatform.macOS, TargetPlatform.iOS}),
+  );
 }
