@@ -9,6 +9,8 @@ import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
 /// Profile editor (spec 3.1, Python `DBListEditor`).
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   const standard = ConnectionProfile(
       name: 'Standard',
       serverUrl: 'http://srv:8000',
@@ -105,7 +107,7 @@ void main() {
     expect(find.text('Could not connect to the server.'), findsOneWidget);
   });
 
-  testWidgets('desktop: global port of the login service redirect (T9)',
+  testWidgets('global port of the login service redirect (T9)',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     ({List<ConnectionProfile> profiles, String? selected})? answer;
@@ -126,8 +128,9 @@ void main() {
     expect(await loadLoginServicePort(), 8123);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  testWidgets('mobile: no port field', (tester) async {
+  testWidgets('no login services on the platform: no port field',
+      (tester) async {
     await open(tester, (_) {});
     expect(find.byKey(const ValueKey('profile-service-port')), findsNothing);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.fuchsia));
 }

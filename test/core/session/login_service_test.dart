@@ -237,6 +237,8 @@ void main() {
         final answer = await redirect(receiver.port, query(_params));
         expect(answer, startsWith('HTTP/1.1 200'));
         expect(answer, contains('window.close()'));
+      expect(answer, contains('return to the app'),
+          reason: 'Android: a Custom Tab cannot be closed by the page');
         final session = await receiver.result;
         expect(
           (session.login, session.userId, session.token),

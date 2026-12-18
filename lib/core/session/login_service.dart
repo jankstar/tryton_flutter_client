@@ -445,6 +445,7 @@ class LoginServiceReceiver {
     </head>
     <body>
         <p>The authentication flow has completed.</p>
+        <p>You can close this window and return to the app.</p>
     </body>
 </html>''';
 

@@ -68,14 +68,15 @@ void main() {
     variant: TargetPlatformVariant({
       ...TargetPlatformVariant.desktop().values,
       TargetPlatform.iOS,
+      TargetPlatform.android,
     }),
   );
 
-  testWidgets('Android: no service buttons (not yet)', (tester) async {
+  testWidgets('other platforms: no service buttons', (tester) async {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     expect(find.text('Sign in with Keycloak'), findsNothing);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.fuchsia));
 
   testWidgets('no services: no buttons', (tester) async {
     await tester.pumpWidget(
@@ -215,7 +216,11 @@ void main() {
       expect(container.read(sessionProvider).loginService, keycloak.url);
       expect(closed, 1, reason: 'the login page is closed (iOS: in the app)');
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS, TargetPlatform.iOS}),
+    variant: TargetPlatformVariant({
+      TargetPlatform.macOS,
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
   );
 
   testWidgets('401 of a service session: another user is refused', (
@@ -292,6 +297,10 @@ void main() {
       expect(find.byKey(const ValueKey('login-service-wait')), findsNothing);
       expect(closed, 1, reason: 'the login page closes on Cancel too');
     },
-    variant: TargetPlatformVariant({TargetPlatform.macOS, TargetPlatform.iOS}),
+    variant: TargetPlatformVariant({
+      TargetPlatform.macOS,
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
   );
 }

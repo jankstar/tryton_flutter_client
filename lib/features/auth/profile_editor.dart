@@ -224,7 +224,11 @@ class _ProfileEditorState extends State<_ProfileEditor> {
         return;
       }
       setState(() => _portError = null);
-      await saveLoginServicePort(port ?? defaultLoginServicePort);
+      try {
+        await saveLoginServicePort(port ?? defaultLoginServicePort);
+      } catch (_) {
+        // not stored: the next login uses the port stored before
+      }
       if (!mounted) return;
     }
     if (!_rename()) return;

@@ -19,9 +19,13 @@ import 'login_errors.dart';
 // system browser. iOS/iPadOS: Safari inside the app (SFSafariViewController)
 // – the app stays in the foreground, so its receiver on localhost keeps
 // running (Safari as its own app would suspend it); the view is closed
-// after the redirect. Android and the web have no service login yet.
+// after the redirect. Android: a Custom Tab over the app – Android keeps
+// the app and its receiver running; the app cannot close the tab, the
+// user returns with its close button or Back (already logged in). The
+// web has no service login yet.
 
-/// Login services are offered on macOS, Windows, Linux and iOS/iPadOS.
+/// Login services are offered on macOS, Windows, Linux, iOS/iPadOS and
+/// Android.
 bool get loginServicesSupported =>
     !kIsWeb &&
     const {
@@ -29,14 +33,17 @@ bool get loginServicesSupported =>
       TargetPlatform.windows,
       TargetPlatform.linux,
       TargetPlatform.iOS,
+      TargetPlatform.android,
     }.contains(defaultTargetPlatform);
 
-/// The service opens inside the app (iOS: SFSafariViewController), not in
-/// the system browser.
-bool get _inAppBrowser => defaultTargetPlatform == TargetPlatform.iOS;
+/// The service opens inside the app (iOS: SFSafariViewController,
+/// Android: Custom Tab), not in the system browser.
+bool get _inAppBrowser =>
+    defaultTargetPlatform == TargetPlatform.iOS ||
+    defaultTargetPlatform == TargetPlatform.android;
 
-/// Opens a URL in the browser (desktop: the system browser, iOS: Safari
-/// inside the app); replaced in tests.
+/// Opens a URL in the browser (desktop: the system browser, iOS and
+/// Android: inside the app); replaced in tests.
 final browserOpenerProvider = Provider<Future<bool> Function(Uri)>(
   (ref) => (uri) => launchUrl(uri,
       mode: _inAppBrowser
@@ -45,11 +52,13 @@ final browserOpenerProvider = Provider<Future<bool> Function(Uri)>(
 );
 
 /// Closes the browser inside the app after the login (iOS; nothing on
-/// the desktop – the page of the redirect closes itself); replaced in
-/// tests.
+/// the desktop – the page of the redirect closes itself – and on Android,
+/// where a Custom Tab cannot be closed by the app); replaced in tests.
 final browserCloserProvider = Provider<Future<void> Function()>(
   (ref) => () async {
-    if (_inAppBrowser) await closeInAppWebView();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await closeInAppWebView();
+    }
   },
 );
 
