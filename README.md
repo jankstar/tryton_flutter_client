@@ -11,6 +11,7 @@ A native cross-platform client for the [Tryton ERP system](https://www.tryton.or
 **Connection & session**
 - Server URL, database list (`common.db.list`), version check
 - Multi-step login (password, MFA/other `LoginException` steps), device cookie as brute-force protection
+- Single sign-on through the server's login services on the desktop (system browser, see [Single sign-on](#single-sign-on-login-services))
 - Session token (`Authorization: Session …`) stored in the OS keychain/keystore (`flutter_secure_storage`) – reconnect after restart without logging in; the password is never stored
 - Automatic re-login on 401 with transparent retry; logout invalidates the session on the server
 - Connection profiles (server, database, user)
@@ -173,6 +174,18 @@ location / {
 ```
 
 Apache: `ProxyTimeout 3600` (or `timeout=3600` on the `ProxyPass` line).
+
+### Single sign-on (login services)
+
+On macOS, Windows and Linux the login screen shows a button „Sign in with …“ for every external login service of the server (`common.authentication.services`, e.g. the module `authentication_saml` with Keycloak or Microsoft Entra), like the Tryton desktop client 8.2:
+
+1. Choose server and database, then the service: the system browser opens `<server>/<database><service>?next=http://localhost:8001/`.
+2. After the login the server redirects the browser to `http://localhost:8001/` with the session; the client listens there only on the loopback addresses (127.0.0.1 and ::1), takes the first redirect, closes the browser page and stops listening. It waits at most 5 minutes; „Cancel“ stops waiting.
+3. The session is stored in the keychain like after a password login; when it expires, the client renews it through the same service (`renew=<user id>`; another user or database is refused).
+
+The port (default 8001) is a global setting in „Edit profiles…“; if another program uses it, the login says so – choose another port. iOS, Android and the web build do not offer login services yet.
+
+**Server setup:** the server address used in the client must have the same host name as trytond's `[web] hostname` (e.g. both `localhost:8000`, not `localhost` here and `127.0.0.1` there) – otherwise the login service or the bus (CORS) refuses the session. The server returns the session to the client only for a `next` starting with `http://localhost:`.
 
 ## Tryton compatibility
 

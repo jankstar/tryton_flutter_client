@@ -1238,4 +1238,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get enlarge => 'Увеличить';
+
+  @override
+  String loginWith(String name) {
+    return 'Войти через $name';
+  }
+
+  @override
+  String get loginServiceWaiting => 'Ожидание входа в браузере…';
+
+  @override
+  String get couldNotGetSession => 'Не удалось получить сессию.';
+
+  @override
+  String loginServicePortInUse(int port) {
+    return 'Порт $port службы входа занят другой программой. Выберите другой порт в профилях.';
+  }
+
+  @override
+  String get loginServiceBrowserFailed => 'Не удалось открыть браузер.';
+
+  @override
+  String get loginServicePort => 'Порт перенаправления службы входа';
+
+  @override
+  String get loginServicePortInvalid => 'Введите порт от 1 до 65535.';
 }

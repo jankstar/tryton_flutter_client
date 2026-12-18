@@ -623,5 +623,12 @@
   "updateDownload": "Скачать",
   "updateCheckFailed": "Не удалось проверить обновления",
   "textMore": "ещё",
-  "enlarge": "Увеличить"
+  "enlarge": "Увеличить",
+  "loginWith": "Войти через {name}",
+  "loginServiceWaiting": "Ожидание входа в браузере…",
+  "couldNotGetSession": "Не удалось получить сессию.",
+  "loginServicePortInUse": "Порт {port} службы входа занят другой программой. Выберите другой порт в профилях.",
+  "loginServiceBrowserFailed": "Не удалось открыть браузер.",
+  "loginServicePort": "Порт перенаправления службы входа",
+  "loginServicePortInvalid": "Введите порт от 1 до 65535."
 }

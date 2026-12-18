@@ -623,5 +623,12 @@
   "updateDownload": "Lataa",
   "updateCheckFailed": "Päivitysten tarkistus epäonnistui",
   "textMore": "lisää",
-  "enlarge": "Suurenna"
+  "enlarge": "Suurenna",
+  "loginWith": "Kirjaudu palvelulla {name}",
+  "loginServiceWaiting": "Odotetaan kirjautumista selaimessa…",
+  "couldNotGetSession": "Istuntoa ei saatu.",
+  "loginServicePortInUse": "Toinen ohjelma käyttää kirjautumispalvelun porttia {port}. Valitse profiileissa toinen portti.",
+  "loginServiceBrowserFailed": "Selainta ei voitu avata.",
+  "loginServicePort": "Kirjautumispalvelun uudelleenohjauksen portti",
+  "loginServicePortInvalid": "Anna portti väliltä 1–65535."
 }

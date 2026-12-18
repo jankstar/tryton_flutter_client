@@ -13,6 +13,11 @@ class StoredSession {
   final String token;
   final String? busUrlHost;
 
+  /// Path of the login service the session came from (spec T9, Python
+  /// `login.service`): a renewal goes through that service; null =
+  /// password login.
+  final String? loginService;
+
   const StoredSession({
     required this.baseUrl,
     required this.database,
@@ -20,6 +25,7 @@ class StoredSession {
     required this.userId,
     required this.token,
     this.busUrlHost,
+    this.loginService,
   });
 
   /// `login@host:port/database` – one stored session per profile, like
@@ -33,6 +39,7 @@ class StoredSession {
         'user_id': userId,
         'token': token,
         'bus_url_host': busUrlHost,
+        if (loginService != null) 'login_service': loginService,
       };
 
   /// Returns null for incomplete or malformed data.
@@ -50,6 +57,10 @@ class StoredSession {
       userId: uid,
       token: token,
       busUrlHost: j['bus_url_host'] as String?,
+      loginService: j['login_service'] is String &&
+              (j['login_service'] as String).isNotEmpty
+          ? j['login_service'] as String
+          : null,
     );
   }
 }

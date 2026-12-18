@@ -623,5 +623,12 @@
   "updateDownload": "Descargar",
   "updateCheckFailed": "No se pudo comprobar si hay actualizaciones",
   "textMore": "más",
-  "enlarge": "Ampliar"
+  "enlarge": "Ampliar",
+  "loginWith": "Iniciar sesión con {name}",
+  "loginServiceWaiting": "Esperando el inicio de sesión en el navegador…",
+  "couldNotGetSession": "No se ha podido obtener una sesión.",
+  "loginServicePortInUse": "Otro programa está usando el puerto {port} del servicio de inicio de sesión. Elija otro puerto en los perfiles.",
+  "loginServiceBrowserFailed": "No se ha podido abrir el navegador.",
+  "loginServicePort": "Puerto para la redirección del servicio de inicio de sesión",
+  "loginServicePortInvalid": "Introduzca un puerto entre 1 y 65535."
 }

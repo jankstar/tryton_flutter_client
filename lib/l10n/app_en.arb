@@ -1251,5 +1251,43 @@
   "enlarge": "Enlarge",
   "@enlarge": {
     "description": "Button in a multi-line text: shows the whole text in a large dialog"
+  },
+  "loginWith": "Sign in with {name}",
+  "@loginWith": {
+    "description": "Login screen button: sign in through an external login service (single sign-on) of the server",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loginServiceWaiting": "Waiting for the login in the browser…",
+  "@loginServiceWaiting": {
+    "description": "Dialog while the login of an external login service runs in the system browser (with Cancel)"
+  },
+  "couldNotGetSession": "Could not get a session.",
+  "@couldNotGetSession": {
+    "description": "Error: the login service gave no usable session (timeout, other user or database)"
+  },
+  "loginServicePortInUse": "Port {port} for the login service is used by another program. Choose another port in the profiles.",
+  "@loginServicePortInUse": {
+    "description": "Error: the local port of the login service redirect is used by another program",
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "loginServiceBrowserFailed": "The browser could not be opened.",
+  "@loginServiceBrowserFailed": {
+    "description": "Error: the system browser for the login service could not be opened"
+  },
+  "loginServicePort": "Port for the login service redirect",
+  "@loginServicePort": {
+    "description": "Profile editor field: local port the login service redirects to (http://localhost:<port>/), default 8001"
+  },
+  "loginServicePortInvalid": "Enter a port between 1 and 65535.",
+  "@loginServicePortInvalid": {
+    "description": "Profile editor: the port of the login service redirect is not a number from 1 to 65535"
   }
 }

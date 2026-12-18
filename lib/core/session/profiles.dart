@@ -46,20 +46,30 @@ class ConnectionProfile {
   final String database;
   final String login;
 
+  /// Path of the login service used last (spec T9, Python
+  /// `login.service`); empty = password login.
+  final String service;
+
   const ConnectionProfile({
     required this.name,
     this.serverUrl = '',
     this.database = '',
     this.login = '',
+    this.service = '',
   });
 
   ConnectionProfile copyWith(
-          {String? name, String? serverUrl, String? database, String? login}) =>
+          {String? name,
+          String? serverUrl,
+          String? database,
+          String? login,
+          String? service}) =>
       ConnectionProfile(
         name: name ?? this.name,
         serverUrl: serverUrl ?? this.serverUrl,
         database: database ?? this.database,
         login: login ?? this.login,
+        service: service ?? this.service,
       );
 
   /// Key of the stored session and the device cookie of this profile
@@ -74,6 +84,7 @@ class ConnectionProfile {
         'server_url': serverUrl,
         'database': database,
         'login': login,
+        if (service.isNotEmpty) 'service': service,
       };
 
   static ConnectionProfile? fromJson(dynamic j) {
@@ -85,6 +96,7 @@ class ConnectionProfile {
       serverUrl: '${j['server_url'] ?? ''}',
       database: '${j['database'] ?? ''}',
       login: '${j['login'] ?? ''}',
+      service: '${j['service'] ?? ''}',
     );
   }
 
@@ -103,10 +115,11 @@ class ConnectionProfile {
       other.name == name &&
       other.serverUrl == serverUrl &&
       other.database == database &&
-      other.login == login;
+      other.login == login &&
+      other.service == service;
 
   @override
-  int get hashCode => Object.hash(name, serverUrl, database, login);
+  int get hashCode => Object.hash(name, serverUrl, database, login, service);
 }
 
 /// The profiles and the one used last, kept in `shared_preferences`

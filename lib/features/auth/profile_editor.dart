@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/locale_provider.dart';
 import '../../core/rpc/rpc_client.dart';
 import '../../core/rpc/server_address.dart';
+import '../../core/session/login_service.dart';
 import '../../core/session/profiles.dart';
 import '../../core/session/session.dart';
+import 'service_login.dart' show loginServicesSupported;
 
 /// Version and databases of a server (Python `DBListEditor`): `version`
 /// null = unknown, `databases` null = no connection, empty = list
@@ -73,6 +75,11 @@ class _ProfileEditorState extends State<_ProfileEditor> {
   final _login = TextEditingController();
   String? _nameError;
 
+  /// Port of the login service redirect (spec T9), global for all
+  /// profiles (Python `login.service.port`); only on the desktop.
+  final _port = TextEditingController();
+  String? _portError;
+
   /// Result of the server check: databases (null: none checked), message.
   List<String>? _databases;
   String? _serverMessage;
@@ -85,11 +92,16 @@ class _ProfileEditorState extends State<_ProfileEditor> {
   void initState() {
     super.initState();
     _show();
+    if (loginServicesSupported) {
+      loadLoginServicePort().then((port) {
+        if (mounted && _port.text.isEmpty) _port.text = '$port';
+      });
+    }
   }
 
   @override
   void dispose() {
-    for (final c in [_name, _server, _database, _login]) {
+    for (final c in [_name, _server, _database, _login, _port]) {
       c.dispose();
     }
     super.dispose();
@@ -203,7 +215,18 @@ class _ProfileEditorState extends State<_ProfileEditor> {
     });
   }
 
-  void _ok() {
+  Future<void> _ok() async {
+    if (loginServicesSupported) {
+      final text = _port.text.trim();
+      final port = int.tryParse(text);
+      if (text.isNotEmpty && !validLoginServicePort(port)) {
+        setState(() => _portError = context.l10n.loginServicePortInvalid);
+        return;
+      }
+      setState(() => _portError = null);
+      await saveLoginServicePort(port ?? defaultLoginServicePort);
+      if (!mounted) return;
+    }
     if (!_rename()) return;
     _store();
     Navigator.pop(context, (profiles: _profiles, selected: _selected));
@@ -333,9 +356,7 @@ class _ProfileEditorState extends State<_ProfileEditor> {
             ],
           );
     final wide = MediaQuery.sizeOf(context).width >= 640;
-    return AlertDialog(
-      title: Text(l.profiles),
-      content: SizedBox(
+    final editor = SizedBox(
         width: wide ? 640 : 360,
         height: wide ? 340 : 560,
         child: wide
@@ -349,7 +370,29 @@ class _ProfileEditorState extends State<_ProfileEditor> {
                 const SizedBox(height: 12),
                 Expanded(child: SingleChildScrollView(child: fields)),
               ]),
-      ),
+    );
+    return AlertDialog(
+      title: Text(l.profiles),
+      // the port of the login service redirect is global (T9)
+      content: !loginServicesSupported
+          ? editor
+          : Column(mainAxisSize: MainAxisSize.min, children: [
+              editor,
+              const SizedBox(height: 12),
+              SizedBox(
+                width: wide ? 640 : 360,
+                child: TextField(
+                  key: const ValueKey('profile-service-port'),
+                  controller: _port,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l.loginServicePort,
+                    hintText: '$defaultLoginServicePort',
+                    errorText: _portError,
+                  ),
+                ),
+              ),
+            ]),
       actions: [
         TextButton(
           key: const ValueKey('profile-cancel'),

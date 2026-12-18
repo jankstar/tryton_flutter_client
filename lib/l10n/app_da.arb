@@ -623,5 +623,12 @@
   "updateDownload": "Hent",
   "updateCheckFailed": "Kunne ikke søge efter opdateringer",
   "textMore": "mere",
-  "enlarge": "Forstør"
+  "enlarge": "Forstør",
+  "loginWith": "Log ind med {name}",
+  "loginServiceWaiting": "Venter på login i browseren…",
+  "couldNotGetSession": "Kunne ikke hente en session.",
+  "loginServicePortInUse": "Port {port} til login-tjenesten bruges af et andet program. Vælg en anden port i profilerne.",
+  "loginServiceBrowserFailed": "Browseren kunne ikke åbnes.",
+  "loginServicePort": "Port til login-tjenestens omdirigering",
+  "loginServicePortInvalid": "Angiv en port mellem 1 og 65535."
 }

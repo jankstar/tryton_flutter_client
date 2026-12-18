@@ -11,6 +11,8 @@ import '../../shared/dialogs/tryton_dialogs.dart' show showMessage;
 import 'auth_provider.dart';
 import 'login_errors.dart';
 import 'profile_editor.dart';
+import 'service_login.dart';
+import '../../../core/session/login_service.dart';
 import '../../../core/session/profiles.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../l10n/app_localizations.dart';
@@ -95,6 +97,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _dbCtrl.text = profile.database;
     _userCtrl.text = profile.login;
     _passCtrl.text = '';
+    _loadServices(profile.serverUrl);
+  }
+
+  /// The login services of the server [serverInput] (spec T9, Python
+  /// `update_services`: for the profile and when the server field is
+  /// left); only on the desktop.
+  void _loadServices(String serverInput) {
+    if (!loginServicesSupported) return;
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(authProvider.notifier).loadServices(serverInput);
+      }
+    });
   }
 
   /// The selected profile is the Tryton demo of the series (hint with its
@@ -112,15 +127,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _profiles.where((p) => p.name == _profileName).firstOrNull;
 
   /// After a login: the profile keeps the server, database and user
-  /// used, and is the one preselected at the next start.
+  /// used, and is the one preselected at the next start. After a login
+  /// service the user is the one of the redirect and the profile
+  /// remembers the service (Python `login.login`, `login.service`).
   Future<void> _saveValues() async {
     final current = _profile ??
         ConnectionProfile(
             name: ProfileStore.uniqueName(_profiles, ProfileStore.defaultName));
+    final session = ref.read(sessionProvider);
+    final service = session.loginService;
     final profile = current.copyWith(
       serverUrl: _serverCtrl.text.trim(),
       database: _dbCtrl.text.trim(),
-      login: _userCtrl.text.trim(),
+      login: service != null
+          ? session.login ?? _userCtrl.text.trim()
+          : _userCtrl.text.trim(),
+      service: service ?? '',
     );
     _profiles = ProfileStore.put(_profiles, profile);
     await _profileStore.save(_profiles);
@@ -301,6 +323,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     strokeWidth: 2))
                             : Text(localizedCtx.l10n.signIn),
                       ),
+                      if (loginServicesSupported && !auth.needsMfa)
+                        for (final (i, service) in auth.services.indexed) ...[
+                          const SizedBox(height: 12),
+                          _LoginServiceButton(
+                            key: ValueKey('login-service-$i'),
+                            service: service,
+                            baseUrl: auth.servicesBaseUrl,
+                            label: localizedCtx.l10n.loginWith(service.name),
+                            onPressed: auth.status == AuthStatus.loading
+                                ? null
+                                : () =>
+                                    _loginWithService(localizedCtx, service),
+                          ),
+                        ],
                     ],
                   ),
                 ),
@@ -346,6 +382,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           _userCtrl.text.trim(),
           _passCtrl.text,
           language: _loginLocale.languageCode,
+        );
+  }
+
+  /// Login through [service] (spec T9): needs server and database like
+  /// SAO; the session comes from the redirect in the browser.
+  void _loginWithService(BuildContext ctx, LoginService service) {
+    final server = _serverCtrl.text.trim();
+    final db = _dbCtrl.text.trim();
+    if (server.isEmpty || db.isEmpty) {
+      _formKey.currentState!.validate();
+      return;
+    }
+    ref.read(authProvider.notifier).loginWithService(
+          server,
+          db,
+          service,
+          (baseUrl) => obtainServiceSession(ctx, ref,
+              baseUrl: baseUrl, database: db, service: service.url),
         );
   }
 
@@ -482,6 +536,42 @@ class _ProfileField extends StatelessWidget {
   }
 }
 
+// ─── Login services ───────────────────────────────────────────────────────────
+
+/// „Sign in with `name`“ with the service's icon (spec T9); an icon that
+/// does not load is replaced by a generic one.
+class _LoginServiceButton extends StatelessWidget {
+  final LoginService service;
+  final String? baseUrl;
+  final String label;
+  final VoidCallback? onPressed;
+  const _LoginServiceButton({
+    super.key,
+    required this.service,
+    required this.baseUrl,
+    required this.label,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = baseUrl == null ? null : service.iconUri(baseUrl!);
+    const fallback = Icon(Icons.login, size: 18);
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: icon == null
+          ? fallback
+          : Image.network(
+              icon.toString(),
+              width: 18,
+              height: 18,
+              errorBuilder: (_, _, _) => fallback,
+            ),
+      label: Text(label),
+    );
+  }
+}
+
 // ─── Server field ─────────────────────────────────────────────────────────────
 
 class _ServerField extends ConsumerWidget {
@@ -497,7 +587,7 @@ class _ServerField extends ConsumerWidget {
       onPressed: () =>
           ref.read(authProvider.notifier).loadDatabases(ctrl.text.trim()),
     );
-    return TextFormField(
+    final field = TextFormField(
       controller: ctrl,
       decoration: InputDecoration(
         labelText: context.l10n.serverUrl,
@@ -532,6 +622,15 @@ class _ServerField extends ConsumerWidget {
         ),
       ),
       validator: (v) => v!.isEmpty ? context.l10n.required : null,
+    );
+    // leaving the field asks the server for its login services (T9)
+    return Focus(
+      onFocusChange: (focused) {
+        if (!focused && loginServicesSupported) {
+          ref.read(authProvider.notifier).loadServices(ctrl.text);
+        }
+      },
+      child: field,
     );
   }
 }

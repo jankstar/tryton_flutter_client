@@ -2336,6 +2336,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enlarge'**
   String get enlarge;
+
+  /// Login screen button: sign in through an external login service (single sign-on) of the server
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with {name}'**
+  String loginWith(String name);
+
+  /// Dialog while the login of an external login service runs in the system browser (with Cancel)
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the login in the browser…'**
+  String get loginServiceWaiting;
+
+  /// Error: the login service gave no usable session (timeout, other user or database)
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get a session.'**
+  String get couldNotGetSession;
+
+  /// Error: the local port of the login service redirect is used by another program
+  ///
+  /// In en, this message translates to:
+  /// **'Port {port} for the login service is used by another program. Choose another port in the profiles.'**
+  String loginServicePortInUse(int port);
+
+  /// Error: the system browser for the login service could not be opened
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not be opened.'**
+  String get loginServiceBrowserFailed;
+
+  /// Profile editor field: local port the login service redirects to (http://localhost:<port>/), default 8001
+  ///
+  /// In en, this message translates to:
+  /// **'Port for the login service redirect'**
+  String get loginServicePort;
+
+  /// Profile editor: the port of the login service redirect is not a number from 1 to 65535
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a port between 1 and 65535.'**
+  String get loginServicePortInvalid;
 }
 
 class _AppLocalizationsDelegate

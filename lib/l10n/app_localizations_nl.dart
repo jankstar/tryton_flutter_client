@@ -1236,4 +1236,29 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enlarge => 'Vergroten';
+
+  @override
+  String loginWith(String name) {
+    return 'Inloggen met $name';
+  }
+
+  @override
+  String get loginServiceWaiting => 'Wachten op het inloggen in de browser…';
+
+  @override
+  String get couldNotGetSession => 'Kan geen sessie krijgen.';
+
+  @override
+  String loginServicePortInUse(int port) {
+    return 'Poort $port voor de inlogdienst wordt door een ander programma gebruikt. Kies een andere poort in de profielen.';
+  }
+
+  @override
+  String get loginServiceBrowserFailed => 'De browser kon niet worden geopend.';
+
+  @override
+  String get loginServicePort => 'Poort voor de omleiding van de inlogdienst';
+
+  @override
+  String get loginServicePortInvalid => 'Voer een poort tussen 1 en 65535 in.';
 }

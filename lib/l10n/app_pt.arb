@@ -623,5 +623,12 @@
   "updateDownload": "Baixar",
   "updateCheckFailed": "Não foi possível procurar atualizações",
   "textMore": "mais",
-  "enlarge": "Ampliar"
+  "enlarge": "Ampliar",
+  "loginWith": "Entrar com {name}",
+  "loginServiceWaiting": "A aguardar o início de sessão no navegador…",
+  "couldNotGetSession": "Não foi possível iniciar uma sessão.",
+  "loginServicePortInUse": "A porta {port} do serviço de início de sessão está a ser usada por outro programa. Escolha outra porta nos perfis.",
+  "loginServiceBrowserFailed": "Não foi possível abrir o navegador.",
+  "loginServicePort": "Porta para o redirecionamento do serviço de início de sessão",
+  "loginServicePortInvalid": "Introduza uma porta entre 1 e 65535."
 }

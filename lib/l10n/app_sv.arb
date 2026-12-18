@@ -623,5 +623,12 @@
   "updateDownload": "Ladda ner",
   "updateCheckFailed": "Det gick inte att söka efter uppdateringar",
   "textMore": "mer",
-  "enlarge": "Förstora"
+  "enlarge": "Förstora",
+  "loginWith": "Logga in med {name}",
+  "loginServiceWaiting": "Väntar på inloggningen i webbläsaren…",
+  "couldNotGetSession": "Kunde inte hämta en session.",
+  "loginServicePortInUse": "Port {port} för inloggningstjänsten används av ett annat program. Välj en annan port i profilerna.",
+  "loginServiceBrowserFailed": "Webbläsaren kunde inte öppnas.",
+  "loginServicePort": "Port för inloggningstjänstens omdirigering",
+  "loginServicePortInvalid": "Ange en port mellan 1 och 65535."
 }

@@ -1232,4 +1232,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enlarge => 'Enlarge';
+
+  @override
+  String loginWith(String name) {
+    return 'Sign in with $name';
+  }
+
+  @override
+  String get loginServiceWaiting => 'Waiting for the login in the browser…';
+
+  @override
+  String get couldNotGetSession => 'Could not get a session.';
+
+  @override
+  String loginServicePortInUse(int port) {
+    return 'Port $port for the login service is used by another program. Choose another port in the profiles.';
+  }
+
+  @override
+  String get loginServiceBrowserFailed => 'The browser could not be opened.';
+
+  @override
+  String get loginServicePort => 'Port for the login service redirect';
+
+  @override
+  String get loginServicePortInvalid => 'Enter a port between 1 and 65535.';
 }

@@ -623,5 +623,12 @@
   "updateDownload": "Download",
   "updateCheckFailed": "Kan niet controleren op updates",
   "textMore": "meer",
-  "enlarge": "Vergroten"
+  "enlarge": "Vergroten",
+  "loginWith": "Inloggen met {name}",
+  "loginServiceWaiting": "Wachten op het inloggen in de browser…",
+  "couldNotGetSession": "Kan geen sessie krijgen.",
+  "loginServicePortInUse": "Poort {port} voor de inlogdienst wordt door een ander programma gebruikt. Kies een andere poort in de profielen.",
+  "loginServiceBrowserFailed": "De browser kon niet worden geopend.",
+  "loginServicePort": "Poort voor de omleiding van de inlogdienst",
+  "loginServicePortInvalid": "Voer een poort tussen 1 en 65535 in."
 }

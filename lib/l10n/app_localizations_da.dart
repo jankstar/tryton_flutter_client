@@ -1233,4 +1233,29 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get enlarge => 'Forstør';
+
+  @override
+  String loginWith(String name) {
+    return 'Log ind med $name';
+  }
+
+  @override
+  String get loginServiceWaiting => 'Venter på login i browseren…';
+
+  @override
+  String get couldNotGetSession => 'Kunne ikke hente en session.';
+
+  @override
+  String loginServicePortInUse(int port) {
+    return 'Port $port til login-tjenesten bruges af et andet program. Vælg en anden port i profilerne.';
+  }
+
+  @override
+  String get loginServiceBrowserFailed => 'Browseren kunne ikke åbnes.';
+
+  @override
+  String get loginServicePort => 'Port til login-tjenestens omdirigering';
+
+  @override
+  String get loginServicePortInvalid => 'Angiv en port mellem 1 og 65535.';
 }

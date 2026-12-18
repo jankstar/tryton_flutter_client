@@ -1234,4 +1234,29 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get enlarge => 'Förstora';
+
+  @override
+  String loginWith(String name) {
+    return 'Logga in med $name';
+  }
+
+  @override
+  String get loginServiceWaiting => 'Väntar på inloggningen i webbläsaren…';
+
+  @override
+  String get couldNotGetSession => 'Kunde inte hämta en session.';
+
+  @override
+  String loginServicePortInUse(int port) {
+    return 'Port $port för inloggningstjänsten används av ett annat program. Välj en annan port i profilerna.';
+  }
+
+  @override
+  String get loginServiceBrowserFailed => 'Webbläsaren kunde inte öppnas.';
+
+  @override
+  String get loginServicePort => 'Port för inloggningstjänstens omdirigering';
+
+  @override
+  String get loginServicePortInvalid => 'Ange en port mellan 1 och 65535.';
 }

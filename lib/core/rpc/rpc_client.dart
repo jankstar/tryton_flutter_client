@@ -245,6 +245,13 @@ class RpcClient {
     }
   }
 
+  /// The external login services of the server
+  /// (`common.authentication.services` at `/rpc/`, spec T9; trytond 8.2:
+  /// `[{name, url, icon}]`). The raw answer, parsed by
+  /// `parseLoginServices`.
+  Future<dynamic> authenticationServices() =>
+      _callServer('common.authentication.services');
+
   /// POST to the database-independent endpoint `/rpc/` (spec 2.1).
   Future<dynamic> _callServer(String method) async {
     final url = '${_baseUrl}rpc/';

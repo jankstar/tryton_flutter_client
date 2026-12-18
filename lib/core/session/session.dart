@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../rpc/rpc_client.dart';
 import '../rpc/rpc_exceptions.dart';
+import 'login_service.dart';
 import 'session_store.dart';
 
 /// The Tryton series (server major.minor) of this client – the only
@@ -39,6 +40,10 @@ class TrytonSession {
   String? login;
   int? userId;
   String? busUrlHost;
+
+  /// Path of the login service of this session (spec T9, Python
+  /// `login.service`); null = password login.
+  String? loginService;
   late final String clientId;
   Map<String, dynamic> context = {};
 
@@ -94,6 +99,7 @@ class TrytonSession {
       login = username;
       userId = result[0] as int;
       busUrlHost = result.length > 2 ? result[2]?.toString() : null;
+      loginService = null;
       rpcClient.auth = SessionAuth(username, userId!, result[1] as String);
       context = {'client': clientId};
       await _renewDeviceCookie(db, username);
@@ -106,6 +112,25 @@ class TrytonSession {
 
     // false or null = failed without exception
     throw const LoginException('', 'Login failed');
+  }
+
+  /// Takes the session of a login service redirect (spec T9, Python
+  /// `rpc.set_service_session`): `login:user_id:session` like a password
+  /// login, the bus host of the redirect; stored in the keychain with
+  /// [service] so a renewal goes through the service again. The redirect
+  /// was checked by the receiver (database, user on a renewal).
+  Future<void> applyServiceSession(ServiceSession session,
+      {required String service}) async {
+    database = session.database;
+    login = session.login;
+    userId = session.userId;
+    busUrlHost = session.busUrlHost;
+    loginService = service;
+    rpcClient.auth =
+        SessionAuth(session.login, session.userId, session.token);
+    context = {'client': clientId};
+    await reloadContext();
+    await _storeSession();
   }
 
   /// Asks the server to send [username] an email with a temporary
@@ -180,6 +205,7 @@ class TrytonSession {
     login = null;
     userId = null;
     busUrlHost = null;
+    loginService = null;
     context = {'client': clientId};
     rpcClient.auth = null;
     // Cached results belong to the session (spec 2.7).
@@ -198,6 +224,7 @@ class TrytonSession {
         userId: auth.userId,
         token: auth.token,
         busUrlHost: busUrlHost,
+        loginService: loginService,
       ));
     } catch (_) {
       // Keychain not available → session simply is not resumed.
@@ -230,6 +257,7 @@ class TrytonSession {
       login = stored.login;
       userId = stored.userId;
       busUrlHost = stored.busUrlHost;
+      loginService = stored.loginService;
       _mergeContext(prefs);
       return true;
     } on RpcHttpException catch (e) {

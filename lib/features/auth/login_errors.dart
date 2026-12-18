@@ -1,4 +1,5 @@
 import '../../core/rpc/rpc_exceptions.dart';
+import '../../core/session/login_service.dart';
 import '../../l10n/app_localizations.dart';
 
 // Messages of a failed login or password reset in the language of the
@@ -11,9 +12,12 @@ import '../../l10n/app_localizations.dart';
 /// e.g. no password authentication for the reset),
 /// `too_many_requests` (429), `database_not_found` (404),
 /// `http_error:<code>:<text>`, `server_unreachable`, `connection_lost`,
-/// `wait_abandoned` (spec T1), `server_timeout` (504), `network_error:<text>`; other errors their
-/// text.
+/// `wait_abandoned` (spec T1), `server_timeout` (504), `network_error:<text>`,
+/// `login_service:<failure>:<port>` (spec T9); other errors their text.
 String loginErrorCode(Object error) {
+  if (error is LoginServiceException) {
+    return 'login_service:${error.failure.name}:${error.port ?? ''}';
+  }
   if (error is RpcHttpException) {
     return switch (error.statusCode) {
       401 => 'login_failed',
@@ -59,6 +63,15 @@ String localizeLoginError(String code, AppLocalizations l) {
       return l.serverTimeout;
     case 'network_error':
       return l.networkError(parts.sublist(1).join(':'));
+    case 'login_service' when parts.length == 3:
+      final port = int.tryParse(parts[2]);
+      if (parts[1] == LoginServiceFailure.portInUse.name && port != null) {
+        return l.loginServicePortInUse(port);
+      }
+      if (parts[1] == LoginServiceFailure.browserFailed.name) {
+        return l.loginServiceBrowserFailed;
+      }
+      return l.couldNotGetSession;
   }
   return code;
 }

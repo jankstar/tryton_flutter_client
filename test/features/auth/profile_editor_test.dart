@@ -1,6 +1,8 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tryton_flutter_client/core/session/login_service.dart';
 import 'package:tryton_flutter_client/core/session/profiles.dart';
 import 'package:tryton_flutter_client/features/auth/profile_editor.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
@@ -101,5 +103,31 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('profile-check')));
     await tester.pumpAndSettle();
     expect(find.text('Could not connect to the server.'), findsOneWidget);
+  });
+
+  testWidgets('desktop: global port of the login service redirect (T9)',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    ({List<ConnectionProfile> profiles, String? selected})? answer;
+    await open(tester, (r) => answer = r);
+    final port = find.byKey(const ValueKey('profile-service-port'));
+    expect(tester.widget<TextField>(port).controller!.text, '8001');
+
+    await tester.enterText(port, '70000');
+    await tester.tap(find.byKey(const ValueKey('profile-ok')));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a port between 1 and 65535.'), findsOneWidget);
+    expect(answer, isNull, reason: 'the editor stays open');
+
+    await tester.enterText(port, '8123');
+    await tester.tap(find.byKey(const ValueKey('profile-ok')));
+    await tester.pumpAndSettle();
+    expect(answer, isNotNull);
+    expect(await loadLoginServicePort(), 8123);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('mobile: no port field', (tester) async {
+    await open(tester, (_) {});
+    expect(find.byKey(const ValueKey('profile-service-port')), findsNothing);
   });
 }

@@ -623,5 +623,12 @@
   "updateDownload": "Pobierz",
   "updateCheckFailed": "Nie udało się sprawdzić aktualizacji",
   "textMore": "więcej",
-  "enlarge": "Powiększ"
+  "enlarge": "Powiększ",
+  "loginWith": "Zaloguj się przez {name}",
+  "loginServiceWaiting": "Oczekiwanie na logowanie w przeglądarce…",
+  "couldNotGetSession": "Nie udało się ustanowić sesji.",
+  "loginServicePortInUse": "Port {port} usługi logowania jest używany przez inny program. Wybierz inny port w profilach.",
+  "loginServiceBrowserFailed": "Nie udało się otworzyć przeglądarki.",
+  "loginServicePort": "Port przekierowania usługi logowania",
+  "loginServicePortInvalid": "Podaj port od 1 do 65535."
 }

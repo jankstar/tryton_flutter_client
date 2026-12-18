@@ -1234,4 +1234,30 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get enlarge => 'Suurenna';
+
+  @override
+  String loginWith(String name) {
+    return 'Kirjaudu palvelulla $name';
+  }
+
+  @override
+  String get loginServiceWaiting => 'Odotetaan kirjautumista selaimessa…';
+
+  @override
+  String get couldNotGetSession => 'Istuntoa ei saatu.';
+
+  @override
+  String loginServicePortInUse(int port) {
+    return 'Toinen ohjelma käyttää kirjautumispalvelun porttia $port. Valitse profiileissa toinen portti.';
+  }
+
+  @override
+  String get loginServiceBrowserFailed => 'Selainta ei voitu avata.';
+
+  @override
+  String get loginServicePort =>
+      'Kirjautumispalvelun uudelleenohjauksen portti';
+
+  @override
+  String get loginServicePortInvalid => 'Anna portti väliltä 1–65535.';
 }

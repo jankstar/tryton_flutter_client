@@ -1239,4 +1239,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enlarge => 'Agrandir';
+
+  @override
+  String loginWith(String name) {
+    return 'Se connecter avec $name';
+  }
+
+  @override
+  String get loginServiceWaiting =>
+      'En attente de la connexion dans le navigateur…';
+
+  @override
+  String get couldNotGetSession => 'Impossible d\'obtenir une session.';
+
+  @override
+  String loginServicePortInUse(int port) {
+    return 'Le port $port du service de connexion est utilisé par un autre programme. Choisissez un autre port dans les profils.';
+  }
+
+  @override
+  String get loginServiceBrowserFailed => 'Impossible d\'ouvrir le navigateur.';
+
+  @override
+  String get loginServicePort => 'Port de redirection du service de connexion';
+
+  @override
+  String get loginServicePortInvalid => 'Saisissez un port entre 1 et 65535.';
 }

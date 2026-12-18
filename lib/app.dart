@@ -20,6 +20,7 @@ import 'shared/widgets/rpc_wait_overlay.dart';
 import 'features/model/metadata_service.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/relogin_dialog.dart';
+import 'features/auth/service_login.dart';
 import 'features/shell/about_dialog.dart';
 import 'features/shell/app_shell.dart';
 import 'l10n/app_localizations.dart';
@@ -81,6 +82,15 @@ class _TrytonFlutterClientAppState extends ConsumerState<TrytonFlutterClientApp>
       final navigatorContext = rootNavigatorKey.currentContext;
       if (navigatorContext == null || !navigatorContext.mounted) {
         ReAuthService.fail();
+        return;
+      }
+      // a session of a login service is renewed through that service
+      // (spec T9, Python `get_credentials(rpc._USER)`), not with a password
+      if (ref.read(sessionProvider).loginService != null &&
+          loginServicesSupported) {
+        renewServiceSession(navigatorContext, ref).then(
+            (ok) => ok ? ReAuthService.complete() : ReAuthService.fail(),
+            onError: (Object _) => ReAuthService.fail());
         return;
       }
       showReLoginDialog(navigatorContext).catchError((Object _) {

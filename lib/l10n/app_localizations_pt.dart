@@ -1234,4 +1234,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get enlarge => 'Ampliar';
+
+  @override
+  String loginWith(String name) {
+    return 'Entrar com $name';
+  }
+
+  @override
+  String get loginServiceWaiting =>
+      'A aguardar o início de sessão no navegador…';
+
+  @override
+  String get couldNotGetSession => 'Não foi possível iniciar uma sessão.';
+
+  @override
+  String loginServicePortInUse(int port) {
+    return 'A porta $port do serviço de início de sessão está a ser usada por outro programa. Escolha outra porta nos perfis.';
+  }
+
+  @override
+  String get loginServiceBrowserFailed => 'Não foi possível abrir o navegador.';
+
+  @override
+  String get loginServicePort =>
+      'Porta para o redirecionamento do serviço de início de sessão';
+
+  @override
+  String get loginServicePortInvalid => 'Introduza uma porta entre 1 e 65535.';
 }

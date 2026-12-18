@@ -623,5 +623,12 @@
   "updateDownload": "Télécharger",
   "updateCheckFailed": "Impossible de rechercher des mises à jour",
   "textMore": "plus",
-  "enlarge": "Agrandir"
+  "enlarge": "Agrandir",
+  "loginWith": "Se connecter avec {name}",
+  "loginServiceWaiting": "En attente de la connexion dans le navigateur…",
+  "couldNotGetSession": "Impossible d'obtenir une session.",
+  "loginServicePortInUse": "Le port {port} du service de connexion est utilisé par un autre programme. Choisissez un autre port dans les profils.",
+  "loginServiceBrowserFailed": "Impossible d'ouvrir le navigateur.",
+  "loginServicePort": "Port de redirection du service de connexion",
+  "loginServicePortInvalid": "Saisissez un port entre 1 et 65535."
 }

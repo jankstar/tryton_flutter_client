@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/rpc/rpc_client.dart';
 import '../../core/rpc/server_address.dart';
 import '../../core/rpc/rpc_exceptions.dart';
+import '../../core/session/login_service.dart';
 import '../../core/session/profiles.dart' show demoServer;
 import '../../core/session/session.dart';
 import '../views/embedded_tree_widget.dart' show clearEmbeddedViewCache;
@@ -13,6 +16,11 @@ final rpcClientProvider = Provider<RpcClient>((ref) {
   // the server of the login screen replaces it (no local default)
   return RpcClient(baseUrl: 'https://$demoServer');
 });
+
+/// Loads the login services of a server (spec T9); replaced in tests.
+final loginServicesFetcherProvider =
+    Provider<Future<LoginServicesResult> Function(String serverInput)>(
+        (ref) => fetchLoginServices);
 
 final sessionProvider = Provider<TrytonSession>((ref) {
   return TrytonSession(rpcClient: ref.read(rpcClientProvider));
@@ -34,6 +42,11 @@ class AuthState {
   /// address without one): HTTPS or plain HTTP in the login screen.
   final String? serverUrl;
 
+  /// External login services of the server in the login screen (spec T9)
+  /// and the server URL they belong to (icons relative to it).
+  final List<LoginService> services;
+  final String? servicesBaseUrl;
+
   const AuthState({
     this.status = AuthStatus.unauthenticated,
     this.errorMessage,
@@ -42,6 +55,8 @@ class AuthState {
     this.pendingMfaMessage,
     this.pendingMfaType,
     this.serverUrl,
+    this.services = const [],
+    this.servicesBaseUrl,
   });
 
   bool get needsMfa => pendingMfaField != null;
@@ -54,6 +69,8 @@ class AuthState {
     String? pendingMfaMessage,
     String? pendingMfaType,
     String? serverUrl,
+    List<LoginService>? services,
+    String? servicesBaseUrl,
   }) =>
       AuthState(
         status: status ?? this.status,
@@ -63,6 +80,8 @@ class AuthState {
         pendingMfaMessage: pendingMfaMessage,
         pendingMfaType: pendingMfaType,
         serverUrl: serverUrl ?? this.serverUrl,
+        services: services ?? this.services,
+        servicesBaseUrl: servicesBaseUrl ?? this.servicesBaseUrl,
       );
 }
 
@@ -77,11 +96,54 @@ class AuthNotifier extends StateNotifier<AuthState> {
   String _pendingLanguage = 'en';
   Map<String, dynamic> _pendingParams = {};
 
-  AuthNotifier(this._session, this._rpc, {ServerResolver? resolver})
+  AuthNotifier(this._session, this._rpc,
+      {ServerResolver? resolver,
+      Future<LoginServicesResult> Function(String serverInput)?
+          servicesFetcher})
       : _resolver = resolver ?? ServerResolver(),
+        _servicesFetcher = servicesFetcher ?? fetchLoginServices,
         super(const AuthState());
 
   final ServerResolver _resolver;
+  final Future<LoginServicesResult> Function(String serverInput)
+      _servicesFetcher;
+
+  /// Services per server address (Python `DBLogin._services`).
+  final Map<String, LoginServicesResult> _servicesCache = {};
+
+  /// The address of the latest [loadServices] (older answers are dropped).
+  String? _servicesInput;
+
+  /// Loads the login services of the address [serverInput] into the
+  /// state (spec T9, Python `update_services`), cached per address;
+  /// [refresh] asks the server again. No services on any error.
+  Future<void> loadServices(String serverInput, {bool refresh = false}) async {
+    final input = serverInput.trim();
+    _servicesInput = input;
+    LoginServicesResult? result;
+    if (input.isEmpty) {
+      result = (baseUrl: '', services: const <LoginService>[]);
+    } else {
+      result = refresh ? null : _servicesCache[input];
+      if (result == null) {
+        try {
+          result = await _servicesFetcher(input);
+        } catch (_) {
+          result = (baseUrl: input, services: const <LoginService>[]);
+        }
+        _servicesCache[input] = result;
+      }
+    }
+    if (_servicesInput != input || !mounted) return;
+    state = state.copyWith(
+        status: state.status,
+        errorMessage: state.errorMessage,
+        pendingMfaField: state.pendingMfaField,
+        pendingMfaMessage: state.pendingMfaMessage,
+        pendingMfaType: state.pendingMfaType,
+        services: result.services,
+        servicesBaseUrl: result.baseUrl);
+  }
 
   /// The URL of the address [input] (`host[:port]` without scheme: HTTPS,
   /// else HTTP, like the Python client) set on the RPC client.
@@ -99,6 +161,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// makes the login screen show a free-text database field.
   Future<void> loadDatabases(String serverUrl) async {
     state = state.copyWith(status: AuthStatus.loading, errorMessage: null);
+    // the refresh button also asks for the login services again (T9)
+    unawaited(loadServices(serverUrl, refresh: true));
     try {
       await _useServer(serverUrl);
       // Version check first – like SAO does before showing the login dialog.
@@ -144,6 +208,45 @@ class AuthNotifier extends StateNotifier<AuthState> {
     _pendingLanguage = language;
     _pendingParams = {'password': password};
     await _doLogin();
+  }
+
+  /// Login through the external login service [service] (spec T9,
+  /// Python `get_credentials`): [obtain] opens the service for the
+  /// resolved server URL and waits for the redirect (UI: browser, local
+  /// receiver, wait dialog); null = cancelled. The session is taken like
+  /// after a password login (keychain, bus).
+  Future<void> loginWithService(
+    String serverUrl,
+    String db,
+    LoginService service,
+    Future<ServiceSession?> Function(String baseUrl) obtain,
+  ) async {
+    state = state.copyWith(status: AuthStatus.loading, errorMessage: null);
+    try {
+      final url = await _useServer(serverUrl);
+      await _session.checkCompatibility();
+      final session = await obtain(url);
+      if (session == null) {
+        state = state.copyWith(status: AuthStatus.unauthenticated);
+        return;
+      }
+      await _session.applyServiceSession(session, service: service.url);
+      state = state.copyWith(status: AuthStatus.authenticated);
+    } on VersionMismatchException catch (e) {
+      state = state.copyWith(
+        status: AuthStatus.error,
+        errorMessage: 'version_mismatch:${e.serverVersion}:${e.clientVersion}',
+      );
+    } on LoginServiceException catch (e) {
+      final cancelled = e.failure == LoginServiceFailure.cancelled;
+      state = state.copyWith(
+        status: cancelled ? AuthStatus.unauthenticated : AuthStatus.error,
+        errorMessage: cancelled ? null : loginErrorCode(e),
+      );
+    } catch (e) {
+      state = state.copyWith(
+          status: AuthStatus.error, errorMessage: loginErrorCode(e));
+    }
   }
 
   /// Sends [username] an email to reset the password
@@ -243,5 +346,6 @@ final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   return AuthNotifier(
     ref.read(sessionProvider),
     ref.read(rpcClientProvider),
+    servicesFetcher: ref.read(loginServicesFetcherProvider),
   );
 });
