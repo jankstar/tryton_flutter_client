@@ -624,6 +624,7 @@
   "updateCheckFailed": "Det gick inte att söka efter uppdateringar",
   "textMore": "mer",
   "enlarge": "Förstora",
+  "shrink": "Förminska",
   "loginWith": "Logga in med {name}",
   "loginServiceWaiting": "Väntar på inloggningen i webbläsaren…",
   "couldNotGetSession": "Kunde inte hämta en session.",

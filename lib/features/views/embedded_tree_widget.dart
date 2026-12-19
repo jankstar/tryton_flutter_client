@@ -11,6 +11,7 @@ import '../../core/xml/form_xml_parser.dart';
 import '../../core/xml/view_definition.dart';
 import '../actions/action_service.dart' show DialogActionUi, actionServiceProvider;
 import '../../shared/errors/error_dialogs.dart';
+import '../shell/tab_manager.dart' show tabsProvider;
 import '../model/field_definition.dart';
 import '../model/field_support.dart';
 import '../model/model_service.dart';
@@ -20,6 +21,7 @@ import 'form_dialog.dart';
 import 'record_form.dart';
 import 'record_widget_values.dart';
 import 'search_dialog.dart';
+import 'text_area.dart' show FormScrollArea;
 import 'tree_view.dart';
 import 'wizard_widget.dart' show wizardInvalidTexts;
 import '../../shared/dialogs/tryton_dialogs.dart';
@@ -83,6 +85,10 @@ class EmbeddedTreeWidget extends ConsumerStatefulWidget {
   /// Breadcrumb of the popups.
   final List<String> breadcrumb;
 
+  /// State taken over from the embedded widget; set only in the dialog of
+  /// „Enlarge“.
+  final _X2ManyState? _initial;
+
   const EmbeddedTreeWidget({
     super.key,
     required this.parent,
@@ -91,11 +97,28 @@ class EmbeddedTreeWidget extends ConsumerStatefulWidget {
     this.readOnly = false,
     bool? parentReadOnly,
     this.breadcrumb = const [],
-  }) : parentReadOnly = parentReadOnly ?? readOnly;
+  })  : parentReadOnly = parentReadOnly ?? readOnly,
+        _initial = null;
+
+  /// [source] once more in the dialog of „Enlarge“ (spec T10): the same
+  /// parent record and child group, only the view state is its own.
+  EmbeddedTreeWidget._enlarged(EmbeddedTreeWidget source, _X2ManyState initial)
+      : parent = source.parent,
+        fieldDef = source.fieldDef,
+        node = source.node,
+        readOnly = source.readOnly,
+        parentReadOnly = source.parentReadOnly,
+        breadcrumb = source.breadcrumb,
+        _initial = initial,
+        super(key: const ValueKey('x2m-enlarged'));
 
   @override
   ConsumerState<EmbeddedTreeWidget> createState() => _EmbeddedTreeWidgetState();
 }
+
+/// What „Enlarge“ hands to the dialog and back: table or inline form, the
+/// record of the form and the selection.
+typedef _X2ManyState = ({bool formMode, Record? current, List<Record> selected});
 
 class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
   ViewDefinition? _treeView;
@@ -112,6 +135,18 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
   /// A popup is open.
   bool _popup = false;
 
+  /// This is the widget in the dialog of „Enlarge“.
+  bool get _isEnlarged => widget._initial != null;
+
+  /// While the dialog of „Enlarge“ is open: the current configuration of
+  /// this widget, which the dialog follows (e.g. a changed readonly).
+  ValueNotifier<EmbeddedTreeWidget>? _live;
+
+  /// The enlarged widget is closing.
+  bool _shrinking = false;
+
+  /// Selection for the table's screen once it is created.
+  List<Record> _initialSelection = const [];
 
   /// Inline form view (`form` in `mode`).
   ViewDefinition? _formView;
@@ -152,9 +187,23 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
   @override
   void initState() {
     super.initState();
-    _formMode = _mode.isNotEmpty && _mode.first == 'form';
+    final initial = widget._initial;
+    _formMode = initial?.formMode ?? (_mode.isNotEmpty && _mode.first == 'form');
+    _current = initial?.current;
+    _initialSelection = initial?.selected ?? const [];
     _loadView();
     _loadAccess();
+  }
+
+  @override
+  void didUpdateWidget(EmbeddedTreeWidget old) {
+    super.didUpdateWidget(old);
+    if (_live != null) {
+      // (the dialog is another subtree: not during this build)
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _live?.value = widget;
+      });
+    }
   }
 
   /// Views of the widget (`mode`, default `tree,form`).
@@ -730,6 +779,116 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
     setState(() {});
   }
 
+  // ─── Enlarge (spec T10, a deliberate extension) ──────────────────────────
+
+  _X2ManyState get _viewState => (
+        formMode: _formMode,
+        current: _formMode ? _current : _selected.firstOrNull,
+        selected: [..._actionRecords],
+      );
+
+  /// Writes the typed text (inline form or edited cell) and waits for its
+  /// on_change.
+  Future<void> _flushInputs() => _run(() async {
+        FocusManager.instance.primaryFocus?.unfocus();
+        await Future<void>.delayed(Duration.zero);
+        _formMode ? await _flushInline() : await _table.flush();
+        await recordTreeIdle(widget.parent);
+      });
+
+  /// The widget in a large dialog: a second [EmbeddedTreeWidget] on the
+  /// same child group. This one stays behind the modal dialog, like behind
+  /// the form popup, and takes the view state back afterwards.
+  Future<void> _enlarge() => _popupRun(() async {
+        await _flushInputs();
+        if (!mounted) return;
+        final initial = _viewState;
+        final live = _live = ValueNotifier(widget);
+        final _X2ManyState? result;
+        try {
+          result = await showDialog<_X2ManyState>(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => enlargedDialog(
+              context,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: ValueListenableBuilder(
+                  valueListenable: live,
+                  builder: (context, source, _) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+                        child: Text(
+                            breadcrumbTitle(
+                                source.breadcrumb, source.fieldDef.label),
+                            key: const ValueKey('x2m-enlarged-title'),
+                            style: Theme.of(context).textTheme.titleMedium,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis),
+                      ),
+                      Expanded(
+                          child: EmbeddedTreeWidget._enlarged(source, initial)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        } finally {
+          _live = null;
+        }
+        if (result != null && mounted) await _takeState(result);
+      });
+
+  /// Closes the enlarged widget („Shrink“, Escape, Back).
+  Future<void> _shrink() async {
+    if (_shrinking || _popup) return;
+    _shrinking = true;
+    await _flushInputs();
+    if (!mounted) return;
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      Navigator.of(context).pop(_viewState);
+    } else {
+      _shrinking = false;
+    }
+  }
+
+  /// View and records of the closed dialog.
+  Future<void> _takeState(_X2ManyState state) async {
+    if (state.formMode) {
+      await _run(_loadFormView);
+      if (!mounted || _formRoot == null) return;
+      _current = state.current; // (checked against the group in the build)
+      _formMode = true;
+      // the dialog may have changed values the options depend on
+      _reloadOptions();
+    } else {
+      _selectInTable(state.selected);
+      _formMode = false;
+    }
+    setState(() {});
+  }
+
+  /// Selects [records] in the table, also while it is not shown.
+  void _selectInTable(List<Record> records) {
+    final group = _group;
+    if (group == null) return;
+    records = [for (final r in records) if (group.contains(r)) r];
+    final screen = _treeScreen;
+    if (screen == null || !identical(screen.group, group)) {
+      _initialSelection = records;
+    } else if (_table.attached) {
+      _table.select(records);
+    } else {
+      // (the table starts with the current record, else the selection)
+      screen
+        ..currentRecord = null
+        ..selectedRecords = records;
+    }
+  }
+
   // ─── Toolbar (spec 9.2.7 „Kopfzeile im Detail“) ──────────────────────────
 
   /// Readonly (spec 9.2.7): the field (static or `states`), the parent
@@ -845,6 +1004,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
           'switch' || 'previous' || 'next' => 0,
           'add' || 'remove' => 1,
           'position' => -1, // with its neighbours
+          'enlarge' => 3,
           _ => 2,
         };
     final runs = <List<(String, IconData, String, VoidCallback?, bool)>>[];
@@ -910,6 +1070,9 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
       ('undelete', Icons.restore_from_trash_outlined,
           _isMany2Many ? l.x2mRestore : l.x2mUndelete,
           enabled.undelete ? _unmarkSelected : null, true),
+      // always active, also read only
+      if (!_isEnlarged)
+        ('enlarge', Icons.open_in_full, l.enlarge, _enlarge, true),
     ];
 
     Widget button((String, IconData, String, VoidCallback?, bool) item) {
@@ -958,7 +1121,9 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
           groupGap * _groups(list).length;
       final available = constraints.maxWidth -
           8 - // padding
-          80 - // the title keeps at least this (shortened with …)
+          // the title keeps at least this (shortened with …); enlarged it
+          // stands above, and „Shrink“ always stays at the right end
+          (_isEnlarged ? buttonWidth + groupGap : 80) -
           (searchEntry ? (narrow ? 120 : 180) + 8 : 0);
       var count = items.length;
       if (extent(items) > available) {
@@ -993,7 +1158,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
         ),
         child: colored(Row(children: [
           // the title (Python: label of the field)
-          Flexible(
+          if (!_isEnlarged) Flexible(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Text(widget.fieldDef.label,
@@ -1048,10 +1213,24 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
                   ),
               ],
             ),
+          if (_isEnlarged) _shrinkButton(),
         ])),
       );
     });
   }
+
+  Widget _shrinkButton() => ToolbarButtonGroup(
+        key: const ValueKey('x2m-group-shrink'),
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        buttonSize: Size.square(TrytonSizes.of(context).headerButton),
+        children: [
+          _TBtn(
+              key: const ValueKey('x2m-shrink'),
+              icon: Icons.close_fullscreen,
+              tip: context.l10n.shrink,
+              onPressed: _shrink),
+        ],
+      );
 
   /// Keys of the table (desktop, Python `One2Many.on_keypress`): Enter/F2
   /// open, F3 new, F4 switch, Delete deletes (with `add_remove` or for
@@ -1104,16 +1283,9 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
     if (_formMode) {
       await _flushInline();
       if (!_hasTree || !await _validateInline()) return;
-      final current = _current;
-      setState(() {
-        _formMode = false;
-        // the table shows the record of the form selected
-        final screen = _treeScreen;
-        if (screen != null) {
-          screen.selectedRecords =
-              current != null && group.contains(current) ? [current] : const [];
-        }
-      });
+      // the table shows the record of the form selected
+      _selectInTable([?_current]);
+      setState(() => _formMode = false);
       return;
     }
     if (!_hasForm) {
@@ -1273,11 +1445,9 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
     }
     if (current != null) _ensureFormLoaded(current);
     final marked = current != null && (current.deleted || current.removed);
-    return Column(
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildToolbar(group),
-        const SizedBox(height: 4),
         if (current == null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1312,26 +1482,68 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
         ],
       ],
     );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildToolbar(group),
+        const SizedBox(height: 4),
+        // enlarged the header stays, the form scrolls below it
+        if (_isEnlarged)
+          Expanded(
+              child: FormScrollArea(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
+                  child: content))
+        else
+          content,
+      ],
+    );
   }
 
   // ─── Build ────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
+    if (!_isEnlarged) return _buildContent(context);
+    // a link, the context menu or an action opened a tab: it must not stay
+    // hidden behind the dialog
+    ref.listen(tabsProvider.select((s) => s.activeTab?.id), (_, _) => _shrink());
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _shrink();
+      },
+      child: CallbackShortcuts(
+        bindings: {const SingleActivator(LogicalKeyboardKey.escape): _shrink},
+        // its own scope: Escape still arrives after an input lost the focus
+        child: FocusScope(autofocus: true, child: _buildContent(context)),
+      ),
+    );
+  }
+
+  /// Instead of the widget (no header): the dialog can still be closed.
+  Widget _placeholder(Widget child) => _isEnlarged
+      ? Column(children: [
+          Align(
+              alignment: AlignmentDirectional.centerEnd, child: _shrinkButton()),
+          child,
+        ])
+      : child;
+
+  Widget _buildContent(BuildContext context) {
     if (_loadingView) {
-      return const SizedBox(height: 60, child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+      return _placeholder(const SizedBox(height: 60, child: Center(child: CircularProgressIndicator(strokeWidth: 2))));
     }
     if (_error != null) {
-      return Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 12));
+      return _placeholder(Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 12)));
     }
     final group = _group;
-    if (group == null) return const SizedBox.shrink();
+    if (group == null) return _placeholder(const SizedBox.shrink());
     if (_formMode && _formRoot != null) {
       _ensureFields(group, _formView);
       return _buildForm(group);
     }
     final view = _treeView;
-    if (view == null) return const SizedBox.shrink();
+    if (view == null) return _placeholder(const SizedBox.shrink());
     _ensureFields(group, view);
     return _buildTable(group, _screenFor(group, view));
   }
@@ -1356,6 +1568,10 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
       ..invalidTexts = (() => wizardInvalidTexts(context))
       ..preValidate = _preValidate;
     _treeScreenView = screen.currentView = screen.addView(view);
+    screen.selectedRecords = [
+      for (final r in _initialSelection) if (group.contains(r)) r
+    ];
+    _initialSelection = const [];
     if (current != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => current.dispose());
     }
@@ -1368,20 +1584,10 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
     bool isMarked(Record r) => r.deleted || r.removed;
     final height = widget.node?.height;
 
-    // the table takes the height given to the field (yexpand, 9.2.2)
-    return FillColumn(
-      children: [
-        _buildToolbar(group),
-        const SizedBox(height: 4),
-
-        // ── Table: the tree view of the child screen (spec 9.3) ──────────
-        if (records.isEmpty && !_editableTree)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text(l.noEntries, style: TextStyle(color: Theme.of(context).colorScheme.outline, fontSize: 13)),
-          )
-        else
-          FillChild(child: Focus(
+    // ── Table: the tree view of the child screen (spec 9.3) ──────────
+    final Widget? table = records.isEmpty && !_editableTree
+        ? null
+        : Focus(
             canRequestFocus: false,
             skipTraversal: true,
             onKeyEvent: (node, event) => _onKey(event),
@@ -1390,14 +1596,36 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
               view: _treeScreenView!,
               controller: _table,
               keyPrefix: 'x2m',
-              shrinkWrap: true,
+              // enlarged the table fills the dialog and scrolls itself
+              shrinkWrap: !_isEnlarged,
               maxHeight: height != null && height > 0 ? height.toDouble() : null,
               onActivate: (record) {
                 if (!isMarked(record) && _canOpen) _openRecord(record);
               },
               onSelectionChanged: () => setState(() {}),
             ),
-          )),
+          );
+    final empty = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Text(l.noEntries, style: TextStyle(color: Theme.of(context).colorScheme.outline, fontSize: 13)),
+    );
+    if (_isEnlarged) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildToolbar(group),
+          const SizedBox(height: 4),
+          if (table == null) empty else Expanded(child: table),
+        ],
+      );
+    }
+
+    // the table takes the height given to the field (yexpand, 9.2.2)
+    return FillColumn(
+      children: [
+        _buildToolbar(group),
+        const SizedBox(height: 4),
+        if (table == null) empty else FillChild(child: table),
       ],
     );
   }

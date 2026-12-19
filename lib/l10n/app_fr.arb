@@ -624,6 +624,7 @@
   "updateCheckFailed": "Impossible de rechercher des mises à jour",
   "textMore": "plus",
   "enlarge": "Agrandir",
+  "shrink": "Réduire",
   "loginWith": "Se connecter avec {name}",
   "loginServiceWaiting": "En attente de la connexion dans le navigateur…",
   "couldNotGetSession": "Impossible d'obtenir une session.",

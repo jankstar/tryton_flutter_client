@@ -624,6 +624,7 @@
   "updateCheckFailed": "Die Suche nach Updates ist fehlgeschlagen",
   "textMore": "mehr",
   "enlarge": "Vergrößern",
+  "shrink": "Verkleinern",
   "loginWith": "Anmelden mit {name}",
   "loginServiceWaiting": "Warten auf die Anmeldung im Browser …",
   "couldNotGetSession": "Die Session-Anforderung ist fehlgeschlagen.",

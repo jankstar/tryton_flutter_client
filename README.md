@@ -32,7 +32,7 @@ A native cross-platform client for the [Tryton ERP system](https://www.tryton.or
 **Views**
 - Form: XML grid layout (`col`, `colspan`, `expand`, groups, notebooks, expanders, paned), floating labels, `states`, buttons, links with counters, images, translation dialog
 - All field widgets: char, text, integer, float, numeric, date, datetime, time, timedelta, boolean, selection, multiselection, many2one, reference, one2many, many2many, binary/image/document preview, rich text, URL/e-mail/phone, progress bar, colour, password
-- One2many/many2many: embedded list = full tree view, toolbar as in the Python client, popup forms, `add_remove`, `size`, `sequence`, `product`, `pre_validate`
+- One2many/many2many: embedded list = full tree view, toolbar as in the Python client, popup forms, `add_remove`, `size`, `sequence`, `product`, `pre_validate`; „Enlarge“ shows the list in a large dialog (an extension, handy on tablets)
 - Tree/list: paging, sorting, tree expand/collapse, editable rows, sums, column widths and optional columns, context menu, copy/paste, drag & drop on `sequence`, `visual`
 - list-form (mobile cards), graph (bar/line/pie with `graph_open`), calendar (month/week/day, drag & drop), board
 

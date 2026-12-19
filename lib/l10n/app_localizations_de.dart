@@ -1240,6 +1240,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enlarge => 'Vergrößern';
 
   @override
+  String get shrink => 'Verkleinern';
+
+  @override
   String loginWith(String name) {
     return 'Anmelden mit $name';
   }

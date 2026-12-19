@@ -1238,6 +1238,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enlarge => 'Ampliar';
 
   @override
+  String get shrink => 'Reducir';
+
+  @override
   String loginWith(String name) {
     return 'Iniciar sesión con $name';
   }

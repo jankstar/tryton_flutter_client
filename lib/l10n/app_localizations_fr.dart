@@ -1241,6 +1241,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enlarge => 'Agrandir';
 
   @override
+  String get shrink => 'Réduire';
+
+  @override
   String loginWith(String name) {
     return 'Se connecter avec $name';
   }

@@ -624,6 +624,7 @@
   "updateCheckFailed": "Nie udało się sprawdzić aktualizacji",
   "textMore": "więcej",
   "enlarge": "Powiększ",
+  "shrink": "Pomniejsz",
   "loginWith": "Zaloguj się przez {name}",
   "loginServiceWaiting": "Oczekiwanie na logowanie w przeglądarce…",
   "couldNotGetSession": "Nie udało się ustanowić sesji.",

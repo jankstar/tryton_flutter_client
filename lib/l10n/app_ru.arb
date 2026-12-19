@@ -624,6 +624,7 @@
   "updateCheckFailed": "Не удалось проверить обновления",
   "textMore": "ещё",
   "enlarge": "Увеличить",
+  "shrink": "Уменьшить",
   "loginWith": "Войти через {name}",
   "loginServiceWaiting": "Ожидание входа в браузере…",
   "couldNotGetSession": "Не удалось получить сессию.",

@@ -624,6 +624,7 @@
   "updateCheckFailed": "Kunne ikke søge efter opdateringer",
   "textMore": "mere",
   "enlarge": "Forstør",
+  "shrink": "Formindsk",
   "loginWith": "Log ind med {name}",
   "loginServiceWaiting": "Venter på login i browseren…",
   "couldNotGetSession": "Kunne ikke hente en session.",

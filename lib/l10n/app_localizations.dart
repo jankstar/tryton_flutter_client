@@ -88,8 +88,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -97,9 +96,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2331,11 +2328,17 @@ abstract class AppLocalizations {
   /// **'more'**
   String get textMore;
 
-  /// Button in a multi-line text: shows the whole text in a large dialog
+  /// Button in a multi-line text or the header of an x2many table: shows it in a large dialog
   ///
   /// In en, this message translates to:
   /// **'Enlarge'**
   String get enlarge;
+
+  /// Button in an enlarged x2many table: closes the large dialog, back to the form
+  ///
+  /// In en, this message translates to:
+  /// **'Shrink'**
+  String get shrink;
 
   /// Login screen button: sign in through an external login service (single sign-on) of the server
   ///

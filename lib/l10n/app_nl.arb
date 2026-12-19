@@ -624,6 +624,7 @@
   "updateCheckFailed": "Kan niet controleren op updates",
   "textMore": "meer",
   "enlarge": "Vergroten",
+  "shrink": "Verkleinen",
   "loginWith": "Inloggen met {name}",
   "loginServiceWaiting": "Wachten op het inloggen in de browser…",
   "couldNotGetSession": "Kan geen sessie krijgen.",

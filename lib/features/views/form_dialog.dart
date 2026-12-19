@@ -85,6 +85,39 @@ String breadcrumbTitle(List<String> breadcrumb, String? title) {
 /// Below this window width the form popup is full screen.
 const double formDialogFullscreenWidth = 600;
 
+/// Share of the window (width and height) of an enlarged x2many widget
+/// ([enlargedDialog], spec T10).
+const double enlargedDialogFactor = 0.95;
+
+/// Least distance of [enlargedDialog] to every side of the safe area.
+const double enlargedDialogMargin = 16;
+
+/// Below this window height (a phone in landscape) [enlargedDialog] is
+/// full screen too, not only below [formDialogFullscreenWidth].
+const double enlargedDialogFullscreenHeight = 480;
+
+/// Frame of an enlarged widget: [enlargedDialogFactor] of the window with
+/// at least [enlargedDialogMargin] around it, very small windows full
+/// screen. To be shown with `showDialog`, whose SafeArea keeps it off the
+/// notch and the home indicator (the margin counts from there).
+Widget enlargedDialog(BuildContext context, {required Widget child}) {
+  final size = MediaQuery.sizeOf(context);
+  if (size.width < formDialogFullscreenWidth ||
+      size.height < enlargedDialogFullscreenHeight) {
+    return Dialog.fullscreen(child: child);
+  }
+  return Dialog(
+    insetPadding: const EdgeInsets.all(enlargedDialogMargin),
+    // (limited by the insets: the margin wins over the factor)
+    child: SizedBox(
+      key: const ValueKey('enlarged-frame'),
+      width: size.width * enlargedDialogFactor,
+      height: size.height * enlargedDialogFactor,
+      child: child,
+    ),
+  );
+}
+
 class FormDialog extends ConsumerStatefulWidget {
   final TrytonScreen screen;
   final bool newRecord;

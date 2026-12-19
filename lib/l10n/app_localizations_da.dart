@@ -1235,6 +1235,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get enlarge => 'Forstør';
 
   @override
+  String get shrink => 'Formindsk';
+
+  @override
   String loginWith(String name) {
     return 'Log ind med $name';
   }

@@ -74,6 +74,41 @@ void main() {
     }
   }
 
+  // „Enlarge“ of an x2many table (iPad landscape and portrait)
+  for (final (name, size) in [
+    ('x2many-enlarged', const Size(1133, 744)),
+    ('x2many-enlarged-portrait', const Size(744, 1133)),
+  ]) {
+    for (final theme in [AppTheme.polarFox, AppTheme.blueOcean]) {
+      testWidgets('screenshot $name ${theme.name}', (tester) async {
+        if (out == null) {
+          markTestSkipped('SCREENSHOT_DIR not set');
+          return;
+        }
+        await tester.runAsync(_loadFonts);
+        final boundary = GlobalKey();
+        await pumpApp(
+            tester,
+            controlsServer(),
+            const ScreenWidget(
+                attributes: ScreenAttributes('test.party',
+                    mode: ['form'], resId: 1),
+                title: 'Parties'),
+            settle: false,
+            size: size,
+            theme: scale == null
+                ? theme.buildThemeData()
+                : withTrytonSizes(theme.buildThemeData(), scale),
+            boundary: boundary);
+        await pumpFrames(tester, 40);
+        await _shoot(tester, boundary, '$out/$name-before-${theme.name}.png');
+        await tester.tap(find.byKey(const ValueKey('x2m-enlarge')).first);
+        await pumpFrames(tester, 20);
+        await _shoot(tester, boundary, '$out/$name-${theme.name}.png');
+      }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+    }
+  }
+
   // multi-line text fields: the wizard dialog and a form
   for (final theme in [
     AppTheme.polarFox,

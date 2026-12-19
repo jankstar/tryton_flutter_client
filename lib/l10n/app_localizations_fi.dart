@@ -1236,6 +1236,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get enlarge => 'Suurenna';
 
   @override
+  String get shrink => 'Pienennä';
+
+  @override
   String loginWith(String name) {
     return 'Kirjaudu palvelulla $name';
   }

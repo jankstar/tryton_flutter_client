@@ -118,8 +118,14 @@ class TreeViewController {
   /// Rows are edited inline (`editable`, screen not readonly).
   bool get editable => _state?._editableView ?? false;
 
+  /// A [TreeView] is shown with this controller.
+  bool get attached => _state != null;
+
   /// Selects [records] (the first one becomes the current record).
-  void select(Iterable<Record> records) => _state?._select(records);
+  void select(Iterable<Record> records) {
+    _state?._renderUpTo(records);
+    _state?._select(records);
+  }
 
   /// Selects [record] and edits its first editable cell (new lines of an
   /// editable list).
@@ -318,6 +324,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
     // screen is not notified while the host builds.
     final current = _screen.currentRecord;
     final initial = current != null ? [current] : _screen.selectedRecords;
+    _renderUpTo(initial);
     _selected.addAll(initial);
     _screen.selectedRecords = [
       for (final r in _rows.map((row) => row.record))
@@ -330,6 +337,19 @@ class _TreeViewState extends ConsumerState<TreeView> {
     }
     _rpcCache = ref.read(rpcClientProvider).cache;
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadTreeState());
+  }
+
+  /// Renders enough steps that [records] are among the rows (only rows
+  /// can be selected).
+  void _renderUpTo(Iterable<Record> records) {
+    final group = _screen.group;
+    if (group.length <= _visible) return;
+    for (final r in records) {
+      final i = group.indexOf(r);
+      while (i >= _visible) {
+        _visible += widget.displayStep;
+      }
+    }
   }
 
   void _parse() {

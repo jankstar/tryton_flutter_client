@@ -1238,6 +1238,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enlarge => 'Vergroten';
 
   @override
+  String get shrink => 'Verkleinen';
+
+  @override
   String loginWith(String name) {
     return 'Inloggen met $name';
   }

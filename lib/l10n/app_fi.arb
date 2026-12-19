@@ -624,6 +624,7 @@
   "updateCheckFailed": "Päivitysten tarkistus epäonnistui",
   "textMore": "lisää",
   "enlarge": "Suurenna",
+  "shrink": "Pienennä",
   "loginWith": "Kirjaudu palvelulla {name}",
   "loginServiceWaiting": "Odotetaan kirjautumista selaimessa…",
   "couldNotGetSession": "Istuntoa ei saatu.",

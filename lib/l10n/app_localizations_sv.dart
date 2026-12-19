@@ -1236,6 +1236,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get enlarge => 'Förstora';
 
   @override
+  String get shrink => 'Förminska';
+
+  @override
   String loginWith(String name) {
     return 'Logga in med $name';
   }

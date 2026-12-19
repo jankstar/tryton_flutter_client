@@ -624,6 +624,7 @@
   "updateCheckFailed": "Não foi possível procurar atualizações",
   "textMore": "mais",
   "enlarge": "Ampliar",
+  "shrink": "Reduzir",
   "loginWith": "Entrar com {name}",
   "loginServiceWaiting": "A aguardar o início de sessão no navegador…",
   "couldNotGetSession": "Não foi possível iniciar uma sessão.",

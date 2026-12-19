@@ -1238,6 +1238,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get enlarge => 'Powiększ';
 
   @override
+  String get shrink => 'Pomniejsz';
+
+  @override
   String loginWith(String name) {
     return 'Zaloguj się przez $name';
   }

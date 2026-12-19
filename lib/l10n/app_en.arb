@@ -1250,7 +1250,11 @@
   },
   "enlarge": "Enlarge",
   "@enlarge": {
-    "description": "Button in a multi-line text: shows the whole text in a large dialog"
+    "description": "Button in a multi-line text or the header of an x2many table: shows it in a large dialog"
+  },
+  "shrink": "Shrink",
+  "@shrink": {
+    "description": "Button in an enlarged x2many table: closes the large dialog, back to the form"
   },
   "loginWith": "Sign in with {name}",
   "@loginWith": {

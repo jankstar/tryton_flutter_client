@@ -1236,6 +1236,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enlarge => 'Ampliar';
 
   @override
+  String get shrink => 'Reduzir';
+
+  @override
   String loginWith(String name) {
     return 'Entrar com $name';
   }

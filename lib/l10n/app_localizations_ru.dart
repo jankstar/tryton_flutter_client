@@ -1240,6 +1240,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get enlarge => 'Увеличить';
 
   @override
+  String get shrink => 'Уменьшить';
+
+  @override
   String loginWith(String name) {
     return 'Войти через $name';
   }
