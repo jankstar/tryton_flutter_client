@@ -189,6 +189,29 @@ The port (default 8001) is a global setting in „Edit profiles…“; if anothe
 
 On a phone or tablet `localhost` is the device itself: trytond (`[web] hostname`) and the identity provider (e.g. the Keycloak URLs of the SAML client and its metadata) must use a name the device reaches, e.g. `my-mac.local`, and the client the same server address.
 
+### HTTPS with a self-signed certificate
+
+The client checks the server certificate against the certificates the operating system trusts; it has no own exception list. With a self-signed certificate (e.g. trytond's `[ssl] certificate`/`privatekey` on a development server) the TLS handshake fails and the login only says „Unable to reach the server. Check the server address and the network connection.“ (German: „Server nicht erreichbar …“) – even though the same address works in a browser where the certificate was accepted once.
+
+Make the system trust the certificate:
+
+- **macOS:** add the certificate to the „login“ keychain in Keychain Access and set „When using this certificate“ to „Always Trust“; restart the client.
+- **iOS/iPadOS:** send the certificate as a `.crt` file to the device (AirDrop or mail – never the private key), install it in Settings → General → VPN & Device Management, then switch it on in Settings → General → About → Certificate Trust Settings („Enable full trust for root certificates“).
+- **Windows, Linux, Android:** add it to the trusted root certificates of the system.
+
+iOS only accepts such a certificate if it has `subjectAltName` with the server's name or IP, `basicConstraints=CA:TRUE` (for the full trust switch), `extendedKeyUsage=serverAuth` and a validity of at most 825 days, e.g.:
+
+```bash
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
+  -keyout key.pem -out cert.pem -subj "/CN=192.168.1.10" \
+  -addext "subjectAltName=IP:192.168.1.10,DNS:localhost" \
+  -addext "basicConstraints=critical,CA:TRUE" \
+  -addext "keyUsage=critical,digitalSignature,keyEncipherment,keyCertSign" \
+  -addext "extendedKeyUsage=serverAuth"
+```
+
+For the web client (SAO) and single sign-on over the network HTTPS is required: trytond sets the session cookie of a login service as `Secure`, which browsers only store over HTTPS (or on `localhost`). The desktop and mobile clients get the session through `http://localhost:<port>/` and need no cookie.
+
 ## Tryton compatibility
 
 Like Tryton, there is one branch per series:
