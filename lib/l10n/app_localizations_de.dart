@@ -1273,4 +1273,32 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get loginServicePortInvalid =>
       'Bitte einen Port zwischen 1 und 65535 eingeben.';
+
+  @override
+  String get importConfig => 'Zertifikate oder Profile importieren…';
+
+  @override
+  String get exportConfig => 'Exportieren…';
+
+  @override
+  String get configImportInvalid =>
+      'Die Datei enthält weder Zertifikate noch Verbindungsprofile.';
+
+  @override
+  String get configWriteFailed => 'Die Datei konnte nicht geschrieben werden.';
+
+  @override
+  String trustCertificates(String file, int count) {
+    return 'Den Zertifikaten in „$file“ vertrauen ($count neu)? Die App akzeptiert dann jeden Server, der sich damit ausweist. Importieren Sie nur Dateien aus einer vertrauenswürdigen Quelle.';
+  }
+
+  @override
+  String certificatesImported(int count) {
+    return 'Hinzugefügte Zertifikate: $count';
+  }
+
+  @override
+  String profilesImported(int count) {
+    return 'Hinzugefügte Profile: $count. Sie werden mit OK gespeichert.';
+  }
 }

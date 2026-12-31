@@ -1265,4 +1265,32 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get loginServicePortInvalid => 'Angiv en port mellem 1 og 65535.';
+
+  @override
+  String get importConfig => 'Importér certifikater eller profiler…';
+
+  @override
+  String get exportConfig => 'Eksportér…';
+
+  @override
+  String get configImportInvalid =>
+      'Filen indeholder hverken certifikater eller forbindelsesprofiler.';
+
+  @override
+  String get configWriteFailed => 'Filen kunne ikke skrives.';
+
+  @override
+  String trustCertificates(String file, int count) {
+    return 'Stol på certifikaterne i “$file” ($count nye)? Appen accepterer derefter enhver server, der identificerer sig med dem. Importér kun filer fra en kilde, du stoler på.';
+  }
+
+  @override
+  String certificatesImported(int count) {
+    return 'Tilføjede certifikater: $count';
+  }
+
+  @override
+  String profilesImported(int count) {
+    return 'Tilføjede profiler: $count. De gemmes med OK.';
+  }
 }

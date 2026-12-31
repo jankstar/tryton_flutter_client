@@ -1267,4 +1267,32 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get loginServicePortInvalid => 'Anna portti väliltä 1–65535.';
+
+  @override
+  String get importConfig => 'Tuo varmenteita tai profiileja…';
+
+  @override
+  String get exportConfig => 'Vie…';
+
+  @override
+  String get configImportInvalid =>
+      'Tiedosto ei sisällä varmenteita eikä yhteysprofiileja.';
+
+  @override
+  String get configWriteFailed => 'Tiedostoa ei voitu kirjoittaa.';
+
+  @override
+  String trustCertificates(String file, int count) {
+    return 'Luotetaanko tiedoston ”$file” varmenteisiin (uusia: $count)? Sovellus hyväksyy sen jälkeen kaikki palvelimet, jotka tunnistautuvat niillä. Tuo tiedostoja vain luotettavasta lähteestä.';
+  }
+
+  @override
+  String certificatesImported(int count) {
+    return 'Lisätyt varmenteet: $count';
+  }
+
+  @override
+  String profilesImported(int count) {
+    return 'Lisätyt profiilit: $count. Ne tallennetaan OK-painikkeella.';
+  }
 }

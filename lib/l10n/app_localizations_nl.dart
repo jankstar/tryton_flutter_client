@@ -1268,4 +1268,32 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get loginServicePortInvalid => 'Voer een poort tussen 1 en 65535 in.';
+
+  @override
+  String get importConfig => 'Certificaten of profielen importeren…';
+
+  @override
+  String get exportConfig => 'Exporteren…';
+
+  @override
+  String get configImportInvalid =>
+      'Het bestand bevat geen certificaten en geen verbindingsprofielen.';
+
+  @override
+  String get configWriteFailed => 'Het bestand kon niet worden geschreven.';
+
+  @override
+  String trustCertificates(String file, int count) {
+    return 'De certificaten in ‘$file’ vertrouwen ($count nieuw)? De app accepteert dan elke server die zich daarmee identificeert. Importeer alleen bestanden van een betrouwbare bron.';
+  }
+
+  @override
+  String certificatesImported(int count) {
+    return 'Toegevoegde certificaten: $count';
+  }
+
+  @override
+  String profilesImported(int count) {
+    return 'Toegevoegde profielen: $count. Ze worden met OK opgeslagen.';
+  }
 }

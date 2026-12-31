@@ -632,5 +632,12 @@
   "loginServicePortInUse": "Poort {port} voor de inlogdienst wordt door een ander programma gebruikt. Kies een andere poort in de profielen.",
   "loginServiceBrowserFailed": "De browser kon niet worden geopend.",
   "loginServicePort": "Poort voor de omleiding van de inlogdienst",
-  "loginServicePortInvalid": "Voer een poort tussen 1 en 65535 in."
+  "loginServicePortInvalid": "Voer een poort tussen 1 en 65535 in.",
+  "importConfig": "Certificaten of profielen importeren…",
+  "exportConfig": "Exporteren…",
+  "configImportInvalid": "Het bestand bevat geen certificaten en geen verbindingsprofielen.",
+  "configWriteFailed": "Het bestand kon niet worden geschreven.",
+  "trustCertificates": "De certificaten in ‘{file}’ vertrouwen ({count} nieuw)? De app accepteert dan elke server die zich daarmee identificeert. Importeer alleen bestanden van een betrouwbare bron.",
+  "certificatesImported": "Toegevoegde certificaten: {count}",
+  "profilesImported": "Toegevoegde profielen: {count}. Ze worden met OK opgeslagen."
 }

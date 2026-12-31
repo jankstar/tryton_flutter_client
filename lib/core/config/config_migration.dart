@@ -91,19 +91,7 @@ bool mergeConfig(TrytonConfig from, TrytonConfig into) {
     }
   }
 
-  String content(String pem) => pem.replaceAll(RegExp(r'\s'), '');
-  final present = {for (final pem in into.caCerts()) content(pem)};
-  final missing = [
-    for (final pem in from.caCerts())
-      if (!present.contains(content(pem))) pem
-  ];
-  if (missing.isNotEmpty) {
-    final old = into.storage.read(TrytonConfig.caCertsFile) ?? '';
-    final separator = old.isEmpty || old.endsWith('\n') ? '' : '\n';
-    ok = into.storage.write(TrytonConfig.caCertsFile,
-            '$old$separator${missing.join('\n')}\n') &&
-        ok;
-  }
+  ok = into.addCaCerts(from.caCerts()) && ok;
   return ok;
 }
 

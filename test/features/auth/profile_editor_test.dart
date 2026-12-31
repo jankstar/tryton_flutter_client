@@ -1,11 +1,18 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tryton_flutter_client/core/config/tryton_config.dart';
 import 'package:tryton_flutter_client/core/session/login_service.dart';
 import 'package:tryton_flutter_client/core/session/profiles.dart';
+import 'package:tryton_flutter_client/features/auth/config_transfer.dart';
 import 'package:tryton_flutter_client/features/auth/profile_editor.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
+import 'package:tryton_flutter_client/shared/utils/file_actions.dart';
 
 /// Profile editor (spec 3.1, Python `DBListEditor`).
 void main() {
@@ -20,8 +27,8 @@ void main() {
   /// Opens the editor; [result] receives its answer.
   Future<void> open(WidgetTester tester,
       void Function(({List<ConnectionProfile> profiles, String? selected})?) result,
-      {ServerProbe? probe}) async {
-    tester.view.physicalSize = const Size(1000, 800);
+      {ServerProbe? probe, Size size = const Size(1000, 800)}) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
@@ -133,4 +140,138 @@ void main() {
     await open(tester, (_) {});
     expect(find.byKey(const ValueKey('profile-service-port')), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.fuchsia));
+
+  group('import and export (iOS/Android, T12)', () {
+    late _FakeFiles files;
+    setUp(() => FileActions.instance = files = _FakeFiles());
+    tearDown(() => FileActions.instance = FileActions());
+
+    Future<void> import(WidgetTester tester, String name, String text) async {
+      files.next = (name: name, bytes: utf8.encode(text));
+      await tester.tap(find.byKey(const ValueKey('config-import')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> close(WidgetTester tester, String key) async {
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('profiles.cfg: new ones added, saved with OK; exported in '
+        'the same format', (tester) async {
+      ({List<ConnectionProfile> profiles, String? selected})? answer;
+      await open(tester, (r) => answer = r);
+      await import(
+          tester,
+          'profiles.cfg',
+          '[Same]\nhost = srv:8000\ndatabase = tryton\nusername = admin\n'
+              '[Standard]\nhost = b.example.com\ndatabase = b\nusername = u\n');
+      expect(find.text('Profiles added: 1. They are saved with OK.'),
+          findsOneWidget);
+      await close(tester, 'dialog-ok');
+      expect(TrytonConfig.instance.storage.read('profiles.cfg'), isNull);
+
+      await tester.tap(find.byKey(const ValueKey('config-export')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('profiles.cfg'));
+      await tester.pumpAndSettle();
+      expect(profilesOf(files.saved['profiles.cfg']!).map((p) => p.name),
+          ['Standard', 'Standard 2']);
+
+      await close(tester, 'profile-ok');
+      expect(answer!.selected, 'Standard 2');
+      expect(answer!.profiles.last.serverUrl, 'b.example.com');
+    });
+
+    testWidgets('unusable files: a message, nothing changes', (tester) async {
+      await open(tester, (_) {});
+      for (final text in [
+        'just text',
+        '[login]\nprofile = x\n',
+        '-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n',
+      ]) {
+        await import(tester, 'file', text);
+        expect(
+            find.text('The file contains neither certificates nor connection '
+                'profiles.'),
+            findsOneWidget);
+        await close(tester, 'dialog-ok');
+      }
+      expect(TrytonConfig.instance.caCerts(), isEmpty);
+    });
+
+    testWidgets('certificates: only after the question, then ca_certs can be '
+        'exported', (tester) async {
+      final pem = _certificate();
+      if (pem == null) return markTestSkipped('no openssl');
+      await open(tester, (_) {});
+      await import(tester, 'my.pem', pem);
+      expect(find.textContaining('Trust the certificates in “my.pem” (1 new)?'),
+          findsOneWidget);
+      await close(tester, 'dialog-cancel');
+      expect(TrytonConfig.instance.caCerts(), isEmpty);
+      await import(tester, 'my.pem', pem);
+      await close(tester, 'dialog-ok');
+      expect(find.text('Certificates added: 1'), findsOneWidget);
+      await close(tester, 'dialog-ok');
+      expect(TrytonConfig.instance.caCerts(), hasLength(1));
+      await tester.tap(find.byKey(const ValueKey('config-export')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ca_certs'));
+      await tester.pumpAndSettle();
+      expect(certificatesOf(files.saved['ca_certs']!), hasLength(1));
+    });
+
+    testWidgets('fits a phone; not on the desktop', (tester) async {
+      await open(tester, (_) {}, size: const Size(390, 844));
+      expect(find.byKey(const ValueKey('config-import')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await close(tester, 'profile-cancel');
+      FileActions.instance = _FakeFiles(onPhone: false);
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('config-import')), findsNothing);
+      expect(find.byKey(const ValueKey('config-export')), findsNothing);
+    });
+  });
+}
+
+class _FakeFiles extends FileActions {
+  _FakeFiles({this.onPhone = true});
+  final bool onPhone;
+  PickedFile? next;
+  final Map<String, Uint8List> saved = {};
+
+  @override
+  bool get mobile => onPhone;
+
+  @override
+  Future<List<PickedFile>> pick(
+          {bool multiple = false, bool images = false, String? filters}) async =>
+      [?next];
+
+  @override
+  Future<bool> save(String name, Uint8List bytes) async {
+    saved[name] = bytes;
+    return true;
+  }
+}
+
+/// A self-signed certificate made for the test; null without openssl.
+String? _certificate() {
+  final temp = Directory.systemTemp.createTempSync('tryton_cert_');
+  try {
+    final result = Process.runSync('openssl', [
+      ...['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '30'],
+      ...['-subj', '/CN=test', '-keyout', '${temp.path}/key.pem'],
+      ...['-out', '${temp.path}/cert.pem'],
+    ]);
+    return result.exitCode == 0
+        ? File('${temp.path}/cert.pem').readAsStringSync()
+        : null;
+  } on ProcessException {
+    return null;
+  } finally {
+    temp.deleteSync(recursive: true);
+  }
 }

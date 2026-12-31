@@ -632,5 +632,12 @@
   "loginServicePortInUse": "Toinen ohjelma käyttää kirjautumispalvelun porttia {port}. Valitse profiileissa toinen portti.",
   "loginServiceBrowserFailed": "Selainta ei voitu avata.",
   "loginServicePort": "Kirjautumispalvelun uudelleenohjauksen portti",
-  "loginServicePortInvalid": "Anna portti väliltä 1–65535."
+  "loginServicePortInvalid": "Anna portti väliltä 1–65535.",
+  "importConfig": "Tuo varmenteita tai profiileja…",
+  "exportConfig": "Vie…",
+  "configImportInvalid": "Tiedosto ei sisällä varmenteita eikä yhteysprofiileja.",
+  "configWriteFailed": "Tiedostoa ei voitu kirjoittaa.",
+  "trustCertificates": "Luotetaanko tiedoston ”{file}” varmenteisiin (uusia: {count})? Sovellus hyväksyy sen jälkeen kaikki palvelimet, jotka tunnistautuvat niillä. Tuo tiedostoja vain luotettavasta lähteestä.",
+  "certificatesImported": "Lisätyt varmenteet: {count}",
+  "profilesImported": "Lisätyt profiilit: {count}. Ne tallennetaan OK-painikkeella."
 }

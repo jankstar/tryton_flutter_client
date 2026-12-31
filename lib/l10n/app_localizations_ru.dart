@@ -1270,4 +1270,32 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loginServicePortInvalid => 'Введите порт от 1 до 65535.';
+
+  @override
+  String get importConfig => 'Импортировать сертификаты или профили…';
+
+  @override
+  String get exportConfig => 'Экспортировать…';
+
+  @override
+  String get configImportInvalid =>
+      'Файл не содержит ни сертификатов, ни профилей подключения.';
+
+  @override
+  String get configWriteFailed => 'Не удалось записать файл.';
+
+  @override
+  String trustCertificates(String file, int count) {
+    return 'Доверять сертификатам из файла «$file» (новых: $count)? Приложение будет принимать любой сервер, который предъявит их. Импортируйте файлы только из надёжного источника.';
+  }
+
+  @override
+  String certificatesImported(int count) {
+    return 'Добавлено сертификатов: $count';
+  }
+
+  @override
+  String profilesImported(int count) {
+    return 'Добавлено профилей: $count. Они сохраняются кнопкой OK.';
+  }
 }

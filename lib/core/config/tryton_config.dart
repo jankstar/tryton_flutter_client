@@ -206,4 +206,25 @@ class TrytonConfig {
 
   /// The additional trusted certificates (PEM blocks).
   List<String> caCerts() => pemBlocks(storage.read(caCertsFile) ?? '');
+
+  /// The certificates of [pems] missing in `ca_certs` (compared without
+  /// line breaks).
+  List<String> missingCaCerts(List<String> pems) {
+    String content(String pem) => pem.replaceAll(RegExp(r'\s'), '');
+    final present = {for (final pem in caCerts()) content(pem)};
+    return [
+      for (final pem in pems)
+        if (present.add(content(pem))) pem
+    ];
+  }
+
+  /// Appends the certificates of [pems] missing in `ca_certs`.
+  bool addCaCerts(List<String> pems) {
+    final missing = missingCaCerts(pems);
+    if (missing.isEmpty) return true;
+    final old = storage.read(caCertsFile) ?? '';
+    final separator = old.isEmpty || old.endsWith('\n') ? '' : '\n';
+    return storage.write(
+        caCertsFile, '$old$separator${missing.join('\n')}\n');
+  }
 }

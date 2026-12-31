@@ -632,5 +632,12 @@
   "loginServicePortInUse": "Le port {port} du service de connexion est utilisé par un autre programme. Choisissez un autre port dans les profils.",
   "loginServiceBrowserFailed": "Impossible d'ouvrir le navigateur.",
   "loginServicePort": "Port de redirection du service de connexion",
-  "loginServicePortInvalid": "Saisissez un port entre 1 et 65535."
+  "loginServicePortInvalid": "Saisissez un port entre 1 et 65535.",
+  "importConfig": "Importer des certificats ou des profils…",
+  "exportConfig": "Exporter…",
+  "configImportInvalid": "Le fichier ne contient ni certificats ni profils de connexion.",
+  "configWriteFailed": "Le fichier n’a pas pu être écrit.",
+  "trustCertificates": "Faire confiance aux certificats de « {file} » (nouveaux : {count}) ? L’application acceptera alors tout serveur qui s’identifie avec eux. N’importez que des fichiers provenant d’une source fiable.",
+  "certificatesImported": "Certificats ajoutés : {count}",
+  "profilesImported": "Profils ajoutés : {count}. Ils sont enregistrés avec OK."
 }

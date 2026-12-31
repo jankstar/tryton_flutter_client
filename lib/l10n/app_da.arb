@@ -632,5 +632,12 @@
   "loginServicePortInUse": "Port {port} til login-tjenesten bruges af et andet program. Vælg en anden port i profilerne.",
   "loginServiceBrowserFailed": "Browseren kunne ikke åbnes.",
   "loginServicePort": "Port til login-tjenestens omdirigering",
-  "loginServicePortInvalid": "Angiv en port mellem 1 og 65535."
+  "loginServicePortInvalid": "Angiv en port mellem 1 og 65535.",
+  "importConfig": "Importér certifikater eller profiler…",
+  "exportConfig": "Eksportér…",
+  "configImportInvalid": "Filen indeholder hverken certifikater eller forbindelsesprofiler.",
+  "configWriteFailed": "Filen kunne ikke skrives.",
+  "trustCertificates": "Stol på certifikaterne i “{file}” ({count} nye)? Appen accepterer derefter enhver server, der identificerer sig med dem. Importér kun filer fra en kilde, du stoler på.",
+  "certificatesImported": "Tilføjede certifikater: {count}",
+  "profilesImported": "Tilføjede profiler: {count}. De gemmes med OK."
 }

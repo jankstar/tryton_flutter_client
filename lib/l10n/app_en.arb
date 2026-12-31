@@ -1297,5 +1297,51 @@
   "loginServicePortInvalid": "Enter a port between 1 and 65535.",
   "@loginServicePortInvalid": {
     "description": "Profile editor: the port of the login service redirect is not a number from 1 to 65535"
+  },
+  "importConfig": "Import certificates or profiles…",
+  "@importConfig": {
+    "description": "Profile editor on iOS/Android: button to import ca_certs or profiles.cfg"
+  },
+  "exportConfig": "Export…",
+  "@exportConfig": {
+    "description": "Profile editor on iOS/Android: menu to export profiles.cfg or ca_certs"
+  },
+  "configImportInvalid": "The file contains neither certificates nor connection profiles.",
+  "@configImportInvalid": {
+    "description": "Import: unusable file"
+  },
+  "configWriteFailed": "The file could not be written.",
+  "@configWriteFailed": {
+    "description": "Import/export: writing failed"
+  },
+  "trustCertificates": "Trust the certificates in “{file}” ({count} new)? The app then accepts every server that identifies itself with them. Only import files from a source you trust.",
+  "@trustCertificates": {
+    "description": "Question before imported certificates are trusted",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "certificatesImported": "Certificates added: {count}",
+  "@certificatesImported": {
+    "description": "Notice after the import of certificates",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profilesImported": "Profiles added: {count}. They are saved with OK.",
+  "@profilesImported": {
+    "description": "Notice after the import of profiles; OK is the button of the profile editor",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

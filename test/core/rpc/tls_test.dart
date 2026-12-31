@@ -8,6 +8,7 @@ import 'package:tryton_flutter_client/core/rpc/bus_service.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_client.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_exceptions.dart';
 import 'package:tryton_flutter_client/core/rpc/tls.dart';
+import 'package:tryton_flutter_client/features/auth/config_transfer.dart';
 
 /// `ca_certs` and `known_hosts` with a real TLS server (spec T12). The
 /// certificates are made for the test (openssl); no `testWidgets` here:
@@ -111,6 +112,30 @@ void main() {
     ]);
     expect(known(), hasLength(59));
     expect((x509.stdout as String).trim(), endsWith('=${known()}'));
+  });
+
+  tlsTest('imported later (iOS/Android): the existing client trusts it '
+      'without a restart; DER too, a private key is never stored', 'good',
+      () async {
+    final rpc = client();
+    await expectLater(rpc.serverVersion(), throwsA(isA<RpcTlsException>()));
+    final key = File('${temp.path}/good.key').readAsStringSync();
+    expect(certificatesOf(utf8.encode(key)), isEmpty);
+    Process.runSync('openssl', [
+      ...['x509', '-in', '${temp.path}/good.pem', '-outform', 'DER'],
+      ...['-out', '${temp.path}/good.cer'],
+    ]);
+    final der = certificatesOf(File('${temp.path}/good.cer').readAsBytesSync());
+    final pems = certificatesOf(utf8.encode('$key${pem('good')}'));
+    expect(pems, hasLength(1));
+    expect(TrytonConfig.instance.missingCaCerts([...der, ...pems]),
+        hasLength(1), reason: 'the same certificate');
+    expect(importCertificates(der), isTrue);
+    expect(await rpc.serverVersion(), '8.2.0');
+    expect(importCertificates(pems), isTrue);
+    expect(TrytonConfig.instance.caCerts(), hasLength(1));
+    expect(TrytonConfig.instance.storage.read('ca_certs'),
+        isNot(contains('PRIVATE KEY')));
   });
 
   tlsTest('trusted, but for another host name: refused, no fingerprint',

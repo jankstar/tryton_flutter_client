@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../core/config/tryton_config.dart';
 import '../../core/l10n/locale_provider.dart';
 import '../../core/rpc/rpc_client.dart';
 import '../../core/rpc/rpc_exceptions.dart';
@@ -8,6 +9,9 @@ import '../../core/rpc/server_address.dart';
 import '../../core/session/login_service.dart';
 import '../../core/session/profiles.dart';
 import '../../core/session/session.dart';
+import '../../shared/dialogs/tryton_dialogs.dart';
+import '../../shared/utils/file_actions.dart';
+import 'config_transfer.dart';
 import 'service_login.dart' show loginServicesSupported;
 
 /// Version and databases of a server (Python `DBListEditor`): `version`
@@ -230,6 +234,66 @@ class _ProfileEditorState extends State<_ProfileEditor> {
     });
   }
 
+  /// iOS/Android: takes certificates (`ca_certs`, PEM or DER) or profiles
+  /// (`profiles.cfg`) from a file, as the app's directory is not
+  /// accessible there. Certificates are trusted at once after a question,
+  /// profiles are added to the list and saved with OK.
+  Future<void> _import() async {
+    final l = context.l10n;
+    try {
+      final file = (await FileActions.instance.pick()).firstOrNull;
+      if (file == null || !mounted) return;
+      final certificates = certificatesOf(file.bytes);
+      if (certificates.isNotEmpty) {
+        final missing =
+            TrytonConfig.instance.missingCaCerts(certificates).length;
+        if (missing > 0 &&
+            !await showSur(context, l.trustCertificates(file.name, missing))) {
+          return;
+        }
+        final written = importCertificates(certificates);
+        if (!mounted) return;
+        await showMessage(context,
+            written ? l.certificatesImported(missing) : l.configWriteFailed);
+        return;
+      }
+      final profiles = profilesOf(file.bytes);
+      if (profiles.isEmpty) {
+        await showMessage(context, l.configImportInvalid);
+        return;
+      }
+      _store();
+      final merged = addProfiles(_profiles, profiles);
+      final added = merged.length - _profiles.length;
+      setState(() {
+        if (added > 0) _selected = merged[_profiles.length].name;
+        _profiles = merged;
+        _show();
+      });
+      await showMessage(context, l.profilesImported(added));
+    } catch (e) {
+      debugPrint('config import failed (${e.runtimeType})');
+      if (mounted) await showMessage(context, l.configImportInvalid);
+    }
+  }
+
+  /// iOS/Android: saves `profiles.cfg` (the profiles as shown) or
+  /// `ca_certs` where the user chooses.
+  Future<void> _export(String name) async {
+    final l = context.l10n;
+    _store();
+    try {
+      await FileActions.instance.save(
+          name,
+          name == TrytonConfig.profilesFile
+              ? exportProfiles(_profiles)
+              : exportCertificates());
+    } catch (e) {
+      debugPrint('config export failed (${e.runtimeType})');
+      if (mounted) await showMessage(context, l.configWriteFailed);
+    }
+  }
+
   Future<void> _ok() async {
     if (loginServicesSupported) {
       final text = _port.text.trim();
@@ -293,6 +357,33 @@ class _ProfileEditorState extends State<_ProfileEditor> {
             tooltip: l.deleteProfile,
             onPressed: current == null ? null : _delete,
           ),
+          if (FileActions.instance.mobile) ...[
+            const Spacer(),
+            IconButton(
+              key: const ValueKey('config-import'),
+              icon: const Icon(Icons.file_download_outlined),
+              tooltip: l.importConfig,
+              onPressed: _import,
+            ),
+            PopupMenuButton<String>(
+              key: const ValueKey('config-export'),
+              icon: const Icon(Icons.file_upload_outlined),
+              tooltip: l.exportConfig,
+              onSelected: _export,
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: TrytonConfig.profilesFile,
+                  enabled: _profiles.isNotEmpty,
+                  child: const Text(TrytonConfig.profilesFile),
+                ),
+                PopupMenuItem(
+                  value: TrytonConfig.caCertsFile,
+                  enabled: TrytonConfig.instance.caCerts().isNotEmpty,
+                  child: const Text(TrytonConfig.caCertsFile),
+                ),
+              ],
+            ),
+          ],
         ]),
       ],
     );

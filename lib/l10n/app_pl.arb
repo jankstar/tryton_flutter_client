@@ -632,5 +632,12 @@
   "loginServicePortInUse": "Port {port} usługi logowania jest używany przez inny program. Wybierz inny port w profilach.",
   "loginServiceBrowserFailed": "Nie udało się otworzyć przeglądarki.",
   "loginServicePort": "Port przekierowania usługi logowania",
-  "loginServicePortInvalid": "Podaj port od 1 do 65535."
+  "loginServicePortInvalid": "Podaj port od 1 do 65535.",
+  "importConfig": "Importuj certyfikaty lub profile…",
+  "exportConfig": "Eksportuj…",
+  "configImportInvalid": "Plik nie zawiera certyfikatów ani profili połączeń.",
+  "configWriteFailed": "Nie można zapisać pliku.",
+  "trustCertificates": "Zaufać certyfikatom z pliku „{file}” (nowe: {count})? Aplikacja będzie akceptować każdy serwer, który się nimi przedstawi. Importuj tylko pliki z zaufanego źródła.",
+  "certificatesImported": "Dodane certyfikaty: {count}",
+  "profilesImported": "Dodane profile: {count}. Zostaną zapisane po wybraniu OK."
 }

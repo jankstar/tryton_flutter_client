@@ -111,6 +111,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// Services per server address (Python `DBLogin._services`).
   final Map<String, LoginServicesResult> _servicesCache = {};
 
+  /// Forgets the services: with other trusted certificates (`ca_certs`) a
+  /// server may answer now.
+  void forgetServices() => _servicesCache.clear();
+
   /// The address of the latest [loadServices] (older answers are dropped).
   String? _servicesInput;
 

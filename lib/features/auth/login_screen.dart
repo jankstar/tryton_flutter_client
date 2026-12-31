@@ -141,9 +141,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _editProfiles() async {
+    final certificates = TrytonConfig.instance.caCerts().length;
     final result = await showProfileEditor(context,
         profiles: _profiles, selected: _profileName);
-    if (result == null || !mounted) return;
+    if (!mounted) return;
+    // certificates imported (iOS/Android), also when cancelled
+    if (TrytonConfig.instance.caCerts().length != certificates) {
+      ref.read(authProvider.notifier).forgetServices();
+      _loadServices(_serverCtrl.text);
+    }
+    if (result == null) return;
     await _profileStore.save(result.profiles);
     if (!mounted) return;
     setState(() => _profiles = result.profiles);

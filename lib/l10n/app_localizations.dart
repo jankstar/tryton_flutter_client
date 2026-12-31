@@ -2387,6 +2387,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a port between 1 and 65535.'**
   String get loginServicePortInvalid;
+
+  /// Profile editor on iOS/Android: button to import ca_certs or profiles.cfg
+  ///
+  /// In en, this message translates to:
+  /// **'Import certificates or profiles…'**
+  String get importConfig;
+
+  /// Profile editor on iOS/Android: menu to export profiles.cfg or ca_certs
+  ///
+  /// In en, this message translates to:
+  /// **'Export…'**
+  String get exportConfig;
+
+  /// Import: unusable file
+  ///
+  /// In en, this message translates to:
+  /// **'The file contains neither certificates nor connection profiles.'**
+  String get configImportInvalid;
+
+  /// Import/export: writing failed
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be written.'**
+  String get configWriteFailed;
+
+  /// Question before imported certificates are trusted
+  ///
+  /// In en, this message translates to:
+  /// **'Trust the certificates in “{file}” ({count} new)? The app then accepts every server that identifies itself with them. Only import files from a source you trust.'**
+  String trustCertificates(String file, int count);
+
+  /// Notice after the import of certificates
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates added: {count}'**
+  String certificatesImported(int count);
+
+  /// Notice after the import of profiles; OK is the button of the profile editor
+  ///
+  /// In en, this message translates to:
+  /// **'Profiles added: {count}. They are saved with OK.'**
+  String profilesImported(int count);
 }
 
 class _AppLocalizationsDelegate

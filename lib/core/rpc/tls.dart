@@ -11,29 +11,51 @@ import '../config/tryton_config.dart';
 // to those of the system. There is no `badCertificateCallback` anywhere:
 // a certificate that fails the normal check always ends the connection.
 
-/// The trusted certificates of the system plus [pems]; null without any
-/// (the default context). A broken certificate is skipped: added at once
-/// it would make the whole file unusable.
-SecurityContext? trustedContext(List<String> pems) {
-  if (pems.isEmpty) return null;
-  final context = SecurityContext(withTrustedRoots: true);
-  for (final pem in pems) {
-    try {
-      context.setTrustedCertificatesBytes(ascii.encode(pem));
-    } catch (_) {
-      // not a certificate
-    }
+/// [pem] can be used as a trusted certificate.
+bool isCertificate(String pem) {
+  try {
+    SecurityContext(withTrustedRoots: false)
+        .setTrustedCertificatesBytes(ascii.encode(pem));
+    return true;
+  } catch (_) {
+    return false;
   }
-  return context;
 }
 
 /// Every HTTP client of the app (RPC, bus, images of the server) trusts
-/// `ca_certs`; a client created with its own context keeps it.
+/// the certificates of the system and `ca_certs`; a client created with
+/// its own context keeps it.
 class TrytonHttpOverrides extends HttpOverrides {
+  /// One context for all clients: a certificate added later (import on
+  /// iOS/Android) also counts for the clients that exist already.
+  final SecurityContext _context = SecurityContext(withTrustedRoots: true);
+  final Set<String> _added = {};
+
+  /// Trusts the certificates new in `ca_certs`, one by one: a broken one
+  /// would make the whole file unusable. A removed certificate stays
+  /// trusted until the next start.
+  void refresh() {
+    for (final pem in TrytonConfig.instance.caCerts()) {
+      if (!_added.add(pem)) continue;
+      try {
+        _context.setTrustedCertificatesBytes(ascii.encode(pem));
+      } catch (_) {
+        // not a certificate
+      }
+    }
+  }
+
   @override
-  HttpClient createHttpClient(SecurityContext? context) => super
-      .createHttpClient(
-          context ?? trustedContext(TrytonConfig.instance.caCerts()));
+  HttpClient createHttpClient(SecurityContext? context) {
+    if (context == null) refresh();
+    return super.createHttpClient(context ?? _context);
+  }
+}
+
+/// Trusts certificates just added to `ca_certs` without a restart.
+void refreshTrustedCertificates() {
+  final overrides = HttpOverrides.current;
+  if (overrides is TrytonHttpOverrides) overrides.refresh();
 }
 
 /// SHA-1 of the DER certificate like Python `jsonrpc.format_hash`:

@@ -632,5 +632,12 @@
   "loginServicePortInUse": "A porta {port} do serviço de início de sessão está a ser usada por outro programa. Escolha outra porta nos perfis.",
   "loginServiceBrowserFailed": "Não foi possível abrir o navegador.",
   "loginServicePort": "Porta para o redirecionamento do serviço de início de sessão",
-  "loginServicePortInvalid": "Introduza uma porta entre 1 e 65535."
+  "loginServicePortInvalid": "Introduza uma porta entre 1 e 65535.",
+  "importConfig": "Importar certificados ou perfis…",
+  "exportConfig": "Exportar…",
+  "configImportInvalid": "O ficheiro não contém certificados nem perfis de ligação.",
+  "configWriteFailed": "Não foi possível escrever o ficheiro.",
+  "trustCertificates": "Confiar nos certificados de “{file}” ({count} novos)? A aplicação aceitará então qualquer servidor que se identifique com eles. Importe apenas ficheiros de uma fonte fidedigna.",
+  "certificatesImported": "Certificados adicionados: {count}",
+  "profilesImported": "Perfis adicionados: {count}. São guardados com OK."
 }

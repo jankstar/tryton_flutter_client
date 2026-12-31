@@ -197,7 +197,7 @@ On the desktop the client keeps its connection settings in the same files as the
 |---|---|
 | macOS, Linux | `$XDG_CONFIG_HOME/tryton/8.2`, else `~/.config/tryton/8.2` |
 | Windows | `%APPDATA%\.config\tryton\8.2` |
-| iOS, Android | the same files in the app's own directory (not shared) |
+| iOS, Android | the same files in the app's own directory; exchange them by import/export (below) |
 
 | File | Content |
 |---|---|
@@ -227,7 +227,9 @@ cat cert.pem >> ~/.config/tryton/8.2/ca_certs
 
 `ca_certs` applies to the connections of the client itself. The page of a login service opens in the browser, which uses its own trusted certificates.
 
-**Or make the system trust the certificate** (the way on iOS and Android, and for the browser):
+**iOS/iPadOS, Android – import:** login screen → edit profiles → „Import certificates or profiles…“ and choose the certificate (PEM or DER) or a whole `ca_certs` file. After a confirmation it is trusted at once; a private key in the file is ignored. The same button takes the profiles of a `profiles.cfg` (existing ones stay, saved with OK); „Export…“ saves either file, e.g. for the desktop. Only import certificates from a source you trust.
+
+**Or make the system trust the certificate** (also needed for the browser page of a login service):
 
 - **macOS:** add the certificate to the „login“ keychain in Keychain Access and set „When using this certificate“ to „Always Trust“; restart the client.
 - **iOS/iPadOS:** send the certificate as a `.crt` file to the device (AirDrop or mail – never the private key), install it in Settings → General → VPN & Device Management, then switch it on in Settings → General → About → Certificate Trust Settings („Enable full trust for root certificates“).

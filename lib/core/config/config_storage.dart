@@ -23,6 +23,15 @@ abstract class ConfigStorage {
   void backup(String name);
 }
 
+/// UTF-8, else Latin-1 (Python on Windows writes the ANSI code page).
+String decodeConfigText(List<int> bytes) {
+  try {
+    return utf8.decode(bytes);
+  } on FormatException {
+    return latin1.decode(bytes);
+  }
+}
+
 /// Files kept in memory: until [ConfigStorage] is set up at the start,
 /// in tests, and as the last resort without a usable directory.
 class MemoryConfigStorage implements ConfigStorage {
@@ -105,18 +114,10 @@ class DirectoryConfigStorage implements ConfigStorage {
   String? read(String name) {
     try {
       final source = file(name);
-      return source.existsSync() ? _decode(source.readAsBytesSync()) : null;
+      return source.existsSync() ? decodeConfigText(source.readAsBytesSync()) : null;
     } on FileSystemException catch (e) {
       _log('read', name, e);
       return null;
-    }
-  }
-
-  static String _decode(List<int> bytes) {
-    try {
-      return utf8.decode(bytes);
-    } on FormatException {
-      return latin1.decode(bytes);
     }
   }
 
