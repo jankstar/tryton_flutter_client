@@ -10,6 +10,9 @@ enum ConnectionProblem {
   /// No connection could be set up ([RpcConnectException]).
   unreachable,
 
+  /// The certificate of the server is not trusted ([RpcTlsException]).
+  certificate,
+
   /// Broken while the server was processing the request
   /// ([RpcConnectionLostException]): the result is unknown.
   interrupted,
@@ -136,6 +139,8 @@ class ErrorHandler implements RpcErrorProcessor {
         presenter.connectionError(ConnectionProblem.serverTimeout),
       RpcHttpException(:final statusCode) =>
         presenter.httpError(statusCode, httpReason(statusCode)),
+      RpcTlsException() =>
+        presenter.connectionError(ConnectionProblem.certificate),
       RpcConnectException() =>
         presenter.connectionError(ConnectionProblem.unreachable),
       RpcConnectionLostException() =>

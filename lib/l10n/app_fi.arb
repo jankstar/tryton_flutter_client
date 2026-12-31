@@ -599,6 +599,7 @@
   "aboutTranslationsTryton": "Monet tekstit Tryton-projektin käännöksistä",
   "demoPasswordHint": "Demopalvelin: salasana ”demo”",
   "serverUnreachable": "Palvelimeen ei saada yhteyttä. Tarkista palvelimen osoite ja verkkoyhteys.",
+  "certificateNotTrusted": "Palvelimeen ei saada suojattua yhteyttä (HTTPS): sen varmenteeseen ei luoteta tai palvelin ei tarjoa HTTPS-yhteyttä. Lisää varmenne määrityshakemiston tiedostoon ca_certs tai järjestelmän luotettuihin varmenteisiin.",
   "connectionLost": "Yhteys katkesi, kun palvelin käsitteli pyyntöä. Palvelin on ehkä suorittanut toiminnon – lataa tiedot uudelleen ennen kuin yrität uudestaan.",
   "waitAbandoned": "Palvelimen odottaminen lopetettiin. Se saattaa yhä käsitellä pyyntöä; tulos on tuntematon – lataa tiedot uudelleen.",
   "serverTimeout": "Palvelin ei saanut pyyntöä valmiiksi ajoissa (aikakatkaisu). Jos palvelin keskeytti sen, mitään ei muutettu; välityspalvelimen takana se voi olla yhä käynnissä – lataa tiedot uudelleen ennen kuin yrität uudelleen.",

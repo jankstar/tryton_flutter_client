@@ -1155,6 +1155,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De server is niet bereikbaar. Controleer het serveradres en de netwerkverbinding.';
 
   @override
+  String get certificateNotTrusted =>
+      'Geen beveiligde verbinding (HTTPS) met de server: het certificaat wordt niet vertrouwd of de server biedt geen HTTPS aan. Voeg het certificaat toe aan het bestand ca_certs in de configuratiemap of aan de vertrouwde certificaten van het systeem.';
+
+  @override
   String get connectionLost =>
       'De verbinding werd onderbroken terwijl de server het verzoek verwerkte. De server heeft de actie mogelijk uitgevoerd – laad de gegevens opnieuw voordat u het nogmaals probeert.';
 

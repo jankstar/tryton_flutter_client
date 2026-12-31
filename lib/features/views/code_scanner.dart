@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/config/tryton_config.dart';
 import '../../core/l10n/locale_provider.dart';
 import '../../core/model/model.dart' show Record;
 import '../../core/xml/view_definition.dart';
@@ -17,7 +17,7 @@ import '../../shared/errors/error_dialogs.dart';
 // `on_scan_code`.
 
 /// Preference key of the sound (SAO `sao_code_scanner_sound`).
-const codeScannerSoundKey = 'tryton_code_scanner_sound';
+const codeScannerSoundKey = 'client.code_scanner_sound';
 
 /// Plays the sound of a scan ([success] or failure; Python `play_sound`
 /// `success`/`danger`): the system sounds and a vibration. Replaceable in
@@ -138,10 +138,7 @@ class _CodeScannerDialogState extends State<CodeScannerDialog> {
   @override
   void initState() {
     super.initState();
-    SharedPreferences.getInstance().then((prefs) {
-      final sound = prefs.getBool(codeScannerSoundKey);
-      if (sound != null && mounted) setState(() => _sound = sound);
-    }).catchError((Object _) {});
+    _sound = TrytonConfig.instance.getBool(codeScannerSoundKey) ?? _sound;
   }
 
   @override
@@ -153,10 +150,7 @@ class _CodeScannerDialogState extends State<CodeScannerDialog> {
 
   Future<void> _toggleSound() async {
     setState(() => _sound = !_sound);
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(codeScannerSoundKey, _sound);
-    } catch (_) {}
+    TrytonConfig.instance.setAll({codeScannerSoundKey: _sound});
   }
 
   void _play(bool success) {

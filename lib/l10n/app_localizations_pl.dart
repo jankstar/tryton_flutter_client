@@ -1155,6 +1155,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie można połączyć się z serwerem. Sprawdź adres serwera i połączenie sieciowe.';
 
   @override
+  String get certificateNotTrusted =>
+      'Brak bezpiecznego połączenia (HTTPS) z serwerem: jego certyfikat nie jest zaufany lub serwer nie obsługuje HTTPS. Dodaj certyfikat do pliku ca_certs w katalogu konfiguracji lub do zaufanych certyfikatów systemu.';
+
+  @override
   String get connectionLost =>
       'Połączenie zostało przerwane podczas przetwarzania żądania przez serwer. Serwer mógł wykonać operację – odśwież dane przed ponowną próbą.';
 

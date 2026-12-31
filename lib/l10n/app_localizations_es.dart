@@ -1155,6 +1155,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se puede conectar con el servidor. Compruebe la dirección del servidor y la conexión de red.';
 
   @override
+  String get certificateNotTrusted =>
+      'No hay conexión segura (HTTPS) con el servidor: su certificado no es de confianza o el servidor no ofrece HTTPS. Añada el certificado al archivo ca_certs del directorio de configuración o a los certificados de confianza del sistema.';
+
+  @override
   String get connectionLost =>
       'La conexión se interrumpió mientras el servidor procesaba la solicitud. Es posible que el servidor haya ejecutado la acción: recargue los datos antes de volver a intentarlo.';
 

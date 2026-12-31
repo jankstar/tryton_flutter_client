@@ -1158,6 +1158,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de joindre le serveur. Vérifiez l\'adresse du serveur et la connexion réseau.';
 
   @override
+  String get certificateNotTrusted =>
+      'Pas de connexion sécurisée (HTTPS) au serveur : son certificat n’est pas approuvé ou le serveur ne propose pas HTTPS. Ajoutez le certificat au fichier ca_certs du répertoire de configuration ou aux certificats approuvés du système.';
+
+  @override
   String get connectionLost =>
       'La connexion a été interrompue pendant que le serveur traitait la requête. Le serveur a peut-être exécuté l\'action : rechargez les données avant de réessayer.';
 

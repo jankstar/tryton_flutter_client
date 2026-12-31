@@ -189,11 +189,45 @@ The port (default 8001) is a global setting in „Edit profiles…“; if anothe
 
 On a phone or tablet `localhost` is the device itself: trytond (`[web] hostname`) and the identity provider (e.g. the Keycloak URLs of the SAML client and its metadata) must use a name the device reaches, e.g. `my-mac.local`, and the client the same server address.
 
+### Configuration directory
+
+On the desktop the client keeps its connection settings in the same files as the Tryton desktop client (Python/GTK) of the series, so both show the same profiles, know the same servers and use the same device cookies:
+
+| System | Directory |
+|---|---|
+| macOS, Linux | `$XDG_CONFIG_HOME/tryton/8.2`, else `~/.config/tryton/8.2` |
+| Windows | `%APPDATA%\.config\tryton\8.2` |
+| iOS, Android | the same files in the app's own directory (not shared) |
+
+| File | Content |
+|---|---|
+| `profiles.cfg` | connection profiles (never a password). `flutter_url` and `flutter_service` are additions of this client: the address with its scheme or path, and the login service used last |
+| `tryton.conf` | profile and server of the last login (`login.*`), language (`client.lang`), sound of the code scanner, port of the login service redirect; all other settings of the desktop client stay as they are |
+| `known_hosts` | per `host:port` the SHA-1 fingerprint of the server certificate, empty = HTTP. A server known with HTTPS is never asked with HTTP (unless the address says `http://`). The fingerprint is only recorded after the normal certificate check – it never makes a certificate trusted |
+| `ca_certs` | additional trusted certificates (PEM), see below |
+| `device_cookies` | device cookies: they only spare this device the delay after failed logins and do not replace the password |
+
+The directory is created with mode 0700 and written files get 0600. If `tryton.conf`, `profiles.cfg` or `ca_certs` is missing, it is copied from the newest older series, like the desktop client does. Settings of earlier versions of this client are moved into the files at the first start; existing entries win. Session tokens stay in the keychain/keystore of the system; theme, sizes and menu width stay in the app's own preferences.
+
+**macOS:** the app runs in the App Sandbox and may only access `~/.config/tryton/`. It cannot create a missing `~/.config`: then the files are kept in the app container (`~/Library/Containers/de.jankstar.tryton-flutter-client-82/Data/.config/tryton/8.2`) and move to `~/.config/tryton/8.2` at the first start after `~/.config` exists (`mkdir ~/.config`).
+
+**Known limitation – both clients running at the same time:** the Python client reads `tryton.conf` only at its start and writes its own state back after a login and when it quits; changes this client made to `tryton.conf` in between (last profile, language) are lost then. It also drops `login.service.port` whenever it writes the file; this client therefore keeps a copy in `[flutter] service_port`. `known_hosts` and `device_cookies` are read again before every change by both clients. The Python client reads `profiles.cfg` when its login window opens and writes that state back when its profile editor is closed.
+
 ### HTTPS with a self-signed certificate
 
-The client checks the server certificate against the certificates the operating system trusts; it has no own exception list. With a self-signed certificate (e.g. trytond's `[ssl] certificate`/`privatekey` on a development server) the TLS handshake fails and the login only says „Unable to reach the server. Check the server address and the network connection.“ (German: „Server nicht erreichbar …“) – even though the same address works in a browser where the certificate was accepted once.
+The client checks the server certificate against the certificates the operating system trusts **plus** those in the file `ca_certs` of the configuration directory; there is no „accept anyway“. With an untrusted certificate (e.g. trytond's `[ssl] certificate`/`privatekey` on a development server) the login says „No secure connection (HTTPS) to the server: its certificate is not trusted …“ – even though the same address works in a browser where the certificate was accepted once.
 
-Make the system trust the certificate:
+**Desktop – `ca_certs`:** add the certificate (PEM, never the private key) to the file and restart the client:
+
+```bash
+cat cert.pem >> ~/.config/tryton/8.2/ca_certs
+```
+
+> **Different from the Python client:** this client *adds* `ca_certs` to the certificates of the system, the Python client *replaces* them by the file. If `ca_certs` only contains your own certificate, the Python client no longer trusts any public server (e.g. `demo8.2.tryton.org` or a server with a Let's Encrypt certificate). If you use both, put a complete CA bundle into the file first (e.g. Mozilla's from <https://curl.se/docs/caextract.html>) and append your certificate to it.
+
+`ca_certs` applies to the connections of the client itself. The page of a login service opens in the browser, which uses its own trusted certificates.
+
+**Or make the system trust the certificate** (the way on iOS and Android, and for the browser):
 
 - **macOS:** add the certificate to the „login“ keychain in Keychain Access and set „When using this certificate“ to „Always Trust“; restart the client.
 - **iOS/iPadOS:** send the certificate as a `.crt` file to the device (AirDrop or mail – never the private key), install it in Settings → General → VPN & Device Management, then switch it on in Settings → General → About → Certificate Trust Settings („Enable full trust for root certificates“).

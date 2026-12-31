@@ -2184,6 +2184,12 @@ abstract class AppLocalizations {
   /// **'Unable to reach the server. Check the server address and the network connection.'**
   String get serverUnreachable;
 
+  /// Error: the TLS handshake with the server failed; ca_certs is a file name
+  ///
+  /// In en, this message translates to:
+  /// **'No secure connection (HTTPS) to the server: its certificate is not trusted, or the server does not offer HTTPS. Add the certificate to the file ca_certs in the configuration directory or to the trusted certificates of the system.'**
+  String get certificateNotTrusted;
+
   /// Error: the connection broke while the server was processing a request; the result is unknown
   ///
   /// In en, this message translates to:

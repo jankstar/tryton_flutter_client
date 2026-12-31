@@ -1153,6 +1153,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não é possível contactar o servidor. Verifique o endereço do servidor e a ligação de rede.';
 
   @override
+  String get certificateNotTrusted =>
+      'Sem ligação segura (HTTPS) ao servidor: o certificado não é fidedigno ou o servidor não oferece HTTPS. Adicione o certificado ao ficheiro ca_certs no diretório de configuração ou aos certificados fidedignos do sistema.';
+
+  @override
   String get connectionLost =>
       'A ligação foi interrompida enquanto o servidor processava o pedido. O servidor pode ter executado a ação – recarregue os dados antes de tentar novamente.';
 

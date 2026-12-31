@@ -599,6 +599,7 @@
   "aboutTranslationsTryton": "Mange tekster fra Tryton-projektets oversættelser",
   "demoPasswordHint": "Demoserver: adgangskode »demo«",
   "serverUnreachable": "Serveren kan ikke nås. Kontrollér serveradressen og netværksforbindelsen.",
+  "certificateNotTrusted": "Ingen sikker forbindelse (HTTPS) til serveren: Certifikatet er ikke betroet, eller serveren tilbyder ikke HTTPS. Føj certifikatet til filen ca_certs i konfigurationsmappen eller til systemets betroede certifikater.",
   "connectionLost": "Forbindelsen blev afbrudt, mens serveren behandlede anmodningen. Serveren kan have udført handlingen – genindlæs dataene, før du prøver igen.",
   "waitAbandoned": "Holdt op med at vente på serveren. Den behandler muligvis stadig anmodningen; resultatet er ukendt – genindlæs dataene.",
   "serverTimeout": "Serveren afsluttede ikke forespørgslen i tide (timeout). Hvis serveren afbrød den, blev intet ændret; bag en proxy kører den måske stadig – genindlæs dataene, før du prøver igen.",

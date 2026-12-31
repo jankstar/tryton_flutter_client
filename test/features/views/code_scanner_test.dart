@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tryton_flutter_client/core/config/tryton_config.dart';
 import 'package:tryton_flutter_client/features/views/code_scanner.dart';
 
 import 'form_harness.dart';
@@ -73,8 +74,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('scan-code-sound')));
     await tester.pumpAndSettle();
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool(codeScannerSoundKey), isFalse);
+    expect(TrytonConfig.instance.getBool(codeScannerSoundKey), isFalse);
     await scan(tester, 'X');
     expect(sounds, isEmpty, reason: 'sound off');
     expect(find.byType(CodeScannerDialog), findsNothing);

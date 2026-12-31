@@ -1,7 +1,5 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
-
+import '../config/ini_file.dart';
+import '../config/tryton_config.dart';
 import '../rpc/server_address.dart';
 import 'session.dart' show kClientVersion;
 import 'session_store.dart';
@@ -21,11 +19,12 @@ const demoLogin = 'demo';
 final demoHostname = RegExp(r'^demo\d+\.\d+\.tryton\.org$');
 
 /// The demo profile of [series]: name and server `demo<series>.tryton.org`
-/// (HTTPS), database `demo<series>`, user `demo`.
+/// (like Python without a port, i.e. 8000 with HTTPS), database
+/// `demo<series>`, user `demo`.
 ConnectionProfile demoProfile([String series = kClientVersion]) =>
     ConnectionProfile(
       name: 'demo$series.tryton.org',
-      serverUrl: 'https://demo$series.tryton.org',
+      serverUrl: 'demo$series.tryton.org',
       database: 'demo$series',
       login: demoLogin,
     );
@@ -79,14 +78,7 @@ class ConnectionProfile {
           ? null
           : sessionKey(login, serverUrl, database);
 
-  Map<String, dynamic> toJson() => {
-        'name': name,
-        'server_url': serverUrl,
-        'database': database,
-        'login': login,
-        if (service.isNotEmpty) 'service': service,
-      };
-
+  /// A profile of the former list in shared_preferences (migration).
   static ConnectionProfile? fromJson(dynamic j) {
     if (j is! Map || j['name'] is! String || (j['name'] as String).isEmpty) {
       return null;
@@ -100,12 +92,21 @@ class ConnectionProfile {
     );
   }
 
+  /// The same server, database and user.
+  bool sameTarget(ConnectionProfile other) {
+    final a = ServerAddress.parse(serverUrl);
+    final b = ServerAddress.parse(other.serverUrl);
+    return a?.hostPort.toLowerCase() == b?.hostPort.toLowerCase() &&
+        database == other.database &&
+        login == other.login;
+  }
+
   /// The profile serves [host]/[port] and [database] (deep links, E7).
   bool serves(String host, int port, String database) {
-    final uri = Uri.tryParse(serverUrl);
-    return uri != null &&
-        uri.host == host &&
-        uri.port == port &&
+    final address = ServerAddress.parse(serverUrl);
+    return address != null &&
+        address.host == host &&
+        address.port == port &&
         this.database == database;
   }
 
@@ -122,58 +123,77 @@ class ConnectionProfile {
   int get hashCode => Object.hash(name, serverUrl, database, login, service);
 }
 
-/// The profiles and the one used last, kept in `shared_preferences`
-/// (`tryton_profiles`, `tryton_profile_last`). On the first start the
-/// former single settings (`login_server_url`, `login_database`) and the
-/// user of the stored session become the profile „Standard“; without them
-/// – and whenever the list is empty – the demo profile of the series is
-/// created; demo profiles of other series are removed (Python
-/// `DBLogin.__init__`).
+/// Options of a profile only this client knows; the Python client keeps
+/// them. `flutter_url`: the address as entered when it has a scheme or a
+/// path (Python's `host` has neither); `flutter_service`: the login
+/// service used last.
+const _urlOption = 'flutter_url';
+const _serviceOption = 'flutter_service';
+
+/// The profile of [section] in `profiles.cfg`.
+ConnectionProfile readProfile(IniFile ini, String section) {
+  final host = ini.get(section, 'host') ?? '';
+  final url = ini.get(section, _urlOption) ?? '';
+  // only while it still is the address of `host` (changed by Python)
+  final valid = url.isNotEmpty &&
+      ServerAddress.parse(url)?.hostPort.toLowerCase() ==
+          ServerAddress.parse(host)?.hostPort.toLowerCase();
+  return ConnectionProfile(
+    name: section,
+    serverUrl: valid ? url : host,
+    database: ini.get(section, 'database') ?? '',
+    login: ini.get(section, 'username') ?? '',
+    service: ini.get(section, _serviceOption) ?? '',
+  );
+}
+
+/// Writes [profile] into its section; its other options stay.
+void writeProfile(IniFile ini, ConnectionProfile profile) {
+  final section = profile.name;
+  final address = ServerAddress.parse(profile.serverUrl);
+  final plain = address == null ||
+      (address.scheme == null && address.path.isEmpty);
+  ini.addSection(section);
+  ini.set(section, 'host', plain ? profile.serverUrl : address.hostPort);
+  ini.set(section, 'database', profile.database);
+  ini.set(section, 'username', profile.login);
+  void own(String option, String value) => value.isEmpty
+      ? ini.removeOption(section, option)
+      : ini.set(section, option, value);
+  own(_urlOption, plain ? '' : profile.serverUrl);
+  own(_serviceOption, profile.service);
+}
+
+/// The profiles in `profiles.cfg` and the one used last in `tryton.conf`
+/// (`login.profile`), shared with the Python client (spec T12). Whenever
+/// the list is empty the demo profile of the series is created; demo
+/// profiles of other series are removed (Python `DBLogin.__init__`).
 class ProfileStore {
-  static const profilesKey = 'tryton_profiles';
-  static const lastKey = 'tryton_profile_last';
-  static const legacyServerKey = 'login_server_url';
-  static const legacyDatabaseKey = 'login_database';
   static const defaultName = 'Standard';
 
-  /// The user of the stored session (migration of the former settings).
-  final Future<String?> Function()? storedLogin;
+  final TrytonConfig? _config;
+  TrytonConfig get _files => _config ?? TrytonConfig.instance;
 
   /// The series of the demo profile (default: the one of this client).
   final String series;
 
-  ProfileStore({this.storedLogin, this.series = kClientVersion});
+  /// The profiles as last loaded or saved here: only the differences to
+  /// them are written, so changes of the Python client in between stay.
+  List<ConnectionProfile> _known = const [];
 
-  /// The profiles in their order (migrated on the first start; the demo
-  /// profile created and old demos removed, see [withDemo]).
+  ProfileStore({this._config, this.series = kClientVersion});
+
+  List<ConnectionProfile> _read() {
+    final ini = _files.readIni(TrytonConfig.profilesFile);
+    return [for (final s in ini.sections) readProfile(ini, s)];
+  }
+
+  /// The profiles in the order of the file (the demo profile created and
+  /// old demos removed, see [withDemo]).
   Future<List<ConnectionProfile>> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(profilesKey);
-    List<ConnectionProfile> stored;
-    if (raw != null) {
-      try {
-        stored = [
-          for (final p in jsonDecode(raw) as List) ?ConnectionProfile.fromJson(p)
-        ];
-      } catch (_) {
-        stored = const [];
-      }
-    } else {
-      // former settings of an older version
-      final legacyServer = prefs.getString(legacyServerKey);
-      stored = [
-        if (legacyServer != null)
-          ConnectionProfile(
-            name: defaultName,
-            serverUrl: legacyServer,
-            database: prefs.getString(legacyDatabaseKey) ?? '',
-            login: await storedLogin?.call() ?? '',
-          ),
-      ];
-      if (stored.isNotEmpty) await setLast(defaultName);
-    }
+    final stored = _known = _read();
     final profiles = withDemo(stored, series);
-    if (raw == null || !_sameProfiles(profiles, stored)) await save(profiles);
+    if (!_sameProfiles(profiles, stored)) await save(profiles);
     return profiles;
   }
 
@@ -212,18 +232,68 @@ class ProfileStore {
       profiles.where((p) => isDemoProfile(p, series)).firstOrNull ??
       profiles.firstOrNull;
 
+  /// Writes the changes of [profiles] against the ones last loaded.
   Future<void> save(List<ConnectionProfile> profiles) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-        profilesKey, jsonEncode([for (final p in profiles) p.toJson()]));
+    final before = {for (final p in _known) p.name: p};
+    final after = {for (final p in profiles) p.name: p};
+    _files.updateIni(TrytonConfig.profilesFile, (ini) {
+      final removed = [
+        for (final p in _known)
+          if (!after.containsKey(p.name)) p
+      ];
+      for (final p in profiles) {
+        if (before[p.name] == p) continue;
+        if (!before.containsKey(p.name) && !ini.hasSection(p.name)) {
+          // renamed: the section keeps its place and other options
+          final old = removed
+              .where((r) => r.sameTarget(p) && ini.hasSection(r.name))
+              .firstOrNull;
+          if (old != null) {
+            ini.renameSection(old.name, p.name);
+            removed.remove(old);
+          }
+        }
+        writeProfile(ini, p);
+      }
+      for (final p in removed) {
+        ini.removeSection(p.name);
+      }
+    });
+    _known = [...profiles];
   }
 
-  /// Name of the profile used last.
-  Future<String?> last() async =>
-      (await SharedPreferences.getInstance()).getString(lastKey);
+  /// Name of the profile used last: `login.profile`, else the profile of
+  /// the last login (Python `DBLogin.run`).
+  Future<String?> last() async {
+    final conf = _files.readIni(TrytonConfig.confFile);
+    final name = conf.get('login', 'profile') ?? '';
+    if (name.isNotEmpty) return name;
+    final host = conf.get('login', 'host') ?? '';
+    if (host.isEmpty) return null;
+    final login = ConnectionProfile(
+        name: '',
+        serverUrl: host,
+        database: conf.get('login', 'db') ?? '',
+        login: conf.get('login', 'login') ?? '');
+    return _read().where((p) => p.sameTarget(login)).firstOrNull?.name;
+  }
 
-  Future<void> setLast(String name) async =>
-      (await SharedPreferences.getInstance()).setString(lastKey, name);
+  /// Remembers [name] with its server, database and user (Python takes
+  /// the profile only when they are the same).
+  Future<void> setLast(String name) async {
+    final profiles = _files.readIni(TrytonConfig.profilesFile);
+    final profile =
+        profiles.hasSection(name) ? readProfile(profiles, name) : null;
+    _files.setAll({
+      'login.profile': name,
+      if (profile != null) ...{
+        'login.host': profiles.get(name, 'host') ?? '',
+        'login.db': profile.database,
+        'login.login': profile.login,
+        'login.service': '',
+      },
+    });
+  }
 
   /// [profiles] with [profile] replacing the one of the same name (or
   /// appended).
@@ -240,7 +310,9 @@ class ProfileStore {
   static List<ConnectionProfile>? rename(
       List<ConnectionProfile> profiles, String from, String to) {
     to = to.trim();
-    if (to.isEmpty || (to != from && profiles.any((p) => p.name == to))) {
+    if (to.isEmpty ||
+        to == IniFile.defaultSection ||
+        (to != from && profiles.any((p) => p.name == to))) {
       return null;
     }
     return [

@@ -1,8 +1,7 @@
-import 'dart:convert';
-
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../config/tryton_config.dart';
 import '../rpc/rpc_client.dart';
 import '../rpc/rpc_exceptions.dart';
 import 'login_service.dart';
@@ -29,7 +28,6 @@ const kAppBuild = String.fromEnvironment('APP_BUILD');
 /// local build (shown as development version).
 const kAppLabel = String.fromEnvironment('APP_LABEL');
 
-const _deviceCookieKey = 'tryton_device_cookies';
 /// Former non-secret session info in shared_preferences (removed on start).
 const _legacySessionKey = 'tryton_session';
 
@@ -77,7 +75,8 @@ class TrytonSession {
     Map<String, dynamic> parameters, {
     String language = 'de',
   }) async {
-    final deviceCookie = await _loadDeviceCookie(db, username);
+    final deviceCookie = TrytonConfig.instance
+        .deviceCookie(deviceCookieKey(username, rpcClient.baseUrl, db));
     if (deviceCookie != null) parameters['device_cookie'] = deviceCookie;
 
     // Login at `<db>/rpc/` (spec 2.5.1). A 401 here means wrong
@@ -285,19 +284,18 @@ class TrytonSession {
   /// Renews the device cookie (spec 2.5.3). The cookie only protects this
   /// device against the brute-force lockout – it does NOT replace the
   /// password (verified: login with only `device_cookie` →
-  /// `LoginException(password)`).
+  /// `LoginException(password)`). Kept in `device_cookies`, shared with the
+  /// Python client (spec T12).
   Future<void> _renewDeviceCookie(String db, String username) async {
     try {
-      final cookies = await _loadAllDeviceCookies();
       final key = deviceCookieKey(username, rpcClient.baseUrl, db);
       final newCookie = await rpcClient.call(
         db,
         'model.res.user.device.renew',
-        [cookies[key], context],
+        [TrytonConfig.instance.deviceCookie(key), context],
       );
       if (newCookie is String) {
-        cookies[key] = newCookie;
-        await _saveAllDeviceCookies(cookies);
+        TrytonConfig.instance.setDeviceCookie(key, newCookie);
       }
     } catch (_) {
       // Device cookie is optional – ignore errors
@@ -309,32 +307,4 @@ class TrytonSession {
   /// name do not share a cookie.
   static String deviceCookieKey(String login, String baseUrl, String db) =>
       sessionKey(login, baseUrl, db);
-
-  Future<String?> _loadDeviceCookie(String db, String username) async {
-    final cookies = await _loadAllDeviceCookies();
-    return cookies[deviceCookieKey(username, rpcClient.baseUrl, db)];
-  }
-
-  /// `{key: cookie}`. Entries of the former `{database: {login: cookie}}`
-  /// format (without the server) are discarded.
-  Future<Map<String, String>> _loadAllDeviceCookies() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_deviceCookieKey);
-    if (raw == null) return {};
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! Map) return {};
-      return {
-        for (final e in decoded.entries)
-          if (e.value is String) e.key.toString(): e.value as String,
-      };
-    } catch (_) {
-      return {};
-    }
-  }
-
-  Future<void> _saveAllDeviceCookies(Map<String, String> cookies) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_deviceCookieKey, jsonEncode(cookies));
-  }
 }

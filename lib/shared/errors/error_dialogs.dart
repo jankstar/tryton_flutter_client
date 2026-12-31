@@ -37,6 +37,7 @@ Future<void> skipUserWarning(ModelService svc, String name, bool always) =>
 String connectionProblemText(ConnectionProblem problem, AppLocalizations l) =>
     switch (problem) {
       ConnectionProblem.unreachable => l.serverUnreachable,
+      ConnectionProblem.certificate => l.certificateNotTrusted,
       ConnectionProblem.interrupted => l.connectionLost,
       ConnectionProblem.abandoned => l.waitAbandoned,
       ConnectionProblem.serverTimeout => l.serverTimeout,

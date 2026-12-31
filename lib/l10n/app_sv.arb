@@ -599,6 +599,7 @@
   "aboutTranslationsTryton": "Många texter från Tryton-projektets översättningar",
   "demoPasswordHint": "Demoserver: lösenord ”demo”",
   "serverUnreachable": "Det går inte att nå servern. Kontrollera serveradressen och nätverksanslutningen.",
+  "certificateNotTrusted": "Ingen säker anslutning (HTTPS) till servern: certifikatet är inte betrott eller så erbjuder servern inte HTTPS. Lägg till certifikatet i filen ca_certs i konfigurationskatalogen eller bland systemets betrodda certifikat.",
   "connectionLost": "Anslutningen bröts medan servern behandlade begäran. Servern kan ha utfört åtgärden – läs in data igen innan du försöker på nytt.",
   "waitAbandoned": "Slutade vänta på servern. Den kan fortfarande behandla begäran; resultatet är okänt – läs in data igen.",
   "serverTimeout": "Servern slutförde inte begäran i tid (tidsgräns). Om servern avbröt den ändrades ingenting; bakom en proxy kan den fortfarande pågå – läs in data igen innan du försöker på nytt.",

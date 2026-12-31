@@ -1,18 +1,14 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
+import '../config/tryton_config.dart';
+import 'rpc_exceptions.dart';
 
 // The server address of the login (Python client 8.0: `host[:port]`,
 // common.get_hostname/get_port, jsonrpc.make_connection): without a
 // scheme the port defaults to 8000 and HTTPS is tried before HTTP; the
-// scheme that worked is remembered per host:port (Python `known_hosts`).
+// scheme that worked is remembered per host:port in `known_hosts`.
 // With a scheme (`http://…`, `https://…`) the address is taken as given.
 
 /// Port of an address without scheme and port (Python `get_port`).
 const defaultServerPort = 8000;
-
-/// Preference key of the remembered schemes (`{host:port: scheme}`).
-const knownHostsKey = 'tryton_known_hosts';
 
 /// A server address as entered: [scheme] null when none was given.
 class ServerAddress {
@@ -62,18 +58,20 @@ class ServerAddress {
 }
 
 /// Finds the URL of an address: a given scheme as is; otherwise the first
-/// URL [probe] reaches – the remembered scheme first, then HTTPS before
-/// HTTP – and remembers its scheme.
+/// URL [probe] reaches, like Python `jsonrpc.make_connection`: HTTPS
+/// before HTTP, but a server known with HTTPS never falls back to HTTP.
+/// A server known with HTTP is asked with HTTP first (Python: only).
 class ServerResolver {
-  /// Remembered schemes; replaceable in tests.
-  final Future<Map<String, String>> Function() load;
-  final Future<void> Function(Map<String, String> known) save;
+  /// The known scheme of a server (spec T12: `known_hosts`);
+  /// replaceable in tests.
+  final Future<String?> Function(String hostPort) load;
+  final Future<void> Function(String hostPort, String scheme) save;
 
   ServerResolver({
-    Future<Map<String, String>> Function()? load,
-    Future<void> Function(Map<String, String> known)? save,
-  })  : load = load ?? _loadPrefs,
-        save = save ?? _savePrefs;
+    Future<String?> Function(String hostPort)? load,
+    Future<void> Function(String hostPort, String scheme)? save,
+  })  : load = load ?? _load,
+        save = save ?? _save;
 
   /// The URL for [input]; [probe] throws when a URL can't be reached.
   /// The error of the last candidate is rethrown.
@@ -82,14 +80,15 @@ class ServerResolver {
     final address = ServerAddress.parse(input);
     if (address == null) return input.trim();
     if (address.scheme != null) return address.url(address.scheme!);
-    final known = await load();
-    final remembered = known[address.hostPort];
-    // the remembered scheme first; the server may have changed since
+    final remembered = await load(address.hostPort);
     final urls = [
       if (remembered != null) address.url(remembered),
       for (final url in address.candidates)
-        if (remembered == null || !url.startsWith('$remembered://')) url,
+        if (remembered == null ||
+            (remembered == 'http' && !url.startsWith('http://')))
+          url,
     ];
+    (Object, StackTrace)? tls;
     Object? error;
     StackTrace? trace;
     for (final url in urls) {
@@ -97,35 +96,31 @@ class ServerResolver {
         await probe(url);
         final scheme = Uri.parse(url).scheme;
         if (scheme != remembered) {
-          await save({...known, address.hostPort: scheme});
+          await save(address.hostPort, scheme);
         }
         return url;
       } catch (e, s) {
         error = e;
         trace = s;
+        if (e is RpcTlsException) tls ??= (e, s);
       }
+    }
+    // the refused certificate says more than the failed attempt with HTTP
+    if (tls != null && error is! RpcHttpException) {
+      Error.throwWithStackTrace(tls.$1, tls.$2);
     }
     Error.throwWithStackTrace(error!, trace!);
   }
 
-  static Future<Map<String, String>> _loadPrefs() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(knownHostsKey);
-      if (raw == null) return {};
-      final decoded = jsonDecode(raw);
-      return decoded is Map
-          ? {for (final e in decoded.entries) '${e.key}': '${e.value}'}
-          : {};
-    } catch (_) {
-      return {};
-    }
-  }
+  static Future<String?> _load(String hostPort) async =>
+      switch (TrytonConfig.instance.fingerprint(hostPort)) {
+        null => null,
+        '' => 'http',
+        _ => 'https',
+      };
 
-  static Future<void> _savePrefs(Map<String, String> known) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(knownHostsKey, jsonEncode(known));
-    } catch (_) {}
+  /// HTTPS: the connection itself remembers the fingerprint (`tls.dart`).
+  static Future<void> _save(String hostPort, String scheme) async {
+    if (scheme == 'http') TrytonConfig.instance.setFingerprint(hostPort, '');
   }
 }

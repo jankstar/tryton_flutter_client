@@ -5,9 +5,12 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'core/config/config_init.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   registerAppLicenses();
+  await initTrytonConfig();
   runApp(const ProviderScope(child: TrytonFlutterClientApp()));
 }
 

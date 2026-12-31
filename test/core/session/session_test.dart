@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tryton_flutter_client/core/config/tryton_config.dart';
 import 'package:tryton_flutter_client/core/rpc/reauth_service.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_client.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_exceptions.dart';
@@ -136,10 +137,8 @@ void main() {
 
     test('device cookie alone → LoginException(password) (verified A8)',
         () async {
-      SharedPreferences.setMockInitialValues({
-        'tryton_device_cookies':
-            jsonEncode({'admin@127.0.0.1:8000/tryton': 'cookie-1'})
-      });
+      TrytonConfig.instance
+          .setDeviceCookie('admin@127.0.0.1:8000/tryton', 'cookie-1');
       final rpc = RpcClient(
         baseUrl: 'http://127.0.0.1:8000',
         dio: Dio()
@@ -172,12 +171,9 @@ void main() {
     });
 
     test('sent on login and renewed under the server key', () async {
-      SharedPreferences.setMockInitialValues({
-        'tryton_device_cookies': jsonEncode({
-          'admin@127.0.0.1:8000/tryton': 'cookie-0',
-          'admin@other:8000/tryton': 'cookie-x',
-        })
-      });
+      TrytonConfig.instance
+        ..setDeviceCookie('admin@127.0.0.1:8000/tryton', 'cookie-0')
+        ..setDeviceCookie('admin@other:8000/tryton', 'cookie-x');
       final (session, adapter) = make(server);
       await session.loginWithParams('tryton', 'admin', {'password': 'pw'});
       final login = adapter.requests.first;
@@ -185,27 +181,10 @@ void main() {
       final renew = adapter.requests
           .firstWhere((r) => r.method == 'model.res.user.device.renew');
       expect(renew.params[0], 'cookie-0');
-      final prefs = await SharedPreferences.getInstance();
-      expect(jsonDecode(prefs.getString('tryton_device_cookies')!), {
+      expect(TrytonConfig.instance.deviceCookies(), {
         'admin@127.0.0.1:8000/tryton': 'cookie-1',
         'admin@other:8000/tryton': 'cookie-x',
       });
-    });
-
-    test('entries of the old {db: {login: cookie}} format are discarded',
-        () async {
-      SharedPreferences.setMockInitialValues({
-        'tryton_device_cookies': jsonEncode({
-          'tryton': {'admin': 'old-cookie'}
-        })
-      });
-      final (session, adapter) = make(server);
-      await session.loginWithParams('tryton', 'admin', {'password': 'pw'});
-      expect((adapter.requests.first.params[1] as Map)
-          .containsKey('device_cookie'), isFalse);
-      final prefs = await SharedPreferences.getInstance();
-      expect(jsonDecode(prefs.getString('tryton_device_cookies')!),
-          {'admin@127.0.0.1:8000/tryton': 'cookie-1'});
     });
   });
 

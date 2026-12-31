@@ -178,7 +178,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // Like SAO: on error fall back to the free-text field.
       state = state.copyWith(
         status: AuthStatus.error,
-        errorMessage: e.toString(),
+        errorMessage: loginErrorCode(e),
         databases: const [],
       );
     }

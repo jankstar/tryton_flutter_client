@@ -12,10 +12,11 @@ import 'package:tryton_flutter_client/core/rpc/server_address.dart';
 void main() {
   test('localhost:8000 → http://localhost:8000', () async {
     HttpOverrides.global = null;
-    var known = <String, String>{};
+    final known = <String, String>{};
     final rpc = RpcClient(baseUrl: 'http://localhost');
     final url = await ServerResolver(
-            load: () async => known, save: (k) async => known = k)
+            load: (host) async => known[host],
+            save: (host, scheme) async => known[host] = scheme)
         .resolve('localhost:8000', (url) async {
       rpc.baseUrl = url;
       await rpc.serverVersion();

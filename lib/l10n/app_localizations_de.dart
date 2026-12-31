@@ -1157,6 +1157,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Server nicht erreichbar. Bitte Serveradresse und Netzwerkverbindung prüfen.';
 
   @override
+  String get certificateNotTrusted =>
+      'Keine sichere Verbindung (HTTPS) zum Server: Sein Zertifikat ist nicht vertrauenswürdig, oder der Server bietet kein HTTPS an. Fügen Sie das Zertifikat der Datei ca_certs im Konfigurationsverzeichnis oder den vertrauenswürdigen Zertifikaten des Systems hinzu.';
+
+  @override
   String get connectionLost =>
       'Die Verbindung wurde während der Verarbeitung unterbrochen. Der Server hat die Aktion möglicherweise ausgeführt – bitte die Daten neu laden, bevor Sie es erneut versuchen.';
 

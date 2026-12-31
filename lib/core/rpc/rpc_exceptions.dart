@@ -49,6 +49,13 @@ class RpcConnectException extends RpcNetworkException {
   const RpcConnectException(super.message);
 }
 
+/// The TLS handshake failed: the certificate of the server is not trusted
+/// (neither by the system nor by `ca_certs`, spec T12), or the server
+/// does not speak HTTPS.
+class RpcTlsException extends RpcConnectException {
+  const RpcTlsException(super.message);
+}
+
 /// The connection broke while the server was processing the request: the
 /// server may have carried out the call, the result is unknown. Never
 /// sent again automatically (spec T1).

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart' show TextDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../views/text_area.dart' show TextAreaHeights;
+import '../../core/config/tryton_config.dart';
 import '../../core/icons/tryton_icon.dart' show IconFactory;
 import '../../core/l10n/locale_provider.dart';
 import '../../core/model/model.dart' show FloatField;
@@ -210,6 +211,11 @@ final Provider<SessionBootstrap> sessionBootstrapProvider =
       await ref.read(localeProvider.notifier).applyServerLanguage(language);
       ref.read(textDirectionProvider.notifier).state =
           direction == 'rtl' ? TextDirection.rtl : TextDirection.ltr;
+      // for the next start of the Python client, which reads both
+      if (direction != null) {
+        TrytonConfig.instance
+            .setAll({'client.language_direction': direction});
+      }
     },
     publish: (preferences) =>
         ref.read(preferencesProvider.notifier).state = preferences,

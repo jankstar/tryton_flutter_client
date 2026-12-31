@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/locale_provider.dart';
 import '../../core/rpc/rpc_client.dart';
+import '../../core/rpc/rpc_exceptions.dart';
 import '../../core/rpc/server_address.dart';
 import '../../core/session/login_service.dart';
 import '../../core/session/profiles.dart';
@@ -31,6 +32,8 @@ Future<({String? version, List<String>? databases})> probeServer(
     rpc.baseUrl = url;
     // an address with scheme is not probed by resolve
     version ??= await rpc.serverVersion();
+  } on RpcTlsException {
+    rethrow; // shown with its own message
   } catch (_) {}
   try {
     databases = await rpc.listDatabases();
@@ -192,7 +195,19 @@ class _ProfileEditorState extends State<_ProfileEditor> {
     if (url.isEmpty) return;
     final l = context.l10n;
     setState(() => _checking = true);
-    final result = await widget.probe(url);
+    final ({String? version, List<String>? databases}) result;
+    try {
+      result = await widget.probe(url);
+    } on RpcTlsException {
+      if (mounted) {
+        setState(() {
+          _checking = false;
+          _serverMessage = l.certificateNotTrusted;
+          _databases = null;
+        });
+      }
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _checking = false;

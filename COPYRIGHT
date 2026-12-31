@@ -212,7 +212,7 @@ open_filex                                     5.0.0      BSD-3-Clause  direct  
 package_config                                 3.0.0      BSD-3-Clause  transitive                     Copyright 2019, the Dart project authors.
 path                                           1.9.1      BSD-3-Clause  transitive                     Copyright 2014, the Dart project authors.
 path_parsing                                   1.1.0      MIT           transitive                     Copyright (c) 2018 Dan Field
-path_provider                                  2.1.6      BSD-3-Clause  transitive                     Copyright 2013 The Flutter Authors
+path_provider                                  2.1.7      BSD-3-Clause  direct                         Copyright 2013 The Flutter Authors
 path_provider_android                          2.3.1      BSD-3-Clause  transitive                     Copyright 2013 The Flutter Authors
 path_provider_foundation                       2.6.0      BSD-3-Clause  transitive                     Copyright 2013 The Flutter Authors
 path_provider_linux                            2.2.2      BSD-3-Clause  transitive                     Copyright 2013 The Flutter Authors

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show HandshakeException, HttpException, gzip;
+import 'dart:io' show HttpException, TlsException, gzip;
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -11,6 +11,7 @@ import 'reauth_service.dart';
 import 'rpc_activity.dart';
 import 'rpc_cache.dart';
 import 'rpc_exceptions.dart';
+import 'tls.dart';
 
 /// Credentials of a logged-in session: `common.db.login` returns
 /// `[user_id, token, bus_url_host]` (spec 2.5.1).
@@ -86,7 +87,14 @@ class RpcClient {
   })  : _baseUrl = baseUrl.endsWith('/') ? baseUrl : '$baseUrl/',
         cache = cache ?? RpcCache(),
         _sleep = sleep ?? Future.delayed,
-        _dio = dio ?? Dio(defaultOptions());
+        _dio = dio ?? _createDio();
+
+  static Dio _createDio() {
+    final dio = Dio(defaultOptions());
+    final adapter = fingerprintAdapter();
+    if (adapter != null) dio.httpClientAdapter = adapter;
+    return dio;
+  }
 
   /// Options of the RPC [Dio]: [connectTimeout], no read timeout.
   @visibleForTesting
@@ -284,7 +292,7 @@ class RpcClient {
   /// but a connection the server closes after the request was sent also
   /// as `connectionError` – with an `HttpException` („Connection closed
   /// before full header was received“); a TLS handshake failure comes as
-  /// `unknown` with a `HandshakeException`.
+  /// `unknown` with a `HandshakeException` → [RpcTlsException].
   @visibleForTesting
   static RpcNetworkException networkError(DioException e) {
     final status = e.response?.statusCode;
@@ -293,11 +301,10 @@ class RpcClient {
     return switch (e.type) {
       DioExceptionType.cancel => const RpcWaitAbandonedException(),
       _ when e.error is HttpException => RpcConnectionLostException(message),
+      DioExceptionType.badCertificate => RpcTlsException(message),
+      _ when e.error is TlsException => RpcTlsException(message),
       DioExceptionType.connectionTimeout ||
-      DioExceptionType.connectionError ||
-      DioExceptionType.badCertificate =>
-        RpcConnectException(message),
-      DioExceptionType.unknown when e.error is HandshakeException =>
+      DioExceptionType.connectionError =>
         RpcConnectException(message),
       _ => RpcConnectionLostException(message),
     };

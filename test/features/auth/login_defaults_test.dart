@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tryton_flutter_client/app.dart';
+import 'package:tryton_flutter_client/core/config/tryton_config.dart';
 import 'package:tryton_flutter_client/core/session/profiles.dart';
 
 /// The login screen on the first start: the profile of the Tryton demo of
@@ -28,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('English'), findsOneWidget);
     expect(find.text(demoServer), findsWidgets, reason: 'profile name');
-    expect(textOf(tester, 'Server URL'), 'https://$demoServer');
+    expect(textOf(tester, 'Server URL'), demoServer);
     expect(textOf(tester, 'Database'), demoDatabase);
     expect(textOf(tester, 'Username'), 'demo');
     expect(textOf(tester, 'Password'), '');
@@ -37,15 +36,13 @@ void main() {
   });
 
   testWidgets('hint in German, only for the demo profile', (tester) async {
-    SharedPreferences.setMockInitialValues({
-      'tryton_login_language': 'de',
-      ProfileStore.profilesKey: jsonEncode([
-        demoProfile().toJson(),
-        const ConnectionProfile(
-                name: 'Firma', serverUrl: 'erp.example.com', database: 'f', login: 'jan')
-            .toJson(),
-      ]),
-    });
+    SharedPreferences.setMockInitialValues({});
+    TrytonConfig.instance.setAll({'client.lang': 'de'});
+    await ProfileStore().save([
+      const ConnectionProfile(
+          name: 'Firma', serverUrl: 'erp.example.com', database: 'f', login: 'jan'),
+      demoProfile(),
+    ]);
     await tester.pumpWidget(const ProviderScope(child: TrytonFlutterClientApp()));
     await tester.pumpAndSettle();
     expect(find.text('Demo-Server: Passwort „demo“'), findsOneWidget,
@@ -54,17 +51,16 @@ void main() {
 
   testWidgets('saved values of another server: no demo, no password',
       (tester) async {
-    SharedPreferences.setMockInitialValues({
-      ProfileStore.profilesKey: jsonEncode([
-        const ConnectionProfile(
-                name: 'Firma',
-                serverUrl: 'erp.example.com',
-                database: 'firma',
-                login: 'jan')
-            .toJson(),
-      ]),
-      ProfileStore.lastKey: 'Firma',
-    });
+    SharedPreferences.setMockInitialValues({});
+    final store = ProfileStore();
+    await store.save([
+      const ConnectionProfile(
+          name: 'Firma',
+          serverUrl: 'erp.example.com',
+          database: 'firma',
+          login: 'jan'),
+    ]);
+    await store.setLast('Firma');
     await tester.pumpWidget(const ProviderScope(child: TrytonFlutterClientApp()));
     await tester.pumpAndSettle();
     expect(textOf(tester, 'Server URL'), 'erp.example.com');

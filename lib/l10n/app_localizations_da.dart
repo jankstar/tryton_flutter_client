@@ -1152,6 +1152,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Serveren kan ikke nås. Kontrollér serveradressen og netværksforbindelsen.';
 
   @override
+  String get certificateNotTrusted =>
+      'Ingen sikker forbindelse (HTTPS) til serveren: Certifikatet er ikke betroet, eller serveren tilbyder ikke HTTPS. Føj certifikatet til filen ca_certs i konfigurationsmappen eller til systemets betroede certifikater.';
+
+  @override
   String get connectionLost =>
       'Forbindelsen blev afbrudt, mens serveren behandlede anmodningen. Serveren kan have udført handlingen – genindlæs dataene, før du prøver igen.';
 

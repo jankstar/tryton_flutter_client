@@ -599,6 +599,7 @@
   "aboutTranslationsTryton": "Muitos textos das traduções do projeto Tryton",
   "demoPasswordHint": "Servidor de demonstração: senha “demo”",
   "serverUnreachable": "Não é possível contactar o servidor. Verifique o endereço do servidor e a ligação de rede.",
+  "certificateNotTrusted": "Sem ligação segura (HTTPS) ao servidor: o certificado não é fidedigno ou o servidor não oferece HTTPS. Adicione o certificado ao ficheiro ca_certs no diretório de configuração ou aos certificados fidedignos do sistema.",
   "connectionLost": "A ligação foi interrompida enquanto o servidor processava o pedido. O servidor pode ter executado a ação – recarregue os dados antes de tentar novamente.",
   "waitAbandoned": "Deixou de esperar pelo servidor. Ele pode ainda estar a processar o pedido; o resultado é desconhecido – recarregue os dados.",
   "serverTimeout": "O servidor não concluiu a solicitação a tempo (tempo esgotado). Se o servidor a interrompeu, nada foi alterado; atrás de um proxy ela ainda pode estar em execução – recarregue os dados antes de tentar novamente.",

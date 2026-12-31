@@ -2,7 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tryton_flutter_client/core/config/ini_file.dart';
+import 'package:tryton_flutter_client/core/config/tryton_config.dart';
 import 'package:tryton_flutter_client/core/session/profiles.dart';
 import 'package:tryton_flutter_client/core/session/session.dart'
     show kAppVersion, kClientVersion;
@@ -14,42 +15,28 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ProfileStore', () {
-    test('migration: the former settings and the user of the stored '
-        'session become „Standard“', () async {
-      SharedPreferences.setMockInitialValues({
-        ProfileStore.legacyServerKey: 'http://srv:8000',
-        ProfileStore.legacyDatabaseKey: 'tryton',
-      });
-      final store = ProfileStore(storedLogin: () async => 'admin');
-      final profiles = await store.load();
-      expect(profiles, [
-        const ConnectionProfile(
-            name: 'Standard',
-            serverUrl: 'http://srv:8000',
-            database: 'tryton',
-            login: 'admin'),
-      ]);
-      expect(await store.last(), 'Standard');
-      // saved: the next load reads the profiles, not the old keys
-      final prefs = await SharedPreferences.getInstance();
-      expect(jsonDecode(prefs.getString(ProfileStore.profilesKey)!), hasLength(1));
-    });
+    String file() => TrytonConfig.instance.storage.read('profiles.cfg')!;
+    void write(List<ConnectionProfile> profiles) {
+      final ini = IniFile.empty();
+      for (final p in profiles) {
+        writeProfile(ini, p);
+      }
+      TrytonConfig.instance.storage.write('profiles.cfg', ini.toString());
+    }
 
     test('empty profile list (new installation): the demo profile of the '
         'series, no password, no localhost', () async {
-      SharedPreferences.setMockInitialValues({});
       final store = ProfileStore();
       final profiles = await store.load();
       expect(profiles, [
         const ConnectionProfile(
             name: 'demo8.2.tryton.org',
-            serverUrl: 'https://demo8.2.tryton.org',
+            serverUrl: 'demo8.2.tryton.org',
             database: 'demo8.2',
             login: 'demo'),
       ]);
       expect(isDemoProfile(profiles.single), isTrue);
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(ProfileStore.profilesKey)!;
+      final raw = file();
       expect(raw, isNot(contains('localhost')));
       expect(raw, isNot(contains('password')), reason: 'the password is not stored');
       // no profile used last: the demo profile is preselected
@@ -59,7 +46,7 @@ void main() {
 
     test('a stored empty list (all deleted) gives the demo profile again',
         () async {
-      SharedPreferences.setMockInitialValues({ProfileStore.profilesKey: '[]'});
+      write(const []);
       expect((await ProfileStore().load()).single.name, 'demo8.2.tryton.org');
     });
 
@@ -67,9 +54,7 @@ void main() {
         () async {
       const firma = ConnectionProfile(
           name: 'Firma', serverUrl: 'erp.example.com', database: 'f', login: 'jan');
-      SharedPreferences.setMockInitialValues({
-        ProfileStore.profilesKey: jsonEncode([firma.toJson()]),
-      });
+      write(const [firma]);
       expect(await ProfileStore().load(), [firma]);
       expect(ProfileStore.preselected([firma], null), firma);
     });
@@ -85,18 +70,14 @@ void main() {
           login: 'demo');
       const oldHttps = ConnectionProfile(
           name: 'Alte Demo', serverUrl: 'https://demo6.0.tryton.org:443', database: 'demo6.0');
-      SharedPreferences.setMockInitialValues({
-        ProfileStore.profilesKey:
-            jsonEncode([old.toJson(), firma.toJson(), oldHttps.toJson()]),
-        ProfileStore.lastKey: 'demo7.6.tryton.org',
-      });
+      write(const [old, firma, oldHttps]);
+      await ProfileStore().setLast('demo7.6.tryton.org');
       final store = ProfileStore();
       final profiles = await store.load();
       expect(profiles.map((p) => p.name), ['Firma', 'demo8.2.tryton.org']);
       expect(profiles.last, demoProfile('8.2'));
       // saved: the next start reads the cleaned list
-      final raw = (await SharedPreferences.getInstance())
-          .getString(ProfileStore.profilesKey)!;
+      final raw = file();
       expect(raw, isNot(contains('demo7.6')));
       // the profile used last is gone: the demo profile is preselected
       expect(ProfileStore.preselected(profiles, await store.last()), profiles.last);
@@ -121,21 +102,18 @@ void main() {
       expect(demoProfile(), demoProfile(kClientVersion));
       expect(kAppVersion, startsWith('$kClientVersion.'));
       // another series: demo8.2, and the 8.0 demo is an old one then
-      SharedPreferences.setMockInitialValues({
-        ProfileStore.profilesKey: jsonEncode([demoProfile('8.0').toJson()]),
-      });
+      write([demoProfile('8.0')]);
       final profiles = await ProfileStore(series: '8.2').load();
       expect(profiles, [
         const ConnectionProfile(
             name: 'demo8.2.tryton.org',
-            serverUrl: 'https://demo8.2.tryton.org',
+            serverUrl: 'demo8.2.tryton.org',
             database: 'demo8.2',
             login: 'demo'),
       ]);
     });
 
     test('create, rename, delete; no passwords stored', () async {
-      SharedPreferences.setMockInitialValues({});
       final store = ProfileStore();
       var profiles = await store.load();
       profiles = ProfileStore.rename(profiles, demoProfile().name, 'Standard')!;
@@ -160,9 +138,66 @@ void main() {
       expect(again.single.name, 'Prod');
       expect(again.single.sessionKeyOrNull, 'jan@other:8000/prod');
       expect(await store.last(), 'Prod');
-      final raw = (await SharedPreferences.getInstance())
-          .getString(ProfileStore.profilesKey)!;
+      final raw = file();
       expect(raw, isNot(contains('password')));
+    });
+
+    test('address with scheme or path: host as Python reads it, the address '
+        'in an own option until Python changes the host', () async {
+      final store = ProfileStore();
+      const web = ConnectionProfile(
+          name: 'Web',
+          serverUrl: 'https://erp.example.com/tryton',
+          database: 'db',
+          login: 'jan',
+          service: '/saml/x/login');
+      await store.save([web]);
+      final ini = IniFile.parse(file());
+      expect(ini.get('Web', 'host'), 'erp.example.com:443');
+      expect(await ProfileStore().load(), [web]);
+      TrytonConfig.instance.updateIni('profiles.cfg',
+          (ini) => ini.set('Web', 'host', 'new.example.com:8000'));
+      expect((await ProfileStore().load()).single.serverUrl,
+          'new.example.com:8000');
+    });
+
+    test('only the own changes are written: a profile Python added meanwhile '
+        'stays; a renamed one keeps its unknown options', () async {
+      const a = ConnectionProfile(
+          name: 'A', serverUrl: 'a.example.com', database: 'a', login: 'u');
+      const b = ConnectionProfile(
+          name: 'B', serverUrl: 'b.example.com', database: 'b', login: 'u');
+      write(const [a, b]);
+      final store = ProfileStore();
+      final loaded = await store.load();
+      TrytonConfig.instance.updateIni('profiles.cfg', (ini) {
+        ini.set('A', 'other', '1');
+        ini.set('Python', 'host', 'p.example.com');
+      });
+      var edited = ProfileStore.rename(loaded, 'A', 'A2')!;
+      edited = [...edited]..removeWhere((p) => p.name == 'B');
+      await store.save(edited);
+      final ini = IniFile.parse(file());
+      expect(ini.sections, ['A2', 'Python']);
+      expect(ini.get('A2', 'other'), '1');
+      expect(ProfileStore.rename(loaded, 'A', 'DEFAULT'), isNull);
+    });
+
+    test('last login: like Python login.profile/host/db/login; without a '
+        'profile the matching one', () async {
+      write(const [
+        ConnectionProfile(
+            name: 'A', serverUrl: 'a.example.com', database: 'a', login: 'u')
+      ]);
+      final config = TrytonConfig.instance;
+      await ProfileStore().setLast('A');
+      expect(config.get('login.host'), 'a.example.com');
+      expect(config.get('login.db'), 'a');
+      expect(config.get('login.login'), 'u');
+      config.setAll({'login.profile': ''});
+      expect(await ProfileStore().last(), 'A');
+      config.setAll({'login.db': 'other'});
+      expect(await ProfileStore().last(), isNull);
     });
 
     test('serves host, port and database (deep links)', () {

@@ -11,7 +11,8 @@ import '../../l10n/app_localizations.dart';
 /// `login_failed` (401: wrong user name or password), `forbidden` (403,
 /// e.g. no password authentication for the reset),
 /// `too_many_requests` (429), `database_not_found` (404),
-/// `http_error:<code>:<text>`, `server_unreachable`, `connection_lost`,
+/// `http_error:<code>:<text>`, `server_unreachable`,
+/// `certificate_not_trusted` (spec T12), `connection_lost`,
 /// `wait_abandoned` (spec T1), `server_timeout` (504), `network_error:<text>`,
 /// `login_service:<failure>:<port>` (spec T9); other errors their text.
 String loginErrorCode(Object error) {
@@ -28,6 +29,7 @@ String loginErrorCode(Object error) {
       _ => 'http_error:${error.statusCode}:${error.message}',
     };
   }
+  if (error is RpcTlsException) return 'certificate_not_trusted';
   if (error is RpcConnectException) return 'server_unreachable';
   if (error is RpcConnectionLostException) return 'connection_lost';
   if (error is RpcWaitAbandonedException) return 'wait_abandoned';
@@ -55,6 +57,8 @@ String localizeLoginError(String code, AppLocalizations l) {
       return l.httpError(int.parse(parts[1]), parts.sublist(2).join(':'));
     case 'server_unreachable':
       return l.serverUnreachable;
+    case 'certificate_not_trusted':
+      return l.certificateNotTrusted;
     case 'connection_lost':
       return l.connectionLost;
     case 'wait_abandoned':

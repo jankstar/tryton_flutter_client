@@ -1151,6 +1151,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to reach the server. Check the server address and the network connection.';
 
   @override
+  String get certificateNotTrusted =>
+      'No secure connection (HTTPS) to the server: its certificate is not trusted, or the server does not offer HTTPS. Add the certificate to the file ca_certs in the configuration directory or to the trusted certificates of the system.';
+
+  @override
   String get connectionLost =>
       'The connection was interrupted while the server was processing the request. The server may have carried out the action – reload the data before you try again.';
 

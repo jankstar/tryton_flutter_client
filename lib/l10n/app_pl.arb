@@ -599,6 +599,7 @@
   "aboutTranslationsTryton": "Wiele tekstów z tłumaczeń projektu Tryton",
   "demoPasswordHint": "Serwer demonstracyjny: hasło „demo”",
   "serverUnreachable": "Nie można połączyć się z serwerem. Sprawdź adres serwera i połączenie sieciowe.",
+  "certificateNotTrusted": "Brak bezpiecznego połączenia (HTTPS) z serwerem: jego certyfikat nie jest zaufany lub serwer nie obsługuje HTTPS. Dodaj certyfikat do pliku ca_certs w katalogu konfiguracji lub do zaufanych certyfikatów systemu.",
   "connectionLost": "Połączenie zostało przerwane podczas przetwarzania żądania przez serwer. Serwer mógł wykonać operację – odśwież dane przed ponowną próbą.",
   "waitAbandoned": "Przestano czekać na serwer. Może on nadal przetwarzać żądanie; wynik jest nieznany – odśwież dane.",
   "serverTimeout": "Serwer nie zakończył żądania na czas (przekroczono limit czasu). Jeśli serwer je przerwał, nic nie zostało zmienione; za serwerem proxy może nadal trwać – odśwież dane przed ponowną próbą.",

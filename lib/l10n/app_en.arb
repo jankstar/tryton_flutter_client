@@ -1141,6 +1141,10 @@
   "@serverUnreachable": {
     "description": "Error: no connection to the server could be set up (refused, DNS, TLS, connect timeout)"
   },
+  "certificateNotTrusted": "No secure connection (HTTPS) to the server: its certificate is not trusted, or the server does not offer HTTPS. Add the certificate to the file ca_certs in the configuration directory or to the trusted certificates of the system.",
+  "@certificateNotTrusted": {
+    "description": "Error: the TLS handshake with the server failed; ca_certs is a file name"
+  },
   "connectionLost": "The connection was interrupted while the server was processing the request. The server may have carried out the action – reload the data before you try again.",
   "@connectionLost": {
     "description": "Error: the connection broke while the server was processing a request; the result is unknown"

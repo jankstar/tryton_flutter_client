@@ -1153,6 +1153,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Palvelimeen ei saada yhteyttä. Tarkista palvelimen osoite ja verkkoyhteys.';
 
   @override
+  String get certificateNotTrusted =>
+      'Palvelimeen ei saada suojattua yhteyttä (HTTPS): sen varmenteeseen ei luoteta tai palvelin ei tarjoa HTTPS-yhteyttä. Lisää varmenne määrityshakemiston tiedostoon ca_certs tai järjestelmän luotettuihin varmenteisiin.';
+
+  @override
   String get connectionLost =>
       'Yhteys katkesi, kun palvelin käsitteli pyyntöä. Palvelin on ehkä suorittanut toiminnon – lataa tiedot uudelleen ennen kuin yrität uudestaan.';
 

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/rpc/tls.dart';
 import '../../core/session/session.dart'
     show kAppLabel, kAppVersion, kClientVersion;
 
@@ -252,12 +253,18 @@ typedef ReleaseFetcher = Future<List<Object?>> Function();
 
 /// The release list with a short timeout. Throws on any error.
 ReleaseFetcher githubReleaseFetcher([Dio? dio]) => () async {
-      final client = dio ??
-          Dio(BaseOptions(
-            connectTimeout: const Duration(seconds: 5),
-            receiveTimeout: const Duration(seconds: 10),
-            sendTimeout: const Duration(seconds: 5),
-          ));
+      final Dio client;
+      if (dio != null) {
+        client = dio;
+      } else {
+        client = Dio(BaseOptions(
+          connectTimeout: const Duration(seconds: 5),
+          receiveTimeout: const Duration(seconds: 10),
+          sendTimeout: const Duration(seconds: 5),
+        ));
+        final adapter = systemTrustAdapter();
+        if (adapter != null) client.httpClientAdapter = adapter;
+      }
       final response = await client.get<Object?>(
         releasesUrl,
         queryParameters: {'per_page': 50},

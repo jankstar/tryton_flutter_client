@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tryton_flutter_client/core/config/tryton_config.dart';
+import 'package:tryton_flutter_client/core/rpc/rpc_exceptions.dart';
 import 'package:tryton_flutter_client/core/rpc/server_address.dart';
 import 'package:tryton_flutter_client/core/session/session_store.dart';
 
@@ -33,7 +35,8 @@ void main() {
     late Map<String, String> known;
     late List<String> probed;
     ServerResolver resolver() => ServerResolver(
-        load: () async => {...known}, save: (k) async => known = {...k});
+        load: (host) async => known[host],
+        save: (host, scheme) async => known[host] = scheme);
     Future<void> Function(String) server(Set<String> reachable) => (url) async {
           probed.add(url);
           if (!reachable.contains(url)) throw Exception('no connection');
@@ -75,6 +78,37 @@ void main() {
           'https://localhost:8000');
       expect(probed, ['http://localhost:8000', 'https://localhost:8000']);
       expect(known, {'localhost:8000': 'https'});
+    });
+
+    test('known with HTTPS: never HTTP (Python make_connection)', () async {
+      known = {'erp.example.com:8000': 'https'};
+      await expectLater(
+          resolver().resolve(
+              'erp.example.com', server({'http://erp.example.com:8000'})),
+          throwsException);
+      expect(probed, ['https://erp.example.com:8000']);
+      expect(known, {'erp.example.com:8000': 'https'});
+    });
+
+    test('a refused certificate is reported, not the HTTP attempt after it',
+        () async {
+      await expectLater(
+          resolver().resolve('erp.example.com', (url) async {
+            if (url.startsWith('https')) throw const RpcTlsException('cert');
+            throw const RpcConnectionLostException('closed');
+          }),
+          throwsA(isA<RpcTlsException>()));
+    });
+
+    test('without closures: known_hosts of the configuration', () async {
+      await ServerResolver()
+          .resolve('[::1]:8000', server({'http://[::1]:8000'}));
+      expect(TrytonConfig.instance.storage.read('known_hosts'),
+          '::1:8000 \n');
+      probed.clear();
+      await ServerResolver()
+          .resolve('[::1]:8000', server({'http://[::1]:8000'}));
+      expect(probed, ['http://[::1]:8000']);
     });
 
     test('with scheme: no probe; nothing reachable: the error', () async {

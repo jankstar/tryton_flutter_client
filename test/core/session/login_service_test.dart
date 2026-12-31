@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tryton_flutter_client/core/config/ini_file.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_client.dart';
 import 'package:tryton_flutter_client/core/session/login_service.dart';
 import 'package:tryton_flutter_client/core/session/profiles.dart';
@@ -411,11 +412,11 @@ void main() {
       expect(StoredSession.fromJson(password.toJson())!.loginService, isNull);
 
       const profile = ConnectionProfile(name: 'p', service: '/r/s/login');
-      expect(ConnectionProfile.fromJson(profile.toJson()), profile);
-      expect(
-        const ConnectionProfile(name: 'p').toJson().containsKey('service'),
-        isFalse,
-      );
+      final ini = IniFile.empty();
+      writeProfile(ini, profile);
+      expect(readProfile(ini, 'p'), profile);
+      writeProfile(ini, const ConnectionProfile(name: 'p'));
+      expect(ini.options('p'), isNot(contains('flutter_service')));
     });
 
     test(

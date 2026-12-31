@@ -1,9 +1,9 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../config/tryton_config.dart';
 
 // ─── Supported locales ────────────────────────────────────────────────────────
 
@@ -36,42 +36,28 @@ const localeNames = {
   'ru': 'Русский',
 };
 
-const _prefKey = 'app_locale';
+Locale? _localeOf(String? trytonCode) {
+  // Tryton uses "de" but also "es_419" / "zh_CN" – the language part.
+  final code = trytonCode?.split('_').first.toLowerCase();
+  return supportedLocales.where((l) => l.languageCode == code).firstOrNull;
+}
+
+/// The language used last: `client.lang` of `tryton.conf` (spec T12);
+/// null when not set or not supported by this client.
+Locale? configuredLocale() => _localeOf(TrytonConfig.instance.get('client.lang'));
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
 class LocaleNotifier extends StateNotifier<Locale> {
-  LocaleNotifier() : super(const Locale('en')) {
-    _load();
-  }
-
-  Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final code = prefs.getString(_prefKey);
-    if (code != null) {
-      final match = supportedLocales.where((l) => l.languageCode == code).firstOrNull;
-      if (match != null && mounted) state = match;
-    }
-  }
-
-  /// Persist locale – called after login when the server language is applied.
-  Future<void> setLocale(Locale locale) async {
-    if (!mounted) return;
-    state = locale;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_prefKey, locale.languageCode);
-  }
+  LocaleNotifier() : super(configuredLocale() ?? const Locale('en'));
 
   /// Apply a Tryton language code (e.g. "de_DE", "en_US", "fr") to the app
   /// locale and persist it. Falls back to 'en' if unsupported.
   Future<void> applyServerLanguage(String? trytonCode) async {
     if (trytonCode == null || trytonCode.isEmpty) return;
-    // Tryton uses "de_DE" / "en_US" – extract the language part.
-    final langCode = trytonCode.split('_').first.toLowerCase();
-    final match = supportedLocales
-        .where((l) => l.languageCode == langCode)
-        .firstOrNull;
-    await setLocale(match ?? const Locale('en'));
+    if (!mounted) return;
+    state = _localeOf(trytonCode) ?? const Locale('en');
+    TrytonConfig.instance.setAll({'client.lang': trytonCode});
   }
 }
 

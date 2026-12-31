@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:shared_preferences/shared_preferences.dart';
-
+import '../config/tryton_config.dart';
 import '../rpc/rpc_client.dart';
 import '../rpc/server_address.dart';
 
@@ -80,33 +79,30 @@ List<LoginService> parseLoginServices(dynamic raw) {
 
 // ─── Port of the redirect ───────────────────────────────────────────────────
 
-/// `shared_preferences` key of the port of the redirect (Python
-/// `login.service.port`), global for all profiles.
-const loginServicePortKey = 'tryton_login_service_port';
+/// Port of the redirect (Python `login.service.port`), global for all
+/// profiles.
 const defaultLoginServicePort = 8001;
 
 /// [port] is a usable TCP port for the redirect.
 bool validLoginServicePort(int? port) =>
     port != null && port > 0 && port <= 65535;
 
+/// `login.service.port` of `tryton.conf`. The Python client loses this
+/// setting whenever it writes the file (its `ConfigManager.save` only
+/// keeps keys with one dot): `flutter.service_port` is the copy that
+/// survives.
 Future<int> loadLoginServicePort() async {
-  try {
-    final port = (await SharedPreferences.getInstance()).getInt(
-      loginServicePortKey,
-    );
-    return validLoginServicePort(port) ? port! : defaultLoginServicePort;
-  } catch (_) {
-    return defaultLoginServicePort;
-  }
+  final config = TrytonConfig.instance;
+  final port = int.tryParse(config.get('login.service.port') ??
+      config.get('flutter.service_port') ??
+      '');
+  return validLoginServicePort(port) ? port! : defaultLoginServicePort;
 }
 
 Future<void> saveLoginServicePort(int port) async {
-  final prefs = await SharedPreferences.getInstance();
-  if (port == defaultLoginServicePort) {
-    await prefs.remove(loginServicePortKey);
-  } else {
-    await prefs.setInt(loginServicePortKey, port);
-  }
+  final value = port == defaultLoginServicePort ? null : port;
+  TrytonConfig.instance
+      .setAll({'login.service.port': value, 'flutter.service_port': value});
 }
 
 // ─── URL of the service ─────────────────────────────────────────────────────

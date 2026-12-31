@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tryton_flutter_client/core/config/tryton_config.dart';
 import 'package:tryton_flutter_client/app.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_client.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_exceptions.dart';
@@ -74,6 +75,8 @@ void main() {
     expect(text(const RpcNetworkException('timeout')), de.networkError('timeout'));
     // T1: unreachable vs. broken during the request
     expect(text(const RpcConnectException('refused')), de.serverUnreachable);
+    expect(text(const RpcTlsException('cert')), de.certificateNotTrusted);
+    expect(de.certificateNotTrusted, contains('ca_certs'));
     expect(text(const RpcConnectionLostException('closed')), de.connectionLost);
     expect(text(const RpcWaitAbandonedException()), de.waitAbandoned);
     // M4: 504 = the server's rpc.timeout (trytond 8.2)
@@ -91,7 +94,7 @@ void main() {
 
   AuthNotifier notifier(_Server server) => AuthNotifier(
       TrytonSession(rpcClient: server), server,
-      resolver: ServerResolver(load: () async => {}, save: (_) async {}));
+      resolver: ServerResolver(load: (_) async => null, save: (_, _) async {}));
 
   test('a wrong password: a message code, the login in the screen language',
       () async {
@@ -174,10 +177,11 @@ void main() {
       '"incompatible server version" message (like the Python client, no '
       'own scheme per series)', (tester) async {
     final other = kClientVersion == '8.2' ? '8.0' : '8.2';
-    SharedPreferences.setMockInitialValues({
-      'tryton_profiles': '[{"name":"Old","server_url":"http://old.example:8000",'
-          '"database":"tryton","login":"admin"}]',
-    });
+    SharedPreferences.setMockInitialValues({});
+    TrytonConfig.instance.storage.write(
+        'profiles.cfg',
+        '[Old]\nhost = old.example:8000\ndatabase = tryton\nusername = admin\n'
+        'flutter_url = http://old.example:8000\n');
     final server = _Server()..version = '$other.15';
     final container = ProviderContainer(
         overrides: [rpcClientProvider.overrideWithValue(server)]);

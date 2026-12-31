@@ -1153,6 +1153,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det går inte att nå servern. Kontrollera serveradressen och nätverksanslutningen.';
 
   @override
+  String get certificateNotTrusted =>
+      'Ingen säker anslutning (HTTPS) till servern: certifikatet är inte betrott eller så erbjuder servern inte HTTPS. Lägg till certifikatet i filen ca_certs i konfigurationskatalogen eller bland systemets betrodda certifikat.';
+
+  @override
   String get connectionLost =>
       'Anslutningen bröts medan servern behandlade begäran. Servern kan ha utfört åtgärden – läs in data igen innan du försöker på nytt.';
 

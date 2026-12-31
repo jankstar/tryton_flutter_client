@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/config/tryton_config.dart';
 import '../../core/rpc/server_address.dart';
 import '../shell/about_dialog.dart'
     show PrereleaseBadge, appName, isPrerelease;
@@ -39,15 +39,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   bool _passwordObscured = true;
 
-  // Locale only for this screen – completely isolated from the app locale;
-  // kept in `shared_preferences` for the next start.
+  // Locale only for this screen; at the start the language used last
+  // (`client.lang` like the Python client: also set by the login).
   Locale _loginLocale = const Locale('en');
-  static const _loginLanguageKey = 'tryton_login_language';
 
   /// Connection profiles (spec 3.1, H6) and the one selected.
-  late final ProfileStore _profileStore = ProfileStore(
-      storedLogin: () async =>
-          (await ref.read(sessionProvider).storedSession())?.login);
+  final ProfileStore _profileStore = ProfileStore();
   List<ConnectionProfile> _profiles = const [];
   String? _profileName;
 
@@ -59,14 +56,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
   }
 
-  /// The profiles (the former settings migrated on the first start) and
-  /// the one used last; then the session of that profile is resumed.
+  /// The profiles and the one used last; then the session of that profile is resumed.
   Future<void> _loadSavedValues() async {
-    final prefs = await SharedPreferences.getInstance();
-    final code = prefs.getString(_loginLanguageKey);
-    if (code != null && localeNames.containsKey(code) && mounted) {
-      setState(() => _loginLocale = Locale(code));
-    }
+    _loginLocale = configuredLocale() ?? _loginLocale;
     final profiles = await _profileStore.load();
     final last = await _profileStore.last();
     if (!mounted) return;
@@ -79,8 +71,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// The language of the login screen, kept for the next start.
   Future<void> _setLoginLocale(Locale locale) async {
     setState(() => _loginLocale = locale);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_loginLanguageKey, locale.languageCode);
+    TrytonConfig.instance.setAll({'client.lang': locale.languageCode});
   }
 
   /// The profile of a tryton:// link waiting for the login (E7).
@@ -195,7 +186,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     // Localizations.override scopes the login locale to this screen only.
-    // The app-wide localeProvider is never read or written here.
+    // The app-wide localeProvider is not read or written here.
     return Localizations.override(
       context: context,
       locale: _loginLocale,
