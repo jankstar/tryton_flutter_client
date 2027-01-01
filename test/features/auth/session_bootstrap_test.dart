@@ -49,7 +49,7 @@ class _Metadata extends MetadataService {
   void clear() => log.add('clear metadata');
 }
 
-/// Start sequence (spec 3.2, B10).
+/// Start sequence.
 void main() {
   late List<String> log;
   late FakeFormRpc rpc;

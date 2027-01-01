@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/core/rpc/bus_service.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_client.dart';
 
-/// Bus of the Tryton test server (spec 2.10, 11 „Bus“), read only: a poll
+/// Bus of the Tryton test server, read only: a poll
 /// on a fresh client channel stays open without message (long polling).
 ///
 ///     TRYTON_PASSWORD=… flutter test --run-skipped -t integration

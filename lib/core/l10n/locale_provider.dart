@@ -42,7 +42,7 @@ Locale? _localeOf(String? trytonCode) {
   return supportedLocales.where((l) => l.languageCode == code).firstOrNull;
 }
 
-/// The language used last: `client.lang` of `tryton.conf` (spec T12);
+/// The language used last: `client.lang` of `tryton.conf`;
 /// null when not set or not supported by this client.
 Locale? configuredLocale() => _localeOf(TrytonConfig.instance.get('client.lang'));
 

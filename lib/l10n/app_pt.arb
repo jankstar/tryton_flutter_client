@@ -503,6 +503,7 @@
   "x2mDelete": "Apagar o registro selecionado",
   "x2mAdd": "Adicionar um registro existente",
   "x2mRemove": "Remover o registro selecionado",
+  "x2mRemoveAction": "Remover",
   "x2mToAdd": "{name} para adicionar",
   "x2mToRemove": "{name} para remover",
   "x2mToDelete": "{name} para apagar",

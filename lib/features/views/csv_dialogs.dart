@@ -19,7 +19,7 @@ import '../../shared/utils/file_actions.dart';
 import '../model/model_service.dart';
 import '../../shared/dialogs/tryton_dialogs.dart';
 
-// CSV export and import (spec 11.8, 11.9, Python gui/window/win_csv.py,
+// CSV export and import (Python gui/window/win_csv.py,
 // win_export.py, win_import.py): a tree of all fields (relations
 // expanded lazily with `fields_get`), the selected fields and the CSV
 // parameters.
@@ -601,7 +601,7 @@ Widget _dialogFrame(BuildContext context,
 
 // ── Export ────────────────────────────────────────────────────────────────
 
-/// CSV export of [screen] (spec 11.9, Python `WinExport`); [name] is the
+/// CSV export of [screen] (Python `WinExport`); [name] is the
 /// title of the tab, [listed] the shown records of a tree view.
 Future<void> showCsvExport(BuildContext context,
     {required TrytonScreen screen,
@@ -870,7 +870,7 @@ class _CsvExportDialogState extends State<_CsvExportDialog> {
   }
 
   /// The export as URL of the server's `/<db>/r/base/data/<model>` route in the
-  /// clipboard (spec 11.9, Python `WinExport.get_url`): the ids of the
+  /// clipboard (Python `WinExport.get_url`): the ids of the
   /// selected records, else the search domain with limit/page (unless
   /// the search limit is ignored) and order; the screen's local context.
   Future<void> _copyUrl() async {
@@ -1026,7 +1026,7 @@ class _CsvExportDialogState extends State<_CsvExportDialog> {
 
 // ── Import ────────────────────────────────────────────────────────────────
 
-/// CSV import into [model] (spec 11.8, Python `WinImport`); returns the
+/// CSV import into [model] (Python `WinImport`); returns the
 /// number of imported records (null: nothing imported).
 Future<int?> showCsvImport(BuildContext context,
     {required String model,

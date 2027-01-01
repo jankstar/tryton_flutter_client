@@ -164,7 +164,7 @@ Future<void> pumpFrames(WidgetTester tester, [int count = 30]) async {
 
 /// The TextField of the form field labelled [label]: the floating label
 /// in the field (also `label *` of a required field, narrow windows) or
-/// the label cell `label:` before it (wide windows, spec 9.2.2) – then
+/// the label cell `label:` before it (wide windows) – then
 /// the nearest TextField right of the label on its line.
 Finder textFieldOf(String label) {
   final inField = find.ancestor(

@@ -9,7 +9,7 @@ import 'package:tryton_flutter_client/core/serialization/tryton_serializer.dart'
 import 'fake_rpc.dart';
 import 'model_fixtures.dart';
 
-/// Data layer part 2 (D2–D8, D10) against a fake ModelRpc.
+/// Data layer part 2 against a fake ModelRpc.
 void main() {
   group('load (D2)', () {
     late FakeRpc rpc;

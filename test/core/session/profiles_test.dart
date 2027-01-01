@@ -9,7 +9,7 @@ import 'package:tryton_flutter_client/core/session/session.dart'
     show kAppVersion, kClientVersion;
 import 'package:tryton_flutter_client/core/session/session_store.dart';
 
-/// Connection profiles (spec 3.1, 16; H6) and the stored sessions per
+/// Connection profiles and the stored sessions per
 /// `login@host:port/db`.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -6,7 +6,7 @@ import 'package:tryton_flutter_client/core/screen/screen.dart';
 
 import 'form_harness.dart';
 
-/// Search bar (spec 8.4) with DomainParser syntax (7.3) and a fake RPC.
+/// Search bar with DomainParser syntax and a fake RPC.
 void main() {
   FakeFormRpc server(
           {List<dynamic> searchValue = const [],

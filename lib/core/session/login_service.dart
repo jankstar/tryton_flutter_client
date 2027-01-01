@@ -5,7 +5,7 @@ import '../config/tryton_config.dart';
 import '../rpc/rpc_client.dart';
 import '../rpc/server_address.dart';
 
-// External login services (single sign-on, spec T9): the server lists
+// External login services (single sign-on): the server lists
 // them with `common.authentication.services`; the desktop client opens the
 // service in the system browser and takes the session from the redirect to
 // a local HTTP server (Python `common.get_credentials`,

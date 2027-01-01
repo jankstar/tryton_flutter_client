@@ -3,7 +3,7 @@ import 'dart:convert';
 import '../serialization/tryton_serializer.dart';
 
 /// Encodes Dart values as PYSON JSON (SAO `Sao.PYSON.Encoder`), e.g. for
-/// saved searches/bookmarks (spec 03-pyson-domains.md 6).
+/// saved searches/bookmarks.
 ///
 /// - [TrytonDate] → `Date` (no deltas, `start` null)
 /// - [DateTime] → `DateTime` with its UTC fields (`ms` in microseconds)

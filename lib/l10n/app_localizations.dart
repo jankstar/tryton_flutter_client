@@ -618,7 +618,7 @@ abstract class AppLocalizations {
   /// **'Unable to reach the server. {details}'**
   String networkError(String details);
 
-  /// Validation: required field is empty (spec 5.5)
+  /// Validation: required field is empty
   ///
   /// In en, this message translates to:
   /// **'\"{field}\" is required.'**
@@ -726,139 +726,139 @@ abstract class AppLocalizations {
   /// **'Create \"{name}\"...'**
   String createNamed(String name);
 
-  /// Revision view (spec 11.7)
+  /// Revision view
   ///
   /// In en, this message translates to:
   /// **'Revisions...'**
   String get revisions;
 
-  /// Revision view (spec 11.7)
+  /// Revision view
   ///
   /// In en, this message translates to:
   /// **'Current'**
   String get currentRevision;
 
-  /// Revision view (spec 11.7)
+  /// Revision view
   ///
   /// In en, this message translates to:
   /// **'Select a revision'**
   String get selectRevision;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'Filters'**
   String get filters;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'Bookmark this filter'**
   String get bookmarkFilter;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'Remove this bookmark'**
   String get removeBookmark;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'Bookmarks'**
   String get bookmarks;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'Bookmark Name:'**
   String get bookmarkName;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'Show inactive records'**
   String get showInactive;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'Show active records'**
   String get showActive;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'ID'**
   String get fieldId;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'Created by'**
   String get createdBy;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'Created at'**
   String get createdAt;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'Modified by'**
   String get modifiedBy;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'Modified at'**
   String get modifiedAt;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'From'**
   String get rangeFrom;
 
-  /// Search bar (spec 8.4)
+  /// Search bar
   ///
   /// In en, this message translates to:
   /// **'To'**
   String get rangeTo;
 
-  /// Menu, favorites, global search, tabs (spec 10.1/10.2)
+  /// Menu, favorites, global search, tabs
   ///
   /// In en, this message translates to:
   /// **'Favorites'**
   String get favorites;
 
-  /// Menu, favorites, global search, tabs (spec 10.1/10.2)
+  /// Menu, favorites, global search, tabs
   ///
   /// In en, this message translates to:
   /// **'Add to favorites'**
   String get addToFavorites;
 
-  /// Menu, favorites, global search, tabs (spec 10.1/10.2)
+  /// Menu, favorites, global search, tabs
   ///
   /// In en, this message translates to:
   /// **'Remove from favorites'**
   String get removeFromFavorites;
 
-  /// Menu, favorites, global search, tabs (spec 10.1/10.2)
+  /// Menu, favorites, global search, tabs
   ///
   /// In en, this message translates to:
   /// **'Check menu entries to add favorites'**
   String get noFavorites;
 
-  /// Menu, favorites, global search, tabs (spec 10.1/10.2)
+  /// Menu, favorites, global search, tabs
   ///
   /// In en, this message translates to:
   /// **'Global search'**
   String get globalSearch;
 
-  /// Menu, favorites, global search, tabs (spec 10.1/10.2)
+  /// Menu, favorites, global search, tabs
   ///
   /// In en, this message translates to:
   /// **'Choose a menu entry'**
@@ -1607,6 +1607,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove selected record'**
   String get x2mRemove;
+
+  /// Remove from an x2many: the record is unlinked, not deleted (never the same word as delete)
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get x2mRemoveAction;
 
   /// Title of the search dialog of x2many Add (Python "%s to add")
   ///

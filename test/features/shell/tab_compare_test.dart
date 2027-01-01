@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/core/screen/screen.dart';
 import 'package:tryton_flutter_client/features/shell/tab_manager.dart';
 
-/// Duplicate tabs (spec 10.2, SAO `Tab.create` + `Form.compare`).
+/// Duplicate tabs (SAO `Tab.create` + `Form.compare`).
 void main() {
   const base = ScreenAttributes('party.party',
       viewIds: [3, 4],

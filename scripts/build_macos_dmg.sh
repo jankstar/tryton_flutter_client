@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the macOS app and packs it into a DMG (app, link to
 # /Applications, LICENSE, COPYRIGHT) – used by the release workflow and
-# locally (specs/RELEASE.md).
+# locally.
 #
 #   scripts/build_macos_dmg.sh <label>
 #

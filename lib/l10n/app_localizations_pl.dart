@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -784,10 +785,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get shortcutListOpen => 'Otwórz relację';
 
   @override
-  String get shortcutListDelete => 'Zaznacz wiersz do usunięcia';
+  String get shortcutListDelete => 'Zaznacz wiersz do usunięcia/odłączenia';
 
   @override
-  String get shortcutListRemove => 'Zaznacz wiersz do usunięcia';
+  String get shortcutListRemove => 'Zaznacz wiersz do odłączenia';
 
   @override
   String get shortcutListUndelete => 'Odznacz wiersz do usunięcia';
@@ -840,7 +841,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get x2mAdd => 'Dodaj istniejący rekord';
 
   @override
-  String get x2mRemove => 'Usuń wybrany rekord';
+  String get x2mRemove => 'Odłącz wybrany rekord';
+
+  @override
+  String get x2mRemoveAction => 'Odłącz';
 
   @override
   String x2mToAdd(String name) {

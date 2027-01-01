@@ -13,7 +13,7 @@ import '../notifications/notifications.dart' show busServiceProvider;
 import 'auth_provider.dart';
 import 'login_errors.dart';
 
-// Login through an external login service (spec T9, Python
+// Login through an external login service (Python
 // `common.get_credentials`): the service opens in a browser, a local
 // receiver takes the redirect, a dialog waits with Cancel. Desktop: the
 // system browser. iOS/iPadOS: Safari inside the app (SFSafariViewController)

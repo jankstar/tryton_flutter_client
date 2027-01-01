@@ -156,8 +156,8 @@ class TreeViewController {
   Future<void> pasteRows() async => _state?._paste();
 }
 
-/// The tree view of a [TrytonScreen] (spec 9.3) – the same component for
-/// the main list of a tab and the x2many list of a form (spec 9.2.7):
+/// The tree view of a [TrytonScreen] – the same component for
+/// the main list of a tab and the x2many list of a form:
 /// columns (`tree_invisible`, optional, `exclude_field`, unique by the
 /// domain), widths (resize, `set_width`, reset), header menu, rows flat
 /// or as a tree (`field_childs`, `tree_state`), selection, inline editing
@@ -291,7 +291,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
   /// `ASC`/`DESC`.
   (String, String)? _localOrder;
 
-  /// Context menu (spec 9.3.4): its entries, opened at the pointer.
+  /// Context menu: its entries, opened at the pointer.
   final _contextMenu = MenuController();
   final _anchorKey = GlobalKey();
   List<Widget> _contextEntries = const [];
@@ -408,7 +408,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
     });
   }
 
-  // ─── Columns (spec 9.3.2) ─────────────────────────────────────────────────
+  // ─── Columns ──────────────────────────────────────────────────────────────
 
   /// Visible columns (Python `ViewTree.display`): not `tree_invisible`
   /// (PYSON with the screen context), optional ones as chosen, not the
@@ -628,7 +628,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
     } catch (_) {}
   }
 
-  // ─── Tree state (spec 8.8) ───────────────────────────────────────────────
+  // ─── Tree state ──────────────────────────────────────────────────────────
 
   bool get _hasTreeState => _tree.treeState && _isRoot;
 
@@ -723,7 +723,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
     }).catchError((Object _) {});
   }
 
-  // ─── Copy (spec 9.3.4) ───────────────────────────────────────────────────
+  // ─── Copy ────────────────────────────────────────────────────────────────
 
   /// Text of [c] in the row of [r] as shown (numbers with the locale).
   String _cellText(Record r, TreeColumn c) {
@@ -878,7 +878,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
     return false;
   }
 
-  /// Context menu of the row of [record] at [global] (spec 9.3.4, Python
+  /// Context menu of the row of [record] at [global] (Python
   /// `__button_press`): copy cell/row resp. column/rows, paste rows in
   /// editable lists, the record's functions (logs, attachments, notes,
   /// actions, relate, report, print, e-mail) unless a parent is modified,
@@ -971,7 +971,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
     });
   }
 
-  // ─── Editable list (spec 9.3.4) ──────────────────────────────────────────
+  // ─── Editable list ───────────────────────────────────────────────────────
 
   /// Rows are edited inline (`editable="1"`, screen not readonly).
   bool get _editableView =>
@@ -1216,7 +1216,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
     });
   }
 
-  // ─── Sorting (spec 9.3.4) ────────────────────────────────────────────────
+  // ─── Sorting ─────────────────────────────────────────────────────────────
 
   /// Whether the list can be sorted by [column] (Python: no `sequence`,
   /// no `field_childs`, sortable field); a child list only when the
@@ -1283,7 +1283,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
     return sorted;
   }
 
-  // ─── Build (spec 9.3) ────────────────────────────────────────────────────
+  // ─── Build ───────────────────────────────────────────────────────────────
 
   // the sizes of the table grow with the size of the controls
   // (TrytonSizes; 40 / 28 / 36 / 31 / 34 px at the normal size)
@@ -1797,7 +1797,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
         : editable.firstOrNull?.key);
   }
 
-  /// A cell (spec 9.3.3): button, editor of the edited row, or the value
+  /// A cell: button, editor of the edited row, or the value
   /// with prefixes/suffixes and the column's `visual`; rows marked for
   /// deletion/removal struck through.
   Widget _cellContent(Record record, TreeColumn c, bool editing, bool marked) {
@@ -1964,7 +1964,7 @@ class _TreeViewState extends ConsumerState<TreeView> {
   /// Editor of the edited row: the form widget of the field (one-cell
   /// form on the record, on_change and states like in forms).
   // the typed text of the cell counts as an open edit of the form (Save
-  // at once, saved with one click; spec ABNAHME F02/D06)
+  // at once, saved with one click)
   Widget _editor(Record record, TreeColumn c) => RecordForm(
         key: ValueKey(_key('edit-${record.id}-${c.key}')),
         cell: true,

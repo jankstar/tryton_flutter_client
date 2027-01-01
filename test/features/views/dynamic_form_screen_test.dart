@@ -7,7 +7,7 @@ import 'package:tryton_flutter_client/features/views/tree_view.dart';
 
 import 'form_harness.dart';
 
-/// DynamicFormScreen on the data layer (D1) with a fake RPC.
+/// DynamicFormScreen on the data layer with a fake RPC.
 void main() {
   const arch = '<form col="4">'
       '<label name="name"/><field name="name"/>'

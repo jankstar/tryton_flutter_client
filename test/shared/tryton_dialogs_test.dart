@@ -7,7 +7,7 @@ import 'package:tryton_flutter_client/shared/dialogs/tryton_dialogs.dart';
 import 'package:tryton_flutter_client/shared/errors/error_dialogs.dart';
 import 'package:tryton_flutter_client/shared/errors/error_handler.dart';
 
-/// The standard dialogs (spec 11.3, Python `common.*`).
+/// The standard dialogs (Python `common.*`).
 void main() {
   /// A button that runs [onTap] with its context.
   Future<BuildContext> pump(WidgetTester tester) async {

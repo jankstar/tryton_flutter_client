@@ -7,7 +7,7 @@ import 'package:tryton_flutter_client/features/views/record_menu.dart';
 
 import 'form_harness.dart';
 
-/// Access rights from the server (MODELACCESS) in the UI (spec 4, 10.3).
+/// Access rights from the server (MODELACCESS) in the UI.
 void main() {
   const arch = '<form><label name="name"/><field name="name"/>'
       '<label name="partner"/><field name="partner"/></form>';

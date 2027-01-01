@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/features/views/record_field_widgets.dart';
 
-/// widget="html" (spec 9.2.4): the editor URL like the Python client
+/// widget="html": the editor URL like the Python client
 /// `form_gtk/url.py` `HTMLButton.uri` – since trytond 8.2 the route is
-/// `/<db>/r/base/html/…` (MIGRATION-8.2 M2; `ir/html` answers 405).
+/// `/<db>/r/base/html/…` (the 8.0 path `ir/html` answers 405).
 void main() {
   test('editor URL of the router base with language and title', () {
     final uri = RecordHtmlButton.htmlEditorUri(

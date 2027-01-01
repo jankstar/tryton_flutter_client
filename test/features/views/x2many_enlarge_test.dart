@@ -11,7 +11,7 @@ import 'package:tryton_flutter_client/features/views/form_dialog.dart';
 
 import 'form_harness.dart';
 
-/// „Enlarge“ of an x2many widget (spec T10, a deliberate extension): the
+/// „Enlarge“ of an x2many widget (a deliberate extension): the
 /// same child group in a large dialog.
 void main() {
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);

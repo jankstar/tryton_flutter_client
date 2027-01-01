@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_client.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_exceptions.dart';
 
-/// Connection problems on real sockets (spec T1): unreachable vs. broken
+/// Connection problems on real sockets: unreachable vs. broken
 /// while the server works; no automatic repetition. Own file: the fake
 /// HTTP of `testWidgets` would answer every request with 400.
 void main() {

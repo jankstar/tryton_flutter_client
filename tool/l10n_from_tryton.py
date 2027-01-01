@@ -26,7 +26,7 @@ from collections import OrderedDict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARB = os.path.join(ROOT, 'lib', 'l10n')
 
-# Read-only references per series (CLAUDE.md, "Reference Sources").
+# Read-only references per series: the installed Python client and SAO.
 REFERENCES = {
     '8.0': (
         os.path.expanduser('~/python/tryton/.venv80/lib/python3.13/site-packages/tryton'),
@@ -71,29 +71,38 @@ SAO = os.environ.get('SAO_DIR', REFERENCES.get(SERIES, ('', ''))[1])
 # Keys that keep our translation in every language: the same English text
 # means something else here (rangeTo: "To" of a date range, not the
 # recipient; keyDelete: the key name "Del"), or the Tryton text is weaker.
+# x2mRemoveAction: see KEEP_LANG.
 KEEP = {
     'rangeTo',
     'keyDelete',
     'username',
     'fuzzy',
     'emailBody',
+    'x2mRemoveAction',
 }
 # Terms of this client (user decision 2026-11-13): "Tab" and "Revision"
 # stay, Tryton says e.g. "Registerkarte" / "Bearbeitung".
 KEEP_WORDS = re.compile(r'\b(tabs?|revisions?)\b', re.IGNORECASE)
 
 # Errors of single Tryton translations (reviewed 2026-11-13): wrong
-# meaning, typos, untranslated text; these keep our translation.
+# meaning, typos, untranslated text; these keep our translation. Several
+# languages use one word for Remove (only unlinks the record of an x2many)
+# and Delete (deletes it): the texts of Remove keep an own wording.
 KEEP_LANG = {
-    'de': {'csvOverrideExport', 'ctxPasteRows', 'csvFieldString'},
+    'de': {'csvOverrideExport', 'ctxPasteRows', 'csvFieldString',
+           'x2mRemove'},
     'es': {'clearField', 'shortcutToggleMenu', 'logModule',
-           'csvFieldsSelected', 'csvOverrideExport'},
+           'csvFieldsSelected', 'csvOverrideExport', 'x2mRemove',
+           'x2mToRemove', 'shortcutListRemove', 'shortcutListDelete'},
     'fr': {'createdBy', 'createdAt', 'logCreatedBy', 'logCreatedAt',
-           'newProfile', 'recordModified', 'aboutMenu'},
+           'newProfile', 'recordModified', 'aboutMenu',
+           'x2mRemove'},
     'nl': {'concurrencyException', 'csvFieldsSelected',
-           'csvFieldRecordName', 'x2mUndelete'},
+           'csvFieldRecordName', 'x2mUndelete', 'x2mRemove',
+           'shortcutListRemove', 'shortcutListDelete'},
     'pl': {'csvFieldString', 'csvFieldModelName', 'shortcutListOpen',
-           'bookmarkName'},
+           'bookmarkName', 'x2mRemove', 'shortcutListRemove',
+           'shortcutListDelete'},
     'pt': {'compare', 'clearField', 'duplicate', 'menuDuplicate',
            'shortcutToggleMenu', 'scanCode'},
     'ru': {'x2mDelete', 'x2mRemove', 'x2mUndelete', 'csvParameters',

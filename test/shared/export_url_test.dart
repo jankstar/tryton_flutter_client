@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/core/serialization/tryton_serializer.dart';
 import 'package:tryton_flutter_client/shared/utils/export_url.dart';
 
-/// URL export (spec 11.9): character for character the URL of the
+/// URL export: character for character the URL of the
 /// Python client (`WinExport.get_url`). The expected strings were
 /// produced with its code (json.dumps, urllib.parse.urlencode); since
-/// 8.2 the path is `/<db>/r/base/data/<model>` (MIGRATION-8.2 M1).
+/// 8.2 the path is `/<db>/r/base/data/<model>`.
 void main() {
   test('selected records: ids, context, fields, locale', () {
     expect(

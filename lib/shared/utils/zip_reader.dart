@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 /// The files of a ZIP archive (stored or deflated entries; directories
-/// skipped) – for `zip` reports (spec 12.4, Python `file_open`), without
+/// skipped) – for `zip` reports (Python `file_open`), without
 /// an archive package: the central directory is read and deflated data
 /// is inflated with `dart:io` (`ZLibDecoder(raw: true)`).
 List<({String name, Uint8List bytes})> readZip(Uint8List zip) {

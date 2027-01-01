@@ -48,7 +48,7 @@ Map<String, dynamic> _view(String state, String model, String text,
       }
     };
 
-/// Start actions of the preferences (spec 3.2 step 4): the module
+/// Start actions of the preferences: the module
 /// configuration of a new database starts after the restored session's
 /// shell is built, its step „Configure Company“ opens on top, and the
 /// end reloads the menu.

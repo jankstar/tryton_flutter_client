@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'pyson_evaluator.dart';
 
-/// Builders for PYSON evaluation environments (spec 03-pyson-domains.md 6).
+/// Builders for PYSON evaluation environments.
 ///
 /// The [PYSONEvaluator] gets its environment from outside; these functions
 /// build the standard ones like SAO's `record.expr_eval`,

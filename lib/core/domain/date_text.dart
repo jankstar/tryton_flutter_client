@@ -1,6 +1,6 @@
 /// Date/time text like Python `strftime`/`strptime` and the Python
 /// client's `date_parse` (dateutil fallback), and timedelta text
-/// (`tryton/common/timedelta.py`), for the DomainParser (spec 7.3).
+/// (`tryton/common/timedelta.py`), for the DomainParser.
 library;
 
 /// `%x`/`%X`/`%c` of the C locale (default `date_format`).

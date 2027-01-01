@@ -11,7 +11,7 @@ class UserError extends TrytonException {
   /// Domain the record violated (`error[1][2][0]`), or null.
   final List<dynamic>? domain;
   /// Field definitions for [domain] (`error[1][2][1]`), needed by the
-  /// DomainParser (C4) to render the domain as text.
+  /// DomainParser to render the domain as text.
   final Map<String, dynamic>? domainFields;
   const UserError(super.message,
       {this.description = '', this.domain, this.domainFields});
@@ -50,7 +50,7 @@ class RpcConnectException extends RpcNetworkException {
 }
 
 /// The TLS handshake failed: the certificate of the server is not trusted
-/// (neither by the system nor by `ca_certs`, spec T12), or the server
+/// (neither by the system nor by `ca_certs`), or the server
 /// does not speak HTTPS.
 class RpcTlsException extends RpcConnectException {
   const RpcTlsException(super.message);
@@ -58,7 +58,7 @@ class RpcTlsException extends RpcConnectException {
 
 /// The connection broke while the server was processing the request: the
 /// server may have carried out the call, the result is unknown. Never
-/// sent again automatically (spec T1).
+/// sent again automatically.
 class RpcConnectionLostException extends RpcNetworkException {
   const RpcConnectionLostException(super.message);
 }

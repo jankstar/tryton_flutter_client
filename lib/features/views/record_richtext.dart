@@ -13,7 +13,7 @@ import 'text_area.dart';
 import 'text_enlarge.dart';
 import 'text_overflow.dart';
 
-/// widget="richtext" (spec 9.2.4, SAO `Sao.View.Form.RichText`, Python
+/// widget="richtext" (SAO `Sao.View.Form.RichText`, Python
 /// `richtextbox.py`): editor with the toolbar of SAO (bold, italic,
 /// underline, font, size, alignment, colour); the value is the sanitized
 /// HTML of [deltaToHtml], written on focus loss. Read-only: the formatted

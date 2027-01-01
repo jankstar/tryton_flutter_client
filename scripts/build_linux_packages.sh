@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Packs the Linux release bundle (flutter build linux --release) into a
-# tarball and an AppImage – used by the release workflow
-# (specs/RELEASE.md).
+# tarball and an AppImage – used by the release workflow.
 #
 #   scripts/build_linux_packages.sh <label> <arch>
 #

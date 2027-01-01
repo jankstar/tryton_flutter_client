@@ -9,7 +9,7 @@ import 'package:tryton_flutter_client/features/views/board_view.dart';
 
 import 'form_harness.dart';
 
-/// Board tab (spec 9.7, E33): `view_get` arch, one screen per action,
+/// Board tab: `view_get` arch, one screen per action,
 /// master/detail by the `_actions` domain.
 void main() {
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);

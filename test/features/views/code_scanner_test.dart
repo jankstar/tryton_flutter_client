@@ -7,7 +7,7 @@ import 'package:tryton_flutter_client/features/views/code_scanner.dart';
 
 import 'form_harness.dart';
 
-/// Code scanner (spec 11.11, F9): Scan button of a form with
+/// Code scanner: Scan button of a form with
 /// `scan_code`, each code → `on_scan_code`, sounds, loop and submit.
 void main() {
   final sounds = <bool>[];

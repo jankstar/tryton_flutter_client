@@ -6,9 +6,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/l10n/locale_provider.dart';
 import 'update_check.dart';
 
-/// The bar at the top of the main window announcing a new version (TODO
-/// T8, Python `check_version` info bar): „Download“ opens the asset of the
-/// platform, the close button dismisses this version.
+/// The bar at the top of the main window announcing a new version (Python
+/// `check_version` info bar): „Download“ opens the asset of the platform, the
+/// close button dismisses this version.
 class UpdateBanner extends ConsumerWidget {
   const UpdateBanner({super.key});
 

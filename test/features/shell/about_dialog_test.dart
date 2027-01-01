@@ -9,7 +9,7 @@ import 'package:tryton_flutter_client/features/auth/auth_provider.dart';
 import 'package:tryton_flutter_client/features/shell/about_dialog.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
-/// "About …" (spec 11.12, Python about.py): logo, version, comments,
+/// "About …" (Python about.py): logo, version, comments,
 /// Credits/License/Copyright, links, narrow screens (the licences of the
 /// app: app_licenses_test.dart).
 class _Server extends RpcClient {

@@ -73,13 +73,13 @@ void main() {
     expect(text(const RpcHttpException(502, 'Bad: Gateway')),
         de.httpError(502, 'Bad: Gateway'));
     expect(text(const RpcNetworkException('timeout')), de.networkError('timeout'));
-    // T1: unreachable vs. broken during the request
+    // unreachable vs. broken during the request
     expect(text(const RpcConnectException('refused')), de.serverUnreachable);
     expect(text(const RpcTlsException('cert')), de.certificateNotTrusted);
     expect(de.certificateNotTrusted, contains('ca_certs'));
     expect(text(const RpcConnectionLostException('closed')), de.connectionLost);
     expect(text(const RpcWaitAbandonedException()), de.waitAbandoned);
-    // M4: 504 = the server's rpc.timeout (trytond 8.2)
+    // 504 = the server's rpc.timeout (trytond 8.2)
     expect(text(const RpcHttpException(504, '')), de.serverTimeout);
     expect(de.serverUnreachable, isNot(de.connectionLost));
     expect(localizeLoginError('version_mismatch:7.0:8.0', de),

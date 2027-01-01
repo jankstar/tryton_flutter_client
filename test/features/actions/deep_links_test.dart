@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/features/actions/deep_links.dart';
 
-/// tryton:// links of the operating system (spec 12.7, E7).
+/// tryton:// links of the operating system.
 void main() {
   test('the start link and later links; other schemes ignored; the start '
       'link delivered twice counts once', () async {

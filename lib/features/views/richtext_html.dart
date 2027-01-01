@@ -1,6 +1,6 @@
 import 'package:flutter_quill/quill_delta.dart';
 
-// Rich text as stored by Tryton (spec 9.2.4, SAO `html_sanitizer.js`,
+// Rich text as stored by Tryton (SAO `html_sanitizer.js`,
 // Python `htmltextbuffer.py`): one `<div>` per line (`align` = left,
 // center, right, justify), inline `<b>`, `<i>`, `<u>`, `<font color face
 // size>`, `<br>` for an empty line. Only these tags and attributes are

@@ -38,7 +38,7 @@ import 'chat_panel.dart';
 /// `fields_view_get` and renders layout, groups and tabs dynamically.
 class DynamicFormScreen extends ConsumerStatefulWidget {
   /// The screen; its current view is a form view and the form shows the
-  /// screen's current record (spec 8: list and form share group and
+  /// screen's current record (list and form share group and
   /// record).
   final TrytonScreen screen;
   final String title;
@@ -82,7 +82,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
   /// Translated model display name loaded from ir.model (e.g. "Base Object").
   String? _modelDisplayName;
 
-  /// The screen's current record (data layer, spec 5.3/5.4). Widgets read
+  /// The screen's current record (data layer). Widgets read
   /// with `field.get/getClient` and write with `field.setClient`; the
   /// screen (listening to its group) triggers a rebuild.
   TrytonScreen get _screen => widget.screen;
@@ -283,7 +283,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     // Translated model display name from ir.model (cached per model)
     await _loadModelDisplayName(svc);
 
-    // Chat only for the models of MODELCHAT (spec 14.2)
+    // Chat only for the models of MODELCHAT
     final hasChat = await svc.metadata?.hasChat(_model) ?? false;
     if (mounted && hasChat != _hasChat) setState(() => _hasChat = hasChat);
   }
@@ -350,7 +350,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
 
   /// Subtitle line below the primary title: model display name (when it
   /// differs from the title) and the position of the record in the
-  /// screen (status `3/47`, spec 8.3).
+  /// screen (status `3/47`).
   /// Second title line: the model's name when the title differs (the
   /// position is in the toolbar, between previous and next).
   String get _subtitleText {
@@ -369,7 +369,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
   /// 3. clear userPreferences cache so name/currency in header chip refreshes
   Future<void> _reloadUserContext() async {
     try {
-      // Context, preferences, language, menu and user chip (spec 3.2/3.4).
+      // Context, preferences, language, menu and user chip.
       await ref.read(sessionBootstrapProvider).reload();
     } catch (_) {}
   }
@@ -435,7 +435,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     );
   }
 
-  /// Validates and saves the record (spec 5.4.4/5.5). Returns true when it
+  /// Validates and saves the record. Returns true when it
   /// was written. Invalid fields block saving and are listed in a dialog;
   /// server errors are shown by the form's error handler.
   /// The running save: a second click (button, Ctrl+S) joins it.
@@ -500,7 +500,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     final record = _record;
     if (ok != true || !mounted || record == null) return;
     try {
-      // delete with _timestamp; conflicts go to the A1 dialog
+      // delete with _timestamp; conflicts go to the concurrency dialog
       if (!await _screen.remove(
               delete: true, forceRemove: true, records: [record]) ||
           !mounted) {
@@ -521,7 +521,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     }
   }
 
-  /// A form button through the screen (spec 8.6: pre-validation,
+  /// A form button through the screen (pre-validation,
   /// confirm, instance/class button, result); the dialogs come from the
   /// ScreenWidget's hooks.
   Future<void> _executeButton(ButtonNode node) async {
@@ -567,7 +567,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
   }
 
   /// Copy of the record (`copy`), loaded into the group at
-  /// `new_position` and shown (spec 8.5).
+  /// `new_position` and shown.
   Future<void> _duplicate() async {
     if (_isNew) return;
     if (!await _confirmDiscard() || !mounted) return;
@@ -608,7 +608,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
   bool get _hasHistory =>
       ref.read(modelServiceProvider).metadata?.hasHistory(_model) ?? false;
 
-  /// Revisions (spec 11.7): `history_revisions(ids)` → choice of a
+  /// Revisions: `history_revisions(ids)` → choice of a
   /// revision or "Current"; the group gets `_datetime` (+1 ms) and the
   /// records are read again – everything read only in the revision.
   Future<void> _revisions() async {
@@ -632,7 +632,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     if (mounted) setState(() {});
   }
 
-  /// CSV export (spec 11.9) of the form's records, after the save
+  /// CSV export of the form's records, after the save
   /// prompt (Python `Form.sig_export`).
   Future<void> _exportCsv() async {
     if (!await _confirmDiscard() || !mounted) return;
@@ -645,7 +645,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     await runPredefinedExport(context, _screen, export);
   }
 
-  /// CSV import (spec 11.8) into the model of the form.
+  /// CSV import into the model of the form.
   Future<void> _importCsv() async {
     await showCsvImport(context,
         model: _model, importContext: _screen.context, name: _effectiveTitle);
@@ -659,7 +659,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     if (mounted) setState(() => _resourceRef = r);
   }
 
-  /// Logs (spec 11.6): header and `ir.model.log` of the record.
+  /// Logs: header and `ir.model.log` of the record.
   Future<void> _viewLogs() async {
     final r = await resourceOf(_isNew ? null : _record);
     if (r == null || !mounted) return;
@@ -672,20 +672,19 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     }
   }
 
-  /// Notes (spec 11.5): marked as read when closed; counters again.
+  /// Notes: marked as read when closed; counters again.
   Future<void> _openNote() async {
     final r = await resourceOf(_isNew ? null : _record);
     if (r == null || !mounted) return;
     await showNotes(context, r, onChanged: _loadResources);
   }
 
-  /// Shows the SAO-style "This record has been modified" dialog (spec
-  /// 10.4) when the screen is modified (changed or new record, pending
-  /// input) before switch, navigation, close, new, reload, duplicate and
-  /// actions. Returns true if the operation should proceed: "Yes" saved
-  /// the record (a failed save stays in the form), "No" discards the
-  /// changes (`cancel_current`: a new record is removed, another read
-  /// again), "Cancel" stays.
+  /// Shows the SAO-style "This record has been modified" dialog when the screen
+  /// is modified (changed or new record, pending input) before switch,
+  /// navigation, close, new, reload, duplicate and actions. Returns true if the
+  /// operation should proceed: "Yes" saved the record (a failed save stays in
+  /// the form), "No" discards the changes (`cancel_current`: a new record is
+  /// removed, another read again), "Cancel" stays.
   Future<bool> _confirmDiscard() async => await _askSave() != null;
 
   /// The save prompt of [_confirmDiscard]: `'clean'` (nothing to ask),
@@ -717,7 +716,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     return result;
   }
 
-  /// Previous/next record of the screen's group (spec 8.5).
+  /// Previous/next record of the screen's group.
   Future<void> _navigate({required bool next}) async {
     if (!await _confirmDiscard() || !mounted) return;
     try {
@@ -734,7 +733,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
   final _printKey = GlobalKey();
   final _emailKey = GlobalKey();
 
-  /// Email (spec 11.10, Python `Form.sig_email`): save prompt, template,
+  /// Email (Python `Form.sig_email`): save prompt, template,
   /// then the email dialog of the record.
   Future<void> _email() async {
     if (!await _confirmDiscard() || !mounted) return;
@@ -756,7 +755,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
   }
 
   /// The entries of the record menu and their shortcuts with the
-  /// activation of the toolbar buttons (spec 10.3).
+  /// activation of the toolbar buttons.
   RecordActions _recordActions(List<ButtonNode> buttons) {
     final idle = !_saving;
     final saved = !_isNew;
@@ -851,7 +850,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
         backgroundColor: TrytonColors.of(context).headerBackground,
         foregroundColor: TrytonColors.of(context).headerForeground,
         scrolledUnderElevation: 0,
-        // record menu at the title (spec 10.3)
+        // record menu at the title
         title: RecordTitleMenu(actions: actions, title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -890,7 +889,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
           // form: switch · previous · position · next | new · save ·
           // reload | attachment · note · chat | action · relate · report ·
           // email | close. All buttons are always shown; their activation
-          // is the one of the record menu (spec 10.3, Python
+          // is the one of the record menu (Python
           // `_update_sensitive`). Copy, delete, logs and revisions are in
           // the record menu only.
           // ── Navigation ────────────────────────────────────────────────
@@ -932,7 +931,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
           )),
 
           // ── Records ───────────────────────────────────────────────────
-          // Rights and revision view (spec 10.3, MODELACCESS)
+          // Rights and revision view (MODELACCESS)
           ToolbarSlot(group: ToolbarGroup.records, actions: const [RecordAction.newRecord], KeyedSubtree(
             key: const ValueKey('toolbar-new'),
             child: IconButton(
@@ -1093,7 +1092,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     ); // FormEditScope
   }
 
-  /// Info bar with the `on_change_notify` messages (spec 10.3), above the
+  /// Info bar with the `on_change_notify` messages, above the
   /// form; closable, replaced by each notify.
   Widget _buildNotifications() {
     final cs = Theme.of(context).colorScheme;
@@ -1141,10 +1140,10 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     );
   }
 
-  /// The attachment preview is shown beside the form (spec 10.5).
+  /// The attachment preview is shown beside the form.
   bool _preview = false;
 
-  /// The model has a chat (MODELCHAT) / the chat is shown (spec 14.2).
+  /// The model has a chat (MODELCHAT) / the chat is shown.
   bool _hasChat = false;
   bool _chat = false;
 
@@ -1176,7 +1175,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     );
   }
 
-  /// [body] with the side panel (spec 10.5): attachment preview and chat
+  /// [body] with the side panel: attachment preview and chat
   /// at the right (wide windows), the preview below the form otherwise.
   Widget _withPreview(Widget body) {
     final resource = _resourceRef;
@@ -1238,14 +1237,14 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
     // Separate root-level buttons from field content so they stay in a
     // sticky footer while only the fields scroll.
     // The buttons of the top level (and of button-only groups there) are
-    // in a fixed footer, always visible (spec 9.2.2).
+    // in a fixed footer, always visible.
     final split = FormButtonFooter.split(_formRoot!);
     final scrollBody = LayoutBuilder(
       builder: (context, constraints) {
         final hPad = (constraints.maxWidth * 0.03).clamp(12.0, 40.0);
         const vPad = 16.0;
         // the visible height is the form's minimum height: notebook and
-        // lists (yexpand) take the rest down to the footer (spec 9.2.2)
+        // lists (yexpand) take the rest down to the footer
         return FormScrollArea(
             padding: EdgeInsets.fromLTRB(hPad, vPad, hPad, vPad),
             child: RecordForm(
@@ -1271,7 +1270,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
       children: [
         _buildNotifications(),
         Expanded(child: scrollBody),
-        // `scan_code` (spec 11.11): submit saves the record
+        // `scan_code`: submit saves the record
         ScanCodeButton(
           root: _formRoot!,
           record: record,
@@ -1290,7 +1289,7 @@ class _DynamicFormScreenState extends ConsumerState<DynamicFormScreen>
   }
 }
 
-/// Notes button with badge `unread/total` (spec 10.3; coloured when there
+/// Notes button with badge `unread/total` (coloured when there
 /// are unread notes).
 
 

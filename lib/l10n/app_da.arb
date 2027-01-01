@@ -503,6 +503,7 @@
   "x2mDelete": "Slet valgte post",
   "x2mAdd": "Tilføj eksisterende post",
   "x2mRemove": "Fjern valgte post",
+  "x2mRemoveAction": "Fjern",
   "x2mToAdd": "{name} at tilføje",
   "x2mToRemove": "{name} at fjerne",
   "x2mToDelete": "{name} at slette",

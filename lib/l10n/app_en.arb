@@ -401,7 +401,7 @@
   "invalidChildren": "The values of \"{field}\" are not valid.",
   "invalidRecordTitle": "Record not valid",
   "@invalidRequired": {
-    "description": "Validation: required field is empty (spec 5.5)",
+    "description": "Validation: required field is empty",
     "placeholders": {
       "field": {
         "type": "String"
@@ -500,95 +500,95 @@
   },
   "revisions": "Revisions...",
   "@revisions": {
-    "description": "Revision view (spec 11.7)"
+    "description": "Revision view"
   },
   "currentRevision": "Current",
   "@currentRevision": {
-    "description": "Revision view (spec 11.7)"
+    "description": "Revision view"
   },
   "selectRevision": "Select a revision",
   "@selectRevision": {
-    "description": "Revision view (spec 11.7)"
+    "description": "Revision view"
   },
   "filters": "Filters",
   "@filters": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "bookmarkFilter": "Bookmark this filter",
   "@bookmarkFilter": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "removeBookmark": "Remove this bookmark",
   "@removeBookmark": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "bookmarks": "Bookmarks",
   "@bookmarks": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "bookmarkName": "Bookmark Name:",
   "@bookmarkName": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "showInactive": "Show inactive records",
   "@showInactive": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "showActive": "Show active records",
   "@showActive": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "fieldId": "ID",
   "@fieldId": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "createdBy": "Created by",
   "@createdBy": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "createdAt": "Created at",
   "@createdAt": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "modifiedBy": "Modified by",
   "@modifiedBy": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "modifiedAt": "Modified at",
   "@modifiedAt": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "rangeFrom": "From",
   "@rangeFrom": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "rangeTo": "To",
   "@rangeTo": {
-    "description": "Search bar (spec 8.4)"
+    "description": "Search bar"
   },
   "favorites": "Favorites",
   "@favorites": {
-    "description": "Menu, favorites, global search, tabs (spec 10.1/10.2)"
+    "description": "Menu, favorites, global search, tabs"
   },
   "addToFavorites": "Add to favorites",
   "@addToFavorites": {
-    "description": "Menu, favorites, global search, tabs (spec 10.1/10.2)"
+    "description": "Menu, favorites, global search, tabs"
   },
   "removeFromFavorites": "Remove from favorites",
   "@removeFromFavorites": {
-    "description": "Menu, favorites, global search, tabs (spec 10.1/10.2)"
+    "description": "Menu, favorites, global search, tabs"
   },
   "noFavorites": "Check menu entries to add favorites",
   "@noFavorites": {
-    "description": "Menu, favorites, global search, tabs (spec 10.1/10.2)"
+    "description": "Menu, favorites, global search, tabs"
   },
   "globalSearch": "Global search",
   "@globalSearch": {
-    "description": "Menu, favorites, global search, tabs (spec 10.1/10.2)"
+    "description": "Menu, favorites, global search, tabs"
   },
   "selectMenuEntry": "Choose a menu entry",
   "@selectMenuEntry": {
-    "description": "Menu, favorites, global search, tabs (spec 10.1/10.2)"
+    "description": "Menu, favorites, global search, tabs"
   },
   "selectColor": "Select a color",
   "@selectColor": {},
@@ -897,6 +897,10 @@
   "@x2mAdd": {},
   "x2mRemove": "Remove selected record",
   "@x2mRemove": {},
+  "x2mRemoveAction": "Remove",
+  "@x2mRemoveAction": {
+    "description": "Remove from an x2many: the record is unlinked, not deleted (never the same word as delete)"
+  },
   "x2mToAdd": "{name} to add",
   "@x2mToAdd": {
     "description": "Title of the search dialog of x2many Add (Python \"%s to add\")",

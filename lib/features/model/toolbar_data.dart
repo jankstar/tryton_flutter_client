@@ -5,8 +5,8 @@ class TrytonToolbar {
   final List<TrytonActionItem> print;
   final List<TrytonActionItem> emails;
 
-  /// Predefined CSV exports (`ir.export` with `export_fields.`, spec
-  /// 11.9), shown in the print menu.
+  /// Predefined CSV exports (`ir.export` with `export_fields.`), shown in the
+  /// print menu.
   final List<Map<String, dynamic>> exports;
 
   const TrytonToolbar({

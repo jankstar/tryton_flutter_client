@@ -31,7 +31,7 @@ InvalidMessages wizardInvalidTexts(BuildContext context) {
 }
 
 /// Shows a [TrytonWizard] in a dialog: opened with the first view, closed
-/// at the end; completes when the wizard has ended (spec 13).
+/// at the end; completes when the wizard has ended.
 Future<void> runWizardDialog(BuildContext context, TrytonWizard wizard) async {
   var shown = false;
   void show() {
@@ -316,7 +316,7 @@ class _WizardWidgetState extends ConsumerState<WizardWidget> {
           Flexible(child: form)
         else
           Expanded(child: form),
-        // `scan_code` (spec 11.11): submit runs the default button
+        // `scan_code`: submit runs the default button
         if (view?.formRoot != null && record != null)
           ScanCodeButton(
             root: view!.formRoot!,

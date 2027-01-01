@@ -3,7 +3,7 @@ import 'package:tryton_flutter_client/core/xml/form_xml_parser.dart';
 import 'package:tryton_flutter_client/core/xml/view_definition.dart';
 import 'package:tryton_flutter_client/features/views/tree_view.dart';
 
-/// `set_optional` of trytond 8.2 (MIGRATION-8.2 M3, Python 8.2
+/// `set_optional` of trytond 8.2 (Python 8.2
 /// `ViewTree.save_optional`): per field a list with the hidden state of
 /// each of its optional columns, in the order of the view.
 void main() {

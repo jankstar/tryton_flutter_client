@@ -8,7 +8,7 @@ import 'field_definition.dart';
 typedef SelectionFetcher = Future<List<List<dynamic>>> Function(
     String method, Map<String, dynamic>? values);
 
-/// Dynamic selections like SAO's `selection_mixin` (spec 5.6, 9.2.4):
+/// Dynamic selections like SAO's `selection_mixin`:
 ///
 /// * without `selection_change_with`: `model.X.<method>(ctx)`, loaded once;
 /// * with `selection_change_with`: `model.X.<method>(values, ctx)` where

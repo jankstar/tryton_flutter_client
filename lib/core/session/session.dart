@@ -11,7 +11,7 @@ import 'session_store.dart';
 /// place of it: the app version is `<series>.N` (pubspec.yaml, e.g.
 /// 8.2.0), the release build sets it from the tag with
 /// `--dart-define=TRYTON_SERIES=8.2`. Only major.minor of the server is
-/// compared (spec 2.9, like the Python client and SAO).
+/// compared (like the Python client and SAO).
 const kClientVersion =
     String.fromEnvironment('TRYTON_SERIES', defaultValue: '8.2');
 
@@ -39,7 +39,7 @@ class TrytonSession {
   int? userId;
   String? busUrlHost;
 
-  /// Path of the login service of this session (spec T9, Python
+  /// Path of the login service of this session (Python
   /// `login.service`); null = password login.
   String? loginService;
   late final String clientId;
@@ -79,7 +79,7 @@ class TrytonSession {
         .deviceCookie(deviceCookieKey(username, rpcClient.baseUrl, db));
     if (deviceCookie != null) parameters['device_cookie'] = deviceCookie;
 
-    // Login at `<db>/rpc/` (spec 2.5.1). A 401 here means wrong
+    // Login at `<db>/rpc/`. A 401 here means wrong
     // credentials – never open the re-login dialog for it.
     final result = await rpcClient.call(
       db,
@@ -113,7 +113,7 @@ class TrytonSession {
     throw const LoginException('', 'Login failed');
   }
 
-  /// Takes the session of a login service redirect (spec T9, Python
+  /// Takes the session of a login service redirect (Python
   /// `rpc.set_service_session`): `login:user_id:session` like a password
   /// login, the bus host of the redirect; stored in the keychain with
   /// [service] so a renewal goes through the service again. The redirect
@@ -151,7 +151,7 @@ class TrytonSession {
     try {
       await rpcClient.call(database!, 'common.db.logout', [], reAuth: false);
     } catch (_) {
-      // Spec 2.5.6: errors are ignored.
+      // errors are ignored: here the session ends in any case
     } finally {
       final key = _currentKey;
       if (key != null) await _store.delete(key);
@@ -198,7 +198,7 @@ class TrytonSession {
     }
   }
 
-  // ─── Session persistence (task A8) ────────────────────────────────────────
+  // ─── Session persistence ──────────────────────────────────────────────────
 
   void _clear() {
     database = null;
@@ -208,7 +208,7 @@ class TrytonSession {
     loginService = null;
     context = {'client': clientId};
     rpcClient.auth = null;
-    // Cached results belong to the session (spec 2.7).
+    // Cached results belong to the session.
     rpcClient.cache.clear();
   }
 
@@ -231,9 +231,8 @@ class TrytonSession {
     }
   }
 
-  /// Resumes the stored session of exactly [key] (`login@host:port/db`,
-  /// spec 2.5, task A8); null (an incomplete profile) or no such session:
-  /// logged out. Sets the token and
+  /// Resumes the stored session of exactly [key] (`login@host:port/db`); null
+  /// (an incomplete profile) or no such session: logged out. Sets the token and
   /// checks it with `get_preferences(true)`. The device cookie can NOT be
   /// used for this – it does not replace the password (verified).
   ///
@@ -284,11 +283,11 @@ class TrytonSession {
     } catch (_) {}
   }
 
-  /// Renews the device cookie (spec 2.5.3). The cookie only protects this
+  /// Renews the device cookie. The cookie only protects this
   /// device against the brute-force lockout – it does NOT replace the
   /// password (verified: login with only `device_cookie` →
   /// `LoginException(password)`). Kept in `device_cookies`, shared with the
-  /// Python client (spec T12).
+  /// Python client.
   Future<void> _renewDeviceCookie(String db, String username) async {
     try {
       final key = deviceCookieKey(username, rpcClient.baseUrl, db);

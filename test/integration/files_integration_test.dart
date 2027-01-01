@@ -24,7 +24,7 @@ import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 import 'package:tryton_flutter_client/shared/utils/csv_format.dart';
 import 'package:tryton_flutter_client/shared/utils/file_actions.dart';
 
-/// Files against the Tryton test server (E13, F8, F9, G2): avatar of the
+/// Files against the Tryton test server: avatar of the
 /// preferences as image, CSV export (field tree, export_data), report
 /// output, attachments – read only; predefined export and CSV import
 /// only with `TRYTON_WRITE_TEST=1` (prefix CLAUDE-TEST, removed again).
@@ -198,7 +198,7 @@ void main() {
     ], delimiter: ';');
     expect(text.split('\r\n').first, '${header[0]};${header[1]}');
 
-    // F8: attachments (≤ 20) of the first party
+    // attachments (≤ 20) of the first party
     final attachments = await attachmentsOf(svc, (
       model: 'party.party',
       id: ids.first as int,
@@ -285,7 +285,7 @@ void main() {
       final toolbar = await svc.viewToolbarGet('party.party');
       expect(toolbar.exports.map((e) => e['id']), contains(exportId));
 
-      // CSV import (spec 11.8)
+      // CSV import
       final rows = parseCsv('Name\r\nCLAUDE-TEST Import\r\n');
       final count = await svc.execute<num>('party.party', 'import_data', [
         ['name'],

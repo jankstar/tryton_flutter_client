@@ -25,7 +25,7 @@ import '../../core/theme/tryton_sizes.dart';
 import 'form_label_style.dart';
 import '../../shared/widgets/overflow_list_button.dart';
 
-/// Form layout of one [Record] (spec 9.2): fields, labels, groups,
+/// Form layout of one [Record]: fields, labels, groups,
 /// notebooks and buttons of a form view. States come from the record
 /// (`field.setState/stateAttrs`), values are read with `get/getClient`;
 /// changes are handed to the callbacks (the owner writes them with
@@ -47,7 +47,7 @@ class RecordForm extends StatefulWidget {
   /// Breadcrumb of the popups opened from this form.
   final List<String> breadcrumb;
 
-  /// Field not shown (the parent field of an x2many sub-form, spec 9.2.1
+  /// Field not shown (the parent field of an x2many sub-form,
   /// `exclude_field`).
   final String? excludeField;
 
@@ -188,10 +188,10 @@ class _RecordFormState extends State<RecordForm> {
   }
 
 
-  /// Columns of a container: ≤ 0 = horizontal box (spec 9.2.2).
+  /// Columns of a container: ≤ 0 = horizontal box.
   static int _safeCol(int col) => col;
 
-  /// Lays out [nodes] in a grid of [col] columns (spec 9.2.2, GTK
+  /// Lays out [nodes] in a grid of [col] columns (GTK
   /// `Container.add`): cells are placed row by row at fixed column
   /// positions; `colspan` at most [col]; a cell that does not fit starts
   /// a new row. `col ≤ 0` puts all cells in one row (horizontal box),
@@ -213,7 +213,7 @@ class _RecordFormState extends State<RecordForm> {
       };
 
   /// On wide windows the labels stand in their own cells before the
-  /// fields (GTK/SAO, spec 9.2.2); narrow ones float in the field.
+  /// fields (GTK/SAO); narrow ones float in the field.
   bool get _sideLabels =>
       MediaQuery.sizeOf(context).width >= _Grid.narrowWidth;
 
@@ -245,7 +245,7 @@ class _RecordFormState extends State<RecordForm> {
 
     for (final node in nodes) {
       // LabelNode with field name → skip (field shows label internally)
-      // (`string=""` shows the field value instead, spec 9.2.1.)
+      // (`string=""` shows the field value instead.)
       if (!side &&
           node is LabelNode &&
           node.fieldName != null &&
@@ -324,7 +324,7 @@ class _RecordFormState extends State<RecordForm> {
       child = FormLabelScope(side: false, underline: true, child: child);
     }
     // In a horizontal box an input gets a natural width instead of the
-    // whole line (spec 9.2.2); checkboxes keep their own width.
+    // whole line; checkboxes keep their own width.
     if (hbox && visible && node is FieldNode) {
       final maxWidth = _hboxWidth(node);
       if (maxWidth != null) {
@@ -338,7 +338,7 @@ class _RecordFormState extends State<RecordForm> {
         );
       }
     }
-    // Natural width per widget (spec 9.2.2): numbers, dates, booleans
+    // Natural width per widget: numbers, dates, booleans
     // and char with `size` do not fill their cell; the grid gives the
     // cells of a column the same width (amounts stay one below the other).
     double? naturalWidth;
@@ -357,7 +357,7 @@ class _RecordFormState extends State<RecordForm> {
     // Labels and separator texts do not expand (xexpand 0), everything
     // else does (default xexpand = 1).
     final defaultExpand = node is! LabelNode;
-    // yexpand (spec 9.2.2): notebooks and x2many lists take the
+    // yexpand: notebooks and x2many lists take the
     // remaining height of the form
     var fill = false;
     if (node is NotebookNode) fill = node.yexpand ?? true;
@@ -456,8 +456,7 @@ class _RecordFormState extends State<RecordForm> {
   }
 
   /// Natural width of the input of [node] in a grid cell (null: fills
-  /// the cell), spec 9.2.2 „Natürliche Breite je Widget“: numbers 8
-  /// characters, dates their format, char with `size` min(120, size)
+  /// the cell): numbers 8 characters, dates their format, char with `size` min(120, size)
   /// characters; never narrower than the floating label.
   /// [labelInField]: the floating label is in the field, so the field is
   /// not narrower than its label.
@@ -500,7 +499,7 @@ class _RecordFormState extends State<RecordForm> {
     );
   }
 
-  /// The node is hidden by its `states` / field state (spec 9.2.3).
+  /// The node is hidden by its `states` / field state.
   bool _isInvisible(FormNode node) {
     switch (node) {
       case FieldNode():
@@ -546,7 +545,7 @@ class _RecordFormState extends State<RecordForm> {
     return null;
   }
 
-  /// `help` of the field as tooltip (spec 9.2.3).
+  /// `help` of the field as tooltip.
   Widget _withHelp(FieldNode node, Widget child) {
     final help = node.help;
     if (help == null) return child;
@@ -671,7 +670,7 @@ class _RecordFormState extends State<RecordForm> {
             : (v) => widget.onChangedImmediate(node.name, v),
         onBlur: isTextInput ? () => _left(node.name) : null,
       );
-    // Translation dialog of translatable char/text fields (spec 9.2.5).
+    // Translation dialog of translatable char/text fields.
     if (node.attrs['translate'] == true &&
         (fd.type == 'char' || fd.type == 'text') &&
         node.widget != 'password') {
@@ -718,7 +717,7 @@ class _RecordFormState extends State<RecordForm> {
     if (mounted) setState(() {});
   }
 
-  /// Widgets on the record (spec 9.2.4) for numbers, date/time,
+  /// Widgets on the record for numbers, date/time,
   /// timedelta, multiselection, dict and the char widgets color, pyson and
   /// html; null for the others (FieldWidget).
   Widget? _recordWidget(FieldDefinition fd, FieldNode node, RecordFieldArgs args) {
@@ -777,7 +776,7 @@ class _RecordFormState extends State<RecordForm> {
             borderRadius: BorderRadius.circular(4),
           ),
           padding: const EdgeInsets.all(8),
-          // The child group of the record (spec 9.2.7); saved with the
+          // The child group of the record; saved with the
           // parent through the x2many commands.
           // a list needs no minimum width in the grid (and its
           // LayoutBuilder has no intrinsic sizes)
@@ -903,9 +902,8 @@ class _RecordFormState extends State<RecordForm> {
             node: node, record: _record, onPressed: widget.onButton),
       );
 
-  /// Notebook: tabs and the selected page in its natural height (spec
-  /// 9.2.2: no own scroll area and no fixed height, nothing cut off – the
-  /// form scrolls as a whole).
+  /// Notebook: tabs and the selected page in its natural height (no own scroll
+  /// area and no fixed height, nothing cut off – the form scrolls as a whole).
 
   Widget _buildNotebook(NotebookNode node) {
     // Filter pages based on their states/invisible conditions
@@ -1197,7 +1195,7 @@ class _Cell {
   /// A text with the height chosen with its handle.
   final bool resized;
 
-  /// Natural width of the input (null: fills the cell), spec 9.2.2.
+  /// Natural width of the input (null: fills the cell).
   final double? naturalWidth;
 
   /// A full-width row (notebook, separator).
@@ -1265,7 +1263,7 @@ Widget _fillColumn(bool fills, List<Widget> children) => fills
     : Column(
         crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
 
-/// Grid of a container (spec 9.2.2): rows of cells at fixed columns or
+/// Grid of a container: rows of cells at fixed columns or
 /// full-width rows, laid out by [FormGrid] (column widths the same in all
 /// rows). Only in a narrow window (< [narrowWidth]) the cells are laid out
 /// in one column (GTK `client.modepda`, SAO responsive).
@@ -1283,7 +1281,7 @@ class _Grid extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.maybeSizeOf(context)?.width ?? double.infinity;
     // one column only by the width of the window, never by the width of a
-    // single container (spec 9.2.2)
+    // single container
     final narrow = screenWidth < narrowWidth;
     if (hbox) return _box(narrow);
     if (narrow) {
@@ -1407,7 +1405,7 @@ class _Grid extends StatelessWidget {
     return used.clamp(1, cols < 1 ? 1 : cols);
   }
 
-  /// A horizontal box (`col ≤ 0`, spec 9.2.2): the cells side by side in
+  /// A horizontal box (`col ≤ 0`): the cells side by side in
   /// their natural width, wrapping only when the line is full – also in
   /// the narrow layout.
   Widget _line(List<_Cell> cells) {

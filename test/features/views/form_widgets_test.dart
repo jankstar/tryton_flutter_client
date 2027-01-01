@@ -14,7 +14,7 @@ import 'package:tryton_flutter_client/features/views/record_field_widgets.dart';
 
 import 'form_harness.dart';
 
-/// Form widgets on the record (E10, E11, E12, E13, D9, H4, H5).
+/// Form widgets on the record.
 void main() {
   /// A form `test.form` (record 1) with [arch], [fields] and [values].
   FakeFormRpc server(
@@ -831,7 +831,7 @@ void main() {
       expect(call.context['lang_ctx'], 1, reason: 'field context');
       expect(find.byKey(const ValueKey('m2o-selection-lang')), findsOneWidget);
       expect(find.text('English'), findsOneWidget, reason: 'current value');
-      // touch (test default): the list in a bottom sheet (spec T2)
+      // touch (test default): the list in a bottom sheet
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
       // server order (German before English), empty entry last

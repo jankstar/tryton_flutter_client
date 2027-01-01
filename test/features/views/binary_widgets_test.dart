@@ -130,7 +130,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('binary-clear-data')));
     await tester.pumpAndSettle();
-    // M9: no file → no size (Python 8.2), the value null
+    // no file → no size (Python 8.2), the value null
     expect(
         tester.widget<Text>(find.byKey(const ValueKey('binary-size-data'))).data,
         '');

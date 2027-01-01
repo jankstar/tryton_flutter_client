@@ -6,7 +6,7 @@ import 'dart:convert';
 /// DateTime, Date, Time, TimeDelta, Decimal, Bytes
 ///
 /// `datetime` is UTC on the wire and local time in Dart; `date` and `time`
-/// carry no time zone (spec 01-rpc-session.md 2.4).
+/// carry no time zone.
 class TrytonSerializer {
   // ─── Decode (JSON → Dart) ─────────────────────────────────────────────────
 

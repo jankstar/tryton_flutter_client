@@ -26,7 +26,7 @@ import 'record_form.dart';
 import 'screen_widget.dart';
 import 'tree_view.dart';
 
-/// One `<action>` of a board (spec 9.7, Python `view_board.Action`): the
+/// One `<action>` of a board (Python `view_board.Action`): the
 /// act_window of [name] (`ir.action.act_window.get`) shown in its own
 /// [screen]. The domain is PYSON evaluated with `_actions` – the active
 /// records of the other actions of the board (master/detail).
@@ -73,7 +73,7 @@ class BoardAction {
   }
 }
 
-/// A board tab (spec 9.7, 10.2; Python `Board`): the arch of
+/// A board tab (Python `Board`): the arch of
 /// `ir.ui.view.view_get(view_id)` with root `<board col>`, laid out like a
 /// form (group, notebook, hpaned/vpaned, label, separator, newline), with
 /// one screen per `<action>`. A selection in one action updates the
@@ -299,7 +299,7 @@ class _BoardViewState extends ConsumerState<BoardView> {
     );
   }
 
-  // ─── Layout (like the form, spec 9.2.2) ──────────────────────────────────
+  // ─── Layout (like the form) ──────────────────────────────────────────────
 
   /// [nodes] contain an action (the cell takes the remaining height).
   static bool _fills(FormNode node) => switch (node) {

@@ -9,7 +9,7 @@ import '../../core/screen/screen.dart';
 import '../../core/serialization/tryton_serializer.dart';
 import '../../core/wizard/wizard.dart';
 
-/// One open tab in the app shell – a screen of a model (spec 8.1), opened
+/// One open tab in the app shell – a screen of a model, opened
 /// from a menu action, a toolbar action or a form.
 class AppTab {
   final String id;
@@ -33,7 +33,7 @@ class AppTab {
 
   String get model => attributes.model;
 
-  /// A board tab (spec 9.7): the first view is a `board`.
+  /// A board tab: the first view is a `board`.
   bool get isBoard =>
       wizard == null &&
       attributes.mode.isNotEmpty &&
@@ -55,8 +55,8 @@ class TabsState {
       activeIndex >= 0 && activeIndex < tabs.length ? tabs[activeIndex] : null;
 }
 
-/// Asks before a tab is closed (e.g. a modified form: save prompt, spec
-/// 10.4); true = may close.
+/// Asks before a tab is closed (e.g. a modified form: save prompt); true = may
+/// close.
 typedef TabCloseGuard = Future<bool> Function();
 
 /// Provides the id of the tab to the screens inside its Navigator.
@@ -83,7 +83,7 @@ class TabsNotifier extends StateNotifier<TabsState> {
       _closeGuards.putIfAbsent(tabId, () => []).add(guard);
 
   /// Whether the tab shows its first view (set by the tab's screen); only
-  /// then an identical tab is activated instead of opened (spec 10.2).
+  /// then an identical tab is activated instead of opened.
   final Map<String, bool Function()> _firstView = {};
 
   void setFirstViewCheck(String tabId, bool Function()? check) {
@@ -94,7 +94,7 @@ class TabsNotifier extends StateNotifier<TabsState> {
     }
   }
 
-  /// Closes all tabs, each after its guards (logout, spec 2.5.6/10.4);
+  /// Closes all tabs, each after its guards (logout);
   /// false when one was cancelled (that tab and the rest stay open).
   Future<bool> requestCloseAll() async {
     for (final tab in [...state.tabs].reversed) {
@@ -149,7 +149,7 @@ class TabsNotifier extends StateNotifier<TabsState> {
           resId: resId,
         );
     // An identical tab at its first view is activated instead (SAO
-    // `Tab.create` + `compare`, spec 10.2).
+    // `Tab.create` + `compare`).
     if (wizard == null) {
       for (var i = 0; i < state.tabs.length; i++) {
         final tab = state.tabs[i];

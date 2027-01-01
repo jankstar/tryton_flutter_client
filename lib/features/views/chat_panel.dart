@@ -24,7 +24,7 @@ typedef ChatMessage = ({
 /// `email`, `key` login or address, `name`.
 typedef ChatFollower = ({String type, String key, String name});
 
-/// The chat of a record (spec 14.2, Python `tryton/chat.py`): the
+/// The chat of a record (Python `tryton/chat.py`): the
 /// messages of `ir.chat.channel.get(resource)`, sending with
 /// `post(resource, text, 'internal'|'public')`, the followers
 /// (`get_followers`, `search_followers`, `subscribe`/`subscribe_email`,

@@ -1,6 +1,6 @@
 part of 'model.dart';
 
-/// Ordered list of [Record]s (SAO `Sao.Group`, spec 5.3).
+/// Ordered list of [Record]s (SAO `Sao.Group`).
 ///
 /// For x2many fields the group is a child group: [parent] is the parent
 /// record, [childName] the x2many field in the parent and [parentName]
@@ -108,7 +108,7 @@ class RecordGroup extends ChangeNotifier with IterableMixin<Record> {
 
   set context(Map<String, dynamic> value) => _context = {...value};
 
-  /// Revision shown (`_datetime` of the own context, spec 11.7); null =
+  /// Revision shown (`_datetime` of the own context); null =
   /// current values. With a revision the group is read only.
   DateTime? get revision {
     final value = _context['_datetime'];

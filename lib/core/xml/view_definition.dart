@@ -38,9 +38,9 @@ class ViewDefinition {
 
 // ─── FormNode hierarchy ───────────────────────────────────────────────────────
 
-/// A node of a form view (spec 9.2.1).
+/// A node of a form view.
 sealed class FormNode {
-  /// The XML attributes of the node, converted (spec 9.1: `readonly`,
+  /// The XML attributes of the node, converted (`readonly`,
   /// `homogeneous` → bool; `colspan`, `position`, `height`, `width`,
   /// `xexpand`, `yexpand`, `xfill`, `yfill`, `expand` → int; `xalign`,
   /// `yalign` → double) and, for nodes with a field `name`, completed with
@@ -72,7 +72,7 @@ sealed class FormNode {
     return v == null ? null : '$v';
   }
 
-  // Layout (spec 9.2.2); null = default of the element.
+  // Layout; null = default of the element.
   bool? get xexpand => _flag('xexpand');
   bool? get xfill => _flag('xfill');
   bool? get yexpand => _flag('yexpand');
@@ -106,7 +106,7 @@ sealed class FormNode {
 }
 
 class FormRoot extends FormNode {
-  /// Columns; ≤ 0 = horizontal box (spec 9.2.2).
+  /// Columns; ≤ 0 = horizontal box.
   final int col;
   final List<FormNode> children;
   const FormRoot({this.col = 4, required this.children, Map<String, dynamic> attrs = const {}})
@@ -135,7 +135,7 @@ class FieldNode extends FormNode {
   final String name;
   final int colspan;
 
-  /// `widget` of the XML, else the field type (spec 9.1).
+  /// `widget` of the XML, else the field type.
   final String? widget;
   final bool? readonly;
   final bool? required;
@@ -234,7 +234,7 @@ class NewlineNode extends FormNode {
   const NewlineNode();
 }
 
-/// `<action name="<ir.action.act_window id>">` of a board (spec 9.7): a
+/// `<action name="<ir.action.act_window id>">` of a board: a
 /// screen of the action in the board's grid (yexpand/yfill by default).
 class ActionNode extends FormNode {
   /// Id (or XML id) of the act_window – also the key in `_actions`.
@@ -248,7 +248,7 @@ class ActionNode extends FormNode {
 }
 
 class GroupNode extends FormNode {
-  /// Columns; ≤ 0 = horizontal box (spec 9.2.2).
+  /// Columns; ≤ 0 = horizontal box.
   final int col;
   final String? string;
   final int colspan;
@@ -300,7 +300,7 @@ class PageNode extends FormNode {
   String? get icon => _string('icon');
 }
 
-/// `<link id="<action id>" icon="…" empty="hide"/>` (spec 9.2.1): a
+/// `<link id="<action id>" icon="…" empty="hide"/>`: a
 /// button with the action name and counters.
 class LinkNode extends FormNode {
   final int colspan;
@@ -385,7 +385,7 @@ class TreeViewDefinition {
   final String? visual;
 
   /// Root attributes (`editable`, `creatable`, `sequence`, `tree_state`,
-  /// `keyword_open`, `on_write`, `visual`, spec 9.3.1).
+  /// `keyword_open`, `on_write`, `visual`).
   final Map<String, String> attrs;
 
   /// `<button multiple="1">`: buttons in the footer for the selection.
@@ -507,7 +507,7 @@ class TreeColumn {
   /// `tree_invisible` without evaluation: only constant truth.
   bool get treeInvisible => treeInvisibleExpr == true;
 
-  /// `sum="1"`: sum in the footer (spec 9.3.2, a flag in 8.0).
+  /// `sum="1"`: sum in the footer (a flag in 8.0).
   bool get sum => _flag('sum');
 
   /// `optional` present: null = not optional, true = hidden by default

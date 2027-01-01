@@ -22,7 +22,7 @@ import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 import 'package:tryton_flutter_client/shared/utils/number_format_utils.dart';
 import 'package:tryton_flutter_client/features/views/tree_view.dart';
 
-/// Form widgets against the Tryton test server, read only (E10–E13, H4):
+/// Form widgets against the Tryton test server, read only:
 /// the party form with its addresses (`mode="form,tree"`) and numbers in
 /// the user's locale.
 ///
@@ -119,7 +119,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(RecordForm), findsWidgets);
     // Language (many2one with widget="selection"): a selection entry of
-    // ir.lang (spec T2); touch (test default): its list in a bottom sheet
+    // ir.lang; touch (test default): its list in a bottom sheet
     final lang = find.byKey(const ValueKey('m2o-selection-lang'));
     expect(lang, findsOneWidget);
     await tester.ensureVisible(lang);

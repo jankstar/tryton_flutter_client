@@ -12,7 +12,7 @@ import '../../shared/utils/date_format_utils.dart';
 import '../../shared/utils/number_format_utils.dart';
 import '../auth/user_preferences_provider.dart';
 
-/// Graph view of a screen (spec 9.5, Python graph_gtk): the loaded
+/// Graph view of a screen (Python graph_gtk): the loaded
 /// records of the search summed per x ([aggregateGraph]) as vertical or
 /// horizontal bars, lines or pie (fl_chart). A tap on a bar, point or
 /// slice calls [onOpen] with the ids of its records (keyword

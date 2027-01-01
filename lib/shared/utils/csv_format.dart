@@ -5,7 +5,7 @@ import '../../core/domain/date_text.dart';
 import '../../core/serialization/tryton_serializer.dart';
 
 /// CSV like Python's `csv` module (dialect `excel`, QUOTE_MINIMAL,
-/// `\r\n`) for the CSV export and import (spec 11.8, 11.9, Python
+/// `\r\n`) for the CSV export and import (Python
 /// `win_csv.py`, `win_export.py`, `win_import.py`).
 
 /// Encodings of the CSV dialogs (Python names; `utf_8_sig` writes and

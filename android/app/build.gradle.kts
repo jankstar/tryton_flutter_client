@@ -7,7 +7,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing with the upload key (specs/RELEASE.md): android/key.properties
+// Release signing with the upload key: android/key.properties
 // (storeFile relative to android/app, storePassword, keyAlias, keyPassword)
 // is written by the release workflow from its secrets; without it the
 // release build is signed with the debug key. Never commit it (.gitignore).

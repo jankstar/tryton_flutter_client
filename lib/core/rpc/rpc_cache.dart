@@ -1,6 +1,6 @@
 import 'dart:collection';
 
-/// Cache of RPC results (spec 2.7, SAO `Session.cache`, Python client
+/// Cache of RPC results (SAO `Session.cache`, Python client
 /// `rpc.cache`): the server marks cacheable read methods with the header
 /// `X-Tryton-Cache: <seconds>`; the response is kept per (method,
 /// parameters) until it expires. Only methods that came with the header

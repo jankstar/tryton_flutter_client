@@ -22,8 +22,8 @@ import 'search_dialog.dart';
 import 'form_label_style.dart';
 import '../../core/theme/tryton_sizes.dart';
 
-/// Many2One / One2One / Reference widget on the data layer (spec 9.2.6,
-/// SAO `Sao.View.Form.Many2One`):
+/// Many2One / One2One / Reference widget on the data layer (SAO
+/// `Sao.View.Form.Many2One`):
 ///
 /// * typing runs `model.<rel>.autocomplete(text, domain, limit, order)`
 ///   with the field's domain, search context and search order; entries

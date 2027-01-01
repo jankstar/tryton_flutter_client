@@ -5,8 +5,8 @@ import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 
 import '../serialization/tryton_serializer.dart';
 
-/// Evaluates Tryton PYSON expressions against an evaluation environment
-/// (spec 03-pyson-domains.md 6). Reference is the Tryton desktop client
+/// Evaluates Tryton PYSON expressions against an evaluation environment.
+/// Reference is the Tryton desktop client
 /// (`tryton/pyson.py`, same semantics as trytond); SAO only where it agrees.
 ///
 /// PYSON objects arrive from the server as a Map with a `__class__` key:

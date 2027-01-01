@@ -26,7 +26,7 @@ import '../views/wizard_widget.dart';
 /// Interaction of [ActionService] with the user (messages, selection,
 /// external URLs); [DialogActionUi] for the app, fakes in tests.
 abstract interface class ActionUi {
-  /// Message to confirm (e.g. "No action defined.", spec 11.3 Message).
+  /// Message to confirm (e.g. "No action defined.").
   Future<void> message(String text);
 
   /// Short notice that needs no answer (e.g. "Generating report…").
@@ -55,9 +55,9 @@ abstract interface class ActionUi {
   String notSupported(String name, String type);
 }
 
-/// Executes Tryton actions (spec 12.1–12.6, SAO `Sao.Action`, Python
+/// Executes Tryton actions (SAO `Sao.Action`, Python
 /// client `Action`): act_window opens a tab, url the browser, report runs
-/// the report (file output with G2), wizard runs a [TrytonWizard] (13).
+/// the report and opens or prints its file, wizard runs a [TrytonWizard].
 class ActionService {
   final ModelService _svc;
   final TabsNotifier _tabs;
@@ -136,7 +136,7 @@ class ActionService {
           data: data,
           context: ctx,
         );
-        // a board (spec 9.7) has no model of its own
+        // a board has no model of its own
         final board = attributes.mode.firstOrNull == 'board';
         if (!board && (attributes.model.isEmpty || attributes.model == 'null')) {
           return;
@@ -166,7 +166,7 @@ class ActionService {
     }
   }
 
-  /// A wizard session (spec 13) in a dialog or (`window`) a tab; at the
+  /// A wizard session in a dialog or (`window`) a tab; at the
   /// end the calling [screen] is reloaded (its records or, for a wizard
   /// of a child record, the current record) and the result of `delete`
   /// runs as client action there.
@@ -260,7 +260,7 @@ class ActionService {
     }
   }
 
-  /// `ir.action.report` (spec 12.4, Python `Action.exec_report`):
+  /// `ir.action.report` (Python `Action.exec_report`):
   /// `report.<report_name>.execute(ids, data, ctx ∪ {direct_print})` →
   /// `[type, data, print_p, name]`; the file `<name>.<type>` is written to
   /// a temporary directory, then printed (`print_p` or `direct_print`) or
@@ -318,7 +318,7 @@ class ActionService {
 
   /// Actions of [keyword] for the record of [data] (`get_keyword`): one is
   /// run directly, several are offered for selection, none → "No action
-  /// defined." (with [warning]) (SAO `exec_keyword`, spec 12.6).
+  /// defined." (with [warning]) (SAO `exec_keyword`).
   Future<void> execKeyword(
     String keyword,
     Map<String, dynamic> data, {
@@ -354,7 +354,7 @@ final Provider<ActionService> actionServiceProvider =
       sessionContext: () => ref.read(sessionProvider).context,
       userId: () => ref.read(sessionProvider).userId,
       // reload context / reload menu: preferences again (menu and user
-      // chip are rebuilt from them, spec 3.4).
+      // chip are rebuilt from them).
       clientAction: (action) async {
         if (action == 'reload context' || action == 'reload menu') {
           await ref.read(sessionBootstrapProvider).reload();
@@ -362,7 +362,7 @@ final Provider<ActionService> actionServiceProvider =
       },
     ));
 
-/// [ActionUi] with the standard dialogs (spec 11.3).
+/// [ActionUi] with the standard dialogs.
 class DialogActionUi implements ActionUi {
   final BuildContext context;
   const DialogActionUi(this.context);

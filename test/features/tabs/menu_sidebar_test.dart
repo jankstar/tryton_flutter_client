@@ -19,7 +19,7 @@ import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
 import '../views/form_harness.dart';
 
-/// Menu of `pyson_menu` (F1) with favorites (F2), opened by `tree_open`.
+/// Menu of `pyson_menu` with favorites, opened by `tree_open`.
 void main() {
   // pyson_menu of trytond 8.0 (get_preferences(false), shortened).
   final pysonMenu = jsonEncode({
@@ -357,7 +357,7 @@ void main() {
     expect(rpc.named('model.ir.ui.menu.read'), hasLength(2));
   });
 
-  // ── Loading errors (T11 R3) ────────────────────────────────────────────
+  // ── Loading errors ─────────────────────────────────────────────────────
 
   final retry = find.byKey(const ValueKey('menu-retry'));
 

@@ -14,7 +14,7 @@ import 'package:tryton_flutter_client/features/auth/profile_editor.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 import 'package:tryton_flutter_client/shared/utils/file_actions.dart';
 
-/// Profile editor (spec 3.1, Python `DBListEditor`).
+/// Profile editor (Python `DBListEditor`).
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 

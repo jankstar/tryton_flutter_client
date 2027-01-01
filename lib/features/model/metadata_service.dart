@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/model/model.dart';
 import 'model_service.dart';
 
-/// Client-side metadata caches (spec 4, SAO `MODELACCESS`, `MODELHISTORY`,
+/// Client-side metadata caches (SAO `MODELACCESS`, `MODELHISTORY`,
 /// `MODELNAME`, `MODELNOTIFICATION`, `MODELCHAT`, `VIEW_SEARCH`), loaded
 /// in the start sequence after `get_preferences` (3.2) and cleared at
 /// logout.
@@ -248,7 +248,7 @@ class MetadataService {
     };
   }
 
-  // ── Preferences locale (spec 3.2 step 2) ──────────────────────────────────
+  // ── Preferences locale ────────────────────────────────────────────────────
 
   /// `locale` of `res.user.get_preferences(false)` (date, decimal point,
   /// grouping); loaded with the start sequence.

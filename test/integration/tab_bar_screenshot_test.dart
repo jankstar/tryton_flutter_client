@@ -106,7 +106,7 @@ void main() {
               return Scaffold(
                 body: Column(children: [
                   // like AppShell._tabBar: the band colour, white icons and
-                  // texts (spec T5, every theme)
+                  // texts (every theme)
                   Container(
                     height: 40,
                     color: tc.tabBarBackground,

@@ -5,8 +5,8 @@ import 'package:tryton_flutter_client/core/rpc/rpc_client.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_exceptions.dart';
 import 'package:tryton_flutter_client/core/session/session.dart';
 
-/// Versioning like Tryton (specs/RELEASE.md): the app version is
-/// `<series>.N`, the series (server major.minor, spec 2.9) has a single
+/// Versioning like Tryton: the app version is
+/// `<series>.N`, the series (server major.minor) has a single
 /// place in the code ([kClientVersion]).
 class _Server extends RpcClient {
   final String version;

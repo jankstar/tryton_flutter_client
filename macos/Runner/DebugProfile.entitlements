@@ -16,7 +16,7 @@
 	<true/>
 	<key>com.apple.security.print</key>
 	<true/>
-	<!-- the configuration directory shared with the Python client (T12);
+	<!-- the configuration directory shared with the Python client;
 	     Developer ID only, not allowed in the Mac App Store -->
 	<key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
 	<array>

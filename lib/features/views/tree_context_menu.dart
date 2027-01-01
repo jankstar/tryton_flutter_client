@@ -10,7 +10,7 @@ import '../model/toolbar_data.dart';
 import '../shell/tab_manager.dart';
 import 'resource_dialogs.dart';
 
-// Record entries of the context menu of a list (spec 9.3.4, Python
+// Record entries of the context menu of a list (Python
 // common/popup_menu.py `populate`): logs, attachments, notes and the
 // actions of `view_toolbar_get` for a record – of the row, or of the
 // record of a many2one/reference column in a submenu with its title.
@@ -120,7 +120,7 @@ Future<List<Widget>> recordMenuEntries(
     submenu('relate', l.menuRelate, toolbar.relate),
     submenu('report', l.menuReport, toolbar.print),
     submenu('print', l.ctxPrint, toolbar.print, directPrint: true),
-    // the e-mail dialog (spec 11.10) is not there yet
+    // the e-mail dialog is not there yet
     MenuItemButton(
         key: const ValueKey('ctx-email'), onPressed: null, child: Text(l.menuEmail)),
   ];

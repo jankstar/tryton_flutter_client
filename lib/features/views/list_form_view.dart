@@ -11,7 +11,7 @@ import '../../shared/errors/error_dialogs.dart';
 import 'record_form.dart';
 import 'record_widget_values.dart';
 
-/// The list-form view of a [TrytonScreen] (spec 9.4, Python
+/// The list-form view of a [TrytonScreen] (Python
 /// `ViewListForm`): the records of the group as cards, each card the form
 /// layout of the view's arch on its record (the same parser and widgets as
 /// the form). A click selects (Ctrl/Cmd adds, Shift extends), a double

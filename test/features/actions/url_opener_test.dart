@@ -11,7 +11,7 @@ import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
 import '../views/form_harness.dart';
 
-/// M15 (Python 8.2 `Main._open_url`): a `model` URL without `name` opens
+/// Like Python 8.2 `Main._open_url`: a `model` URL without `name` opens
 /// its tab with the model's name (MODELNAME), with a name that name.
 void main() {
   Future<ProviderContainer> pump(WidgetTester tester) async {

@@ -25,7 +25,7 @@ class ModelServiceRpc implements ModelRpc {
   }
 }
 
-/// [ConcurrencyRunner] with the A1 dialog flow (`runWithConcurrencyCheck`):
+/// [ConcurrencyRunner] with the concurrency dialog (`runWithConcurrencyCheck`):
 /// [ask] the user, [onCompare] opens the server version of
 /// `model`/`id`, [onMessage] for several records.
 ConcurrencyRunner concurrencyRunner({
@@ -50,7 +50,7 @@ ModelSession modelSessionFor(ModelService service,
       rpc: ModelServiceRpc(service, processor: processor),
       context: service.sessionContext,
       concurrencyRunner: concurrencyRunner,
-      // Metadata of the session (spec 4): access rights, notification
+      // Metadata of the session: access rights, notification
       // fields.
       accessOf: service.metadata?.accessOf,
       loadAccess: service.metadata?.ensureAccess,

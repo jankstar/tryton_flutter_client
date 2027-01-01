@@ -28,9 +28,9 @@ class UserChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The user chip of get_preferences(false) (spec 3.2 step 6).
+    // The user chip of get_preferences(false).
     final prefs = ref.watch(userPreferencesProvider);
-    // notification bell next to the user menu (spec 14.1)
+    // notification bell next to the user menu
     // narrow: the name is shortened instead of overflowing the tab bar
     return Row(mainAxisSize: MainAxisSize.min, children: [
       const NotificationButton(),
@@ -48,7 +48,7 @@ class UserChip extends ConsumerWidget {
       onSelected: (item) async {
         switch (item) {
           case _UserMenuItem.preferences:
-            // dialog of get_preferences_fields_view (spec 3.3)
+            // dialog of get_preferences_fields_view
             if (userId != null && userId > 0 && context.mounted) {
               await showPreferencesDialog(context, ref);
             }
@@ -446,8 +446,8 @@ class _AppearanceDialog extends ConsumerWidget {
 }
 
 /// Logout (user menu, switching the profile for a URL): all tabs close
-/// first, each with its save prompt (10.4); the bus ends before the
-/// session (spec 2.5.6); then the login screen. False when a tab stayed.
+/// first, each with its save prompt; the bus ends before the
+/// session; then the login screen. False when a tab stayed.
 Future<bool> signOut(BuildContext context, WidgetRef ref) async {
   if (!await ref.read(tabsProvider.notifier).requestCloseAll()) return false;
   ref.read(notificationCenterProvider).stop();

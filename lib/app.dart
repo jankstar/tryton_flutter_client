@@ -56,7 +56,7 @@ class TrytonFlutterClientApp extends ConsumerStatefulWidget {
 class _TrytonFlutterClientAppState extends ConsumerState<TrytonFlutterClientApp> {
   StreamSubscription<Completer<void>>? _reAuthSub;
 
-  /// tryton:// links of the operating system (E7): opened by the AppShell,
+  /// tryton:// links of the operating system: opened by the AppShell,
   /// or kept by the login screen until the login.
   final _deepLinks = DeepLinks();
 
@@ -85,7 +85,7 @@ class _TrytonFlutterClientAppState extends ConsumerState<TrytonFlutterClientApp>
         return;
       }
       // a session of a login service is renewed through that service
-      // (spec T9, Python `get_credentials(rpc._USER)`), not with a password
+      // (Python `get_credentials(rpc._USER)`), not with a password
       if (ref.read(sessionProvider).loginService != null &&
           loginServicesSupported) {
         renewServiceSession(navigatorContext, ref).then(
@@ -99,7 +99,7 @@ class _TrytonFlutterClientAppState extends ConsumerState<TrytonFlutterClientApp>
     });
   }
 
-  /// Start sequence after login (spec 3.2): see [SessionBootstrap].
+  /// Start sequence after login: see [SessionBootstrap].
   Future<void> _startSession() async {
     // The metadata service is attached to the ModelService on first read.
     ref.read(metadataServiceProvider);
@@ -136,7 +136,7 @@ class _TrytonFlutterClientAppState extends ConsumerState<TrytonFlutterClientApp>
 
     return MaterialApp.router(
       title: appName,
-      // in-app messages of the bus (notifications, spec 14.1)
+      // in-app messages of the bus (notifications)
       scaffoldMessengerKey: rootMessengerKey,
       locale: locale,
       supportedLocales: supportedLocales,
@@ -156,7 +156,7 @@ class _TrytonFlutterClientAppState extends ConsumerState<TrytonFlutterClientApp>
       themeMode: ThemeMode.light,
       routerConfig: _router,
       // Writing direction of the user's language; the wait indicator of
-      // long server calls above tabs and dialogs (spec T1).
+      // long server calls above tabs and dialogs.
       builder: (context, child) => Directionality(
         textDirection: ref.watch(textDirectionProvider),
         child: RpcWaitOverlay(

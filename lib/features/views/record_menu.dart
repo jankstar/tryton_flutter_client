@@ -12,7 +12,7 @@ import '../../core/theme/tryton_sizes.dart';
 import '../shell/tab_manager.dart';
 
 // Record menu at the title of a form tab and the keyboard shortcuts of
-// the tabs (spec 10.3, Anhang B; Python gui/window/tabcontent.py
+// the tabs (Python gui/window/tabcontent.py
 // `menu_def` with `accel_path`, gui/main.py `Gtk.AccelMap` and
 // `shortcuts`; SAO tab.js `menu_def`, sao.js `shortcuts_defs`).
 
@@ -82,7 +82,7 @@ bool get _apple =>
 SingleActivator primaryShortcut(LogicalKeyboardKey key, {bool shift = false}) =>
     SingleActivator(key, control: !_apple, meta: _apple, shift: shift);
 
-/// Shortcut of [action] (Anhang B, GTK `Gtk.AccelMap` defaults).
+/// Shortcut of [action] (GTK `Gtk.AccelMap` defaults).
 SingleActivator? recordShortcut(RecordAction action) => switch (action) {
       RecordAction.switchView => primaryShortcut(LogicalKeyboardKey.keyL),
       RecordAction.previous => primaryShortcut(LogicalKeyboardKey.arrowUp),
@@ -199,7 +199,7 @@ String shortcutText(SingleActivator activator) {
 
 /// Dropdown at the title of a form tab with all entries of
 /// [recordMenuGroups] – icon, label, shortcut and the activation of the
-/// buttons (spec 10.3 „Datensatz-Menü“).
+/// buttons.
 /// The title of the band in the theme's title colour (SAO: muted on the
 /// coloured band); unchanged without one.
 Widget _titleColored(BuildContext context, Widget child) {
@@ -263,7 +263,7 @@ class RecordTitleMenu extends StatelessWidget {
   }
 }
 
-/// The shortcuts of [actions] for the subtree of [child] (Anhang B):
+/// The shortcuts of [actions] for the subtree of [child]:
 /// handled when the focus is inside; the shell forwards them to the
 /// active tab's top screen when the focus is elsewhere ([dispatch]).
 class RecordShortcuts extends StatefulWidget {
@@ -635,7 +635,7 @@ double toolbarWidth(List<ToolbarSlot> items,
 /// How many of [items] (without the close group) stay in a bar [width]
 /// wide: all when everything fits, else the most from the left that fit
 /// beside the „⋯“ button and the close group – buttons only ever leave
-/// at the right end, so none moves (spec, decision 2026-11-22).
+/// at the right end, so none moves (decision 2026-11-22).
 int toolbarShown(double width, List<ToolbarSlot> items,
     [TrytonSizes sizes = TrytonSizes.normal]) {
   final closing = [for (final i in items) if (i.group == ToolbarGroup.close) i];

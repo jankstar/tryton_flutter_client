@@ -23,7 +23,7 @@ import 'text_area.dart';
 import '../../core/theme/tryton_sizes.dart';
 import 'wizard_widget.dart' show wizardInvalidTexts;
 
-/// Form popup (spec 11.1, SAO `Sao.Window.Form`) on [screen]: a new record
+/// Form popup (SAO `Sao.Window.Form`) on [screen]: a new record
 /// ([newRecord], with [defaults]) or the current record. With
 /// [saveCurrent] the dialog saves itself (many2one open/new), otherwise
 /// the record stays in its group (x2many: saved with the parent).
@@ -86,7 +86,7 @@ String breadcrumbTitle(List<String> breadcrumb, String? title) {
 const double formDialogFullscreenWidth = 600;
 
 /// Share of the window (width and height) of an enlarged x2many widget
-/// ([enlargedDialog], spec T10).
+/// ([enlargedDialog]).
 const double enlargedDialogFactor = 0.95;
 
 /// Least distance of [enlargedDialog] to every side of the safe area.
@@ -531,7 +531,7 @@ class _FormDialogState extends ConsumerState<FormDialog> {
     return !_readonly && record != null && (record.deleted || record.removed);
   }
 
-  /// The record shortcuts on the dialog's buttons (spec 10.3, SAO
+  /// The record shortcuts on the dialog's buttons (SAO
   /// `set_shortcuts`: Save/OK, and for x2many New, Delete,
   /// Previous/Next).
   Map<ShortcutActivator, VoidCallback> _shortcuts() {
@@ -555,7 +555,7 @@ class _FormDialogState extends ConsumerState<FormDialog> {
   }
 
   /// x2many mini toolbar: Previous/Next with position, New, Delete,
-  /// Undelete (spec 11.1).
+  /// Undelete.
   Widget _buildToolbar() {
     final l = context.l10n;
     final record = _record;
@@ -586,7 +586,7 @@ class _FormDialogState extends ConsumerState<FormDialog> {
         button(Icons.add, l.createNew, _canNew ? _newInGroup : null,
             key: const ValueKey('form-dialog-new')),
         button(widget.removeOnDelete ? Icons.link_off : Icons.delete_outline,
-            widget.removeOnDelete ? l.remove : l.delete,
+            widget.removeOnDelete ? l.x2mRemoveAction : l.delete,
             _canDelete && record != null
                 ? () => _screen.remove(
                     records: [record], remove: widget.removeOnDelete)

@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../config/tryton_config.dart';
 
-// TLS (spec T12): the certificates of `ca_certs` are trusted in addition
+// TLS: the certificates of `ca_certs` are trusted in addition
 // to those of the system. There is no `badCertificateCallback` anywhere:
 // a certificate that fails the normal check always ends the connection.
 

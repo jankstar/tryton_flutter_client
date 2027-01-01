@@ -182,7 +182,7 @@ void main() {
     expect(size(2, 'message'), '');
     expect(size(3, 'message'), '500B');
     expect(find.text('23900'), findsNothing);
-    // M9: an empty file is a file (Python 8.2 `size is not None`)
+    // an empty file is a file (Python 8.2 `size is not None`)
     expect(size(4, 'message'), '0B');
     expect(key('binary-open-4-message#0'), findsOneWidget);
     expect(key('binary-save-4-message#0'), findsOneWidget);

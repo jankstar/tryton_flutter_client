@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/locale_provider.dart';
 import '../../core/rpc/rpc_activity.dart';
 
-/// Wait indicator of long server calls (spec T1, Python `RPCProgress`:
+/// Wait indicator of long server calls (Python `RPCProgress`:
 /// the watch cursor after 3 s): when a foreground request runs longer
 /// than [delay], a barrier over [child] blocks input and shows a spinner,
 /// the elapsed time and „Stop waiting“ ([RpcActivityMonitor.abandon]: the

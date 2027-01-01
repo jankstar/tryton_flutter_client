@@ -10,7 +10,7 @@ import 'rpc_client.dart';
 /// Called with the `message` of a bus answer.
 typedef BusCallback = void Function(Map<String, dynamic> message);
 
-/// Long polling of the Tryton bus (spec 2.10, Python `tryton/bus.py`, SAO
+/// Long polling of the Tryton bus (Python `tryton/bus.py`, SAO
 /// `bus.js`): `POST <bus_url_host>/<db>/bus` with `{last_message,
 /// channels}` and the session header, answered after a message or the
 /// server timeout; `last_message` is kept and the next poll starts at

@@ -1,8 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-// yexpand of forms (spec 9.2.2 „Höhe und Scrollen“): a column whose
-// marked children take the remaining height of the visible area.
+// yexpand of forms: a column whose marked children take the remaining
+// height of the visible area.
 
 /// Marks a child of [FillColumn] that takes the remaining height.
 class FillChild extends ParentDataWidget<_FillParentData> {
@@ -25,11 +25,10 @@ class _FillParentData extends ContainerBoxParentData<RenderBox> {
   bool fill = false;
 }
 
-/// A column of children in their natural height (spec 9.2.2 „Höhe und
-/// Scrollen“). Given a minimum height larger than its content (the
-/// visible height of the form), the [FillChild]ren (yexpand: notebook,
-/// lists) share the remaining height; otherwise the column grows and the
-/// form scrolls as a whole.
+/// A column of children in their natural height. Given a minimum height larger
+/// than its content (the visible height of the form), the [FillChild]ren
+/// (yexpand: notebook, lists) share the remaining height; otherwise the column
+/// grows and the form scrolls as a whole.
 class FillColumn extends MultiChildRenderObjectWidget {
   const FillColumn({super.key, required super.children});
 

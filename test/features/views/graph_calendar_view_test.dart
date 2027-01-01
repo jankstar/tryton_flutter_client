@@ -10,7 +10,7 @@ import 'package:tryton_flutter_client/features/views/graph_view.dart';
 
 import 'form_harness.dart';
 
-/// Graph (spec 9.5, E31) and calendar (spec 9.6, E32) as views of a
+/// Graph and calendar as views of a
 /// screen.
 void main() {
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);

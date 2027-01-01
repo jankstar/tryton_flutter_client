@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import '../../core/serialization/tryton_serializer.dart';
 
-// URL export of the CSV export dialog (spec 11.9; Python client
+// URL export of the CSV export dialog (Python client
 // gui/window/win_export.py `WinExport.get_url`): the server's
 // `/<db>/r/base/data/<model>` route (trytond 8.2: route `data` of the
 // router `base`, ir/routes.py; the 8.0 path `/<db>/data/<model>` answers

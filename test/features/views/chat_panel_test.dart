@@ -41,7 +41,7 @@ class _FakeBus extends BusService {
   }
 }
 
-/// Chat of a record (spec 14.2, Python `tryton/chat.py`, H2).
+/// Chat of a record (Python `tryton/chat.py`).
 void main() {
   /// `ir.chat.channel` of a server with [messages].
   FakeFormRpc server(List<Map<String, dynamic>> messages,

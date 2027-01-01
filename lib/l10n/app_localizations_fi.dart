@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -780,7 +781,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get shortcutListOpen => 'Avaa viite';
 
   @override
-  String get shortcutListDelete => 'Merkitse rivi poistettavaksi';
+  String get shortcutListDelete =>
+      'Merkitse rivi poistettavaksi/irrotettavaksi';
 
   @override
   String get shortcutListRemove => 'Merkitse rivi irrotettavaksi';
@@ -837,6 +839,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get x2mRemove => 'Irrota valittu tietue';
+
+  @override
+  String get x2mRemoveAction => 'Irrota';
 
   @override
   String x2mToAdd(String name) {

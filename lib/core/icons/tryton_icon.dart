@@ -98,7 +98,7 @@ const localIcons = {
   'tryton-warning',
 };
 
-/// Icons of the client and the server (spec 4, SAO `IconFactory`): own
+/// Icons of the client and the server (SAO `IconFactory`): own
 /// icons from the assets, module icons from `ir.ui.icon` – names by
 /// `list_icons()`, SVGs by `read([ids], ['name', 'icon'])` in batches of
 /// [batch] around the wanted one, or by one `search_read` for a set of
@@ -386,7 +386,7 @@ class IconFactory {
 }
 
 /// Loads the SVGs of [names] (ir.ui.icon) into the icon cache with one
-/// `search_read` (spec T6: the menu calls this for every row of a group at
+/// `search_read` (the menu calls this for every row of a group at
 /// once); names being loaded – also by [IconFactory.ensure] – are awaited.
 Future<void> preloadIconSvgs(ModelService svc, Set<String> names) =>
     IconFactory._preload(svc, names);

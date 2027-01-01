@@ -1,7 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-// Label style of the form fields (spec 9.2.2, decision 2026-11-09):
+// Label style of the form fields (decision 2026-11-09):
 // * wide windows (≥ 600 px): the label before the field (GTK/SAO label
 //   cells), the field with an underline only;
 // * narrow windows: the floating label in or above the underline.

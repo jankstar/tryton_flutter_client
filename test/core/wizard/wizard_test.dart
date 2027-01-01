@@ -4,7 +4,7 @@ import 'package:tryton_flutter_client/core/wizard/wizard.dart';
 
 import '../model/fake_rpc.dart';
 
-/// `TrytonWizard` (spec 13, SAO `Sao.Wizard`) with a fake RPC.
+/// `TrytonWizard` (SAO `Sao.Wizard`) with a fake RPC.
 void main() {
   /// Recorded wizard calls (`method`, params, context).
   late List<(String, List<dynamic>, Map<String, dynamic>)> calls;

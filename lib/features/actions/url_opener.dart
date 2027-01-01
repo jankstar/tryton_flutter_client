@@ -30,7 +30,7 @@ class TrytonUrlQueue extends StateNotifier<List<String>> {
   }
 }
 
-/// Links of the operating system just arrived (spec 12.7): opened by the
+/// Links of the operating system just arrived: opened by the
 /// AppShell, without a session moved to [urlsAfterLoginProvider] by the
 /// login screen.
 final incomingTrytonUrlsProvider =
@@ -39,7 +39,7 @@ final incomingTrytonUrlsProvider =
 
 /// URLs to open after the next login. Apart from the incoming ones: the
 /// shell still listens to those while the profile is switched for a URL
-/// and would ask for the same URL again (T11 R2).
+/// and would ask for the same URL again.
 final urlsAfterLoginProvider =
     StateNotifierProvider<TrytonUrlQueue, List<String>>(
         (ref) => TrytonUrlQueue());
@@ -100,7 +100,7 @@ String? configuredLogin() {
   return login.isEmpty ? null : login;
 }
 
-/// Opens a `tryton://` URL (spec 12.7, Python `Main._open_url`): `model`
+/// Opens a `tryton://` URL (Python `Main._open_url`): `model`
 /// as a tab (with an id the form first), `wizard`, `report`, `url`.
 /// Malformed URLs and parameters are ignored silently. A URL of another
 /// database or server proposes the matching profile, or without one the
@@ -184,7 +184,7 @@ Future<bool> openTrytonUrl(BuildContext context, WidgetRef ref, String text,
   return true;
 }
 
-/// „Copy URL“ (spec 10.3, Python `Form.url_copy`): the `tryton://` URL of
+/// „Copy URL“ (Python `Form.url_copy`): the `tryton://` URL of
 /// [screen] (8.9) with the tab name [name] in the clipboard.
 Future<void> copyScreenUrl(BuildContext context, WidgetRef ref,
     TrytonScreen screen, String name) async {

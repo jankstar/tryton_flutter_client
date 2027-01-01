@@ -52,7 +52,7 @@ class _FakeUi implements ActionUi {
   String notSupported(String name, String type) => '$name: $type';
 }
 
-/// `ActionService` (spec 12.1–12.6) with a fake RPC.
+/// `ActionService` with a fake RPC.
 void main() {
   late FakeFormRpc rpc;
   late TabsNotifier tabs;

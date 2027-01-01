@@ -6,7 +6,7 @@ import 'package:tryton_flutter_client/core/rpc/rpc_activity.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 import 'package:tryton_flutter_client/shared/widgets/rpc_wait_overlay.dart';
 
-/// Wait indicator of long server calls (spec T1, Python `RPCProgress`).
+/// Wait indicator of long server calls (Python `RPCProgress`).
 void main() {
   late RpcActivityMonitor monitor;
   var taps = 0;

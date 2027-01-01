@@ -18,6 +18,26 @@ void main() {
       if (f.path.endsWith('.arb') && !f.path.endsWith('app_en.arb')) f.path
   ]..sort();
 
+  // Remove only unlinks a record of an x2many, Delete deletes it: a
+  // translation with one word for both can lead to loss of data.
+  for (final path in [...files, 'lib/l10n/app_en.arb']) {
+    test('${path.split('/').last}: Remove is not Delete', () {
+      final arb = load(path);
+      String text(String key) => (arb[key] as String).toLowerCase();
+      for (final (remove, delete) in [
+        ('x2mRemove', 'x2mDelete'),
+        ('x2mRemoveAction', 'delete'),
+        ('x2mToRemove', 'x2mToDelete'),
+        ('shortcutListRemove', 'shortcutListDelete'),
+      ]) {
+        expect(text(remove), isNot(text(delete)), reason: remove);
+      }
+      for (final key in ['x2mRemove', 'x2mRemoveAction', 'x2mToRemove']) {
+        expect(text(key), isNot(contains(text('delete'))), reason: key);
+      }
+    });
+  }
+
   for (final path in files) {
     test(path.split('/').last, () {
       final arb = load(path);

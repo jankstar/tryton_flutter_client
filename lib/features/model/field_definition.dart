@@ -30,7 +30,7 @@ class FieldDefinition {
   final String? selectionFunction;
   /// Fields whose current values are passed to [selectionFunction]
   /// (`model.X.<method>(values, ctx)`); the selection is reloaded when one
-  /// of them changes (spec 5.6, SAO `selection_mixin`).
+  /// of them changes (SAO `selection_mixin`).
   final List<String>? selectionChangeWith;
   /// `sort` from fields_get (default true): selection options are sorted by
   /// label, like the Python client and SAO.

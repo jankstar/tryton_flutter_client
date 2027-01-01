@@ -37,7 +37,7 @@ class _Server extends RpcClient {
 }
 
 /// Only the session of exactly the chosen profile (user, server, database)
-/// is resumed, never the one written last (T11 R1).
+/// is resumed, never the one written last.
 void main() {
   StoredSession session(String login, String server, String db) =>
       StoredSession(

@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -838,6 +839,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get x2mRemove => 'Remover o registro selecionado';
+
+  @override
+  String get x2mRemoveAction => 'Remover';
 
   @override
   String x2mToAdd(String name) {

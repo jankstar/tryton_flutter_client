@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 /// Context of the built [AppShell] (menu and tabs; below the router's
 /// Navigator and inside the ProviderScope): set after its first frame,
 /// cleared when it is disposed. The start actions of the preferences run
-/// on it (spec 3.2 step 4) – dialogs and wizard tabs need the shell.
+/// on it – dialogs and wizard tabs need the shell.
 final ValueNotifier<BuildContext?> shellContext =
     ValueNotifier<BuildContext?>(null);
 

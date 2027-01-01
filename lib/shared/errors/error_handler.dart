@@ -2,10 +2,10 @@ import '../../core/rpc/error_processing.dart';
 import '../../core/domain/domain_parser.dart';
 import '../../core/rpc/rpc_exceptions.dart';
 
-/// Answer to the UserWarning dialog (spec 2.6).
+/// Answer to the UserWarning dialog.
 enum WarningChoice { cancel, ok, always }
 
-/// Connection problems with their own message (spec T1).
+/// Connection problems with their own message.
 enum ConnectionProblem {
   /// No connection could be set up ([RpcConnectException]).
   unreachable,
@@ -43,14 +43,14 @@ abstract class ErrorPresenter {
   Future<void> httpError(int? code, String text);
 
   /// Server unreachable / connection lost during a request / stopped
-  /// waiting (spec T1).
+  /// waiting.
   Future<void> connectionError(ConnectionProblem problem);
 
-  /// ConcurrencyException that was not resolved by the caller (A1).
+  /// ConcurrencyException that was not resolved by the caller.
   Future<void> concurrency();
 }
 
-/// Central error handling for RPC calls from the UI (spec 2.6, task B6).
+/// Central error handling for RPC calls from the UI.
 ///
 /// [run] executes an action; errors are shown via [presenter]. A
 /// [UserWarning] asks the user; on OK/Always `res.user.warning.skip(name,

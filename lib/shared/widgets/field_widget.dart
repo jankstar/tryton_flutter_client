@@ -50,10 +50,10 @@ class FieldWidget extends ConsumerWidget {
   /// Tryton model name — used to load dynamic selection options from the server.
   final String? model;
 
-  /// Field is invalid (required/domain, spec 9.2.3 `has-error`): red border.
+  /// Field is invalid (required/domain, SAO `has-error`): red border.
   final bool invalid;
 
-  /// Initial focus (`cursor` of the form, spec 9.2.2).
+  /// Initial focus (`cursor` of the form).
   final bool autofocus;
 
   /// Multi-line text: the least height; it fills the height it gets
@@ -90,7 +90,7 @@ class FieldWidget extends ConsumerWidget {
   Widget _buildField(BuildContext context, WidgetRef ref) {
     final effective = readOnly || field.readonly;
 
-    // No own widget yet (E13) → read-only placeholder, never a text input
+    // No own widget yet → read-only placeholder, never a text input
     // (the value would be shown/edited as garbage and written back).
     if (isUnsupportedField(field.type, widgetOverride)) {
       return _UnsupportedField(field: field, kind: widgetOverride ?? field.type);
@@ -493,7 +493,7 @@ class _DateField extends StatelessWidget {
 
 // ─── Selection field ──────────────────────────────────────────────────────────
 
-/// Entry with a filtered list (spec T2, [SelectionInput]).
+/// Entry with a filtered list ([SelectionInput]).
 class _SelectionField extends StatelessWidget {
   final FieldDefinition field;
   final dynamic value;

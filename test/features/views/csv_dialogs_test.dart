@@ -29,8 +29,7 @@ class _FakeFiles extends FileActions {
   Future<void> open(String path) async => opened.add(path);
 }
 
-/// CSV export and import, predefined exports, revisions of a list
-/// (spec 11.7–11.9, F9).
+/// CSV export and import, predefined exports, revisions of a list.
 void main() {
   late _FakeFiles files;
   setUp(() => FileActions.instance = files = _FakeFiles());
@@ -89,7 +88,7 @@ void main() {
         ...extra,
       });
 
-  /// An entry of the record menu at the title (spec 10.3).
+  /// An entry of the record menu at the title.
   Future<void> openMenu(WidgetTester tester, String entry) async {
     await tester.tap(find.byKey(const ValueKey('record-title')));
     await tester.pumpAndSettle();

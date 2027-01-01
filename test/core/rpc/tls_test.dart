@@ -10,7 +10,7 @@ import 'package:tryton_flutter_client/core/rpc/rpc_exceptions.dart';
 import 'package:tryton_flutter_client/core/rpc/tls.dart';
 import 'package:tryton_flutter_client/features/auth/config_transfer.dart';
 
-/// `ca_certs` and `known_hosts` with a real TLS server (spec T12). The
+/// `ca_certs` and `known_hosts` with a real TLS server. The
 /// certificates are made for the test (openssl); no `testWidgets` here:
 /// its fake HTTP answers 400.
 void main() {

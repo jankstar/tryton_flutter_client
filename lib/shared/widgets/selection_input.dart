@@ -9,7 +9,7 @@ import '../../core/l10n/locale_provider.dart';
 import '../../core/theme/tryton_sizes.dart';
 
 /// From this many entries the check lists (search filter, multiselection)
-/// get a search entry above the list (spec T2).
+/// get a search entry above the list.
 const selectionSearchThreshold = 15;
 
 /// Height of an entry of the popup list (fixed: virtualised, scrolled to
@@ -54,7 +54,7 @@ List<int> filterSelection(List<String> labels, String query) {
   return [...word, ...inner];
 }
 
-/// Selection input (spec T2, Python `form_gtk/selection.py`
+/// Selection input (Python `form_gtk/selection.py`
 /// `Gtk.ComboBox(has_entry=True)` with `PopdownMixin`'s completion): an
 /// entry with the label of the value and a list of the [items]
 /// (`[key, label]`).

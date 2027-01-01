@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/core/serialization/tryton_serializer.dart';
 import 'package:tryton_flutter_client/shared/utils/csv_format.dart';
 
-/// CSV like Python's `csv` module and `WinExport.format_row` (spec 11.9).
+/// CSV like Python's `csv` module and `WinExport.format_row`.
 void main() {
   test('rows: delimiter, quoting only when needed, \\r\\n', () {
     expect(csvText([

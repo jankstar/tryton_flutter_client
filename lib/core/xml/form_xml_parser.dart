@@ -6,8 +6,8 @@ import 'view_definition.dart';
 
 /// Parses the Tryton `arch` XML string into a `FormNode` hierarchy. With
 /// [fields] (the `fields` of `fields_view_get`) the attributes of nodes
-/// with a field `name` are completed from the field description (spec 9.1,
-/// Python `XMLViewParser._node_attributes`).
+/// with a field `name` are completed from the field description (Python
+/// `XMLViewParser._node_attributes`).
 class FormXmlParser {
   /// Attributes taken from the field description when the XML has none.
   static const fieldAttributes = [
@@ -36,14 +36,14 @@ class FormXmlParser {
         col: _col(root, 4), children: _parseChildren(root), attrs: attrs);
   }
 
-  /// `col` as given; ≤ 0 = horizontal box (spec 9.2.2).
+  /// `col` as given; ≤ 0 = horizontal box.
   int _col(XmlElement el, int defaultValue) =>
       int.tryParse(el.getAttribute('col') ?? '') ?? defaultValue;
 
   /// Converted and completed attributes of [el].
   Map<String, dynamic> _attributes(XmlElement el) => attributesOf(el, _fields);
 
-  /// Attributes of [el] converted (spec 9.1) and, for a node with a field
+  /// Attributes of [el] converted and, for a node with a field
   /// `name`, completed from its description in [fields] (Python
   /// `XMLViewParser._node_attributes`); used by form and tree views.
   static Map<String, dynamic> attributesOf(
@@ -274,11 +274,11 @@ class FormXmlParser {
   }
 }
 
-/// Parses a tree-view `arch` into a `TreeViewDefinition` (spec 9.3,
-/// Python `TreeXMLViewParser`): one column per `<field>`/`<button>`
-/// occurrence in the XML (the same field may appear several times with
-/// its own `string`/`widget`), attributes converted and completed from
-/// [fields] like in forms; `<button multiple="1">` go to the footer.
+/// Parses a tree-view `arch` into a `TreeViewDefinition` (Python
+/// `TreeXMLViewParser`): one column per `<field>`/`<button>` occurrence in the
+/// XML (the same field may appear several times with its own
+/// `string`/`widget`), attributes converted and completed from [fields] like in
+/// forms; `<button multiple="1">` go to the footer.
 class TreeXmlParser {
   TreeViewDefinition parse(String arch, Map<String, dynamic> fields) {
     final doc = XmlDocument.parse(arch);

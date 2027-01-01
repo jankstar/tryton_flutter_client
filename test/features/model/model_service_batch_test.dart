@@ -18,7 +18,7 @@ class _FakeRpc extends RpcClient {
   }
 }
 
-/// B8: id lists over 1000 go in batches (server `records_limit`).
+/// Id lists over 1000 go in batches (server `records_limit`).
 void main() {
   late _FakeRpc rpc;
   late ModelService svc;

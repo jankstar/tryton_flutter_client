@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -784,7 +785,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shortcutListOpen => 'Открыть связь';
 
   @override
-  String get shortcutListDelete => 'Пометить строку на удаление';
+  String get shortcutListDelete => 'Пометить строку на удаление/отвязку';
 
   @override
   String get shortcutListRemove => 'Пометить строку на отвязку';
@@ -841,6 +842,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get x2mRemove => 'Отвязать выбранную запись';
+
+  @override
+  String get x2mRemoveAction => 'Отвязать';
 
   @override
   String x2mToAdd(String name) {

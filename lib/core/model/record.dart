@@ -14,7 +14,7 @@ class InvalidMessages {
   });
 }
 
-/// A record of a [RecordGroup] (SAO `Sao.Record`, spec 5.4).
+/// A record of a [RecordGroup] (SAO `Sao.Record`).
 ///
 /// A negative [id] marks a new record (global counter −1, −2, …).
 class Record {
@@ -922,7 +922,7 @@ class Record {
 
   /// Message for the invalid fields (max. 5 lines + `…`), SAO
   /// `invalid_message`. Domains are shown with the generic domain text
-  /// until the DomainParser (C4) can render them.
+  /// until the DomainParser can render them.
   String invalidMessage([InvalidMessages texts = const InvalidMessages()]) {
     final invalid = invalidFields();
     final lines = <String>[];

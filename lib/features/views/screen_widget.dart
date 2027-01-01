@@ -20,7 +20,7 @@ import '../auth/session_bootstrap.dart';
 import 'dynamic_form_screen.dart';
 import 'list_view_screen.dart';
 
-/// A [TrytonScreen] with its views (spec 8): the list and the form are two
+/// A [TrytonScreen] with its views: the list and the form are two
 /// views of the same screen and share its group and current record. The
 /// widget owns the screen and shows its current view.
 ///
@@ -35,7 +35,7 @@ class ScreenWidget extends ConsumerStatefulWidget {
   final Future<void> Function()? onClose;
 
   /// The screen is the root of a tab: the tab asks it whether its first
-  /// view is active (an identical tab is activated then, spec 10.2).
+  /// view is active (an identical tab is activated then).
   final bool tabRoot;
 
   /// A form opened for a new record closes itself after saving (e.g.
@@ -106,7 +106,7 @@ class _ScreenWidgetState extends ConsumerState<ScreenWidget> {
   }
 
   /// Data-layer session of this screen: errors go to this screen's
-  /// dialogs, conflicts to the A1 dialog.
+  /// dialogs, conflicts to the concurrency dialog.
   ModelSession _modelSession(ModelService svc) => modelSessionFor(
         svc,
         processor: errorHandlerOf(context, ref),
@@ -192,7 +192,7 @@ class _ScreenWidgetState extends ConsumerState<ScreenWidget> {
     return screen;
   }
 
-  /// `confirm` of a button: OK / Cancel (Sur, spec 11.3).
+  /// `confirm` of a button: OK / Cancel (Sur).
   Future<bool> _confirm(String text) => showSur(context, text);
 
   /// Warning „Pre-validation“ with the invalid fields.
@@ -209,7 +209,7 @@ class _ScreenWidgetState extends ConsumerState<ScreenWidget> {
   }
 
   /// DomainParser of the search bar with the locale of the preferences
-  /// and translated common fields (spec 7.3, 8.4); without it the text is
+  /// and translated common fields; without it the text is
   /// searched as `rec_name`.
   Future<void> _loadDomainParser(TrytonScreen screen) async {
     final l = context.l10n;
@@ -246,8 +246,8 @@ class _ScreenWidgetState extends ConsumerState<ScreenWidget> {
         await cs.switchView();
         await cs.newRecord();
       }
-      // Access rights of the model before the group decides readonly
-      // (spec 4); afterwards of the relations of its fields.
+      // Access rights of the model before the group decides readonly;
+      // afterwards of the relations of its fields.
       final loadAccess = screen.model.session.loadAccess;
       await loadAccess?.call([screen.model.name]);
       final resId = widget.attributes.resId;

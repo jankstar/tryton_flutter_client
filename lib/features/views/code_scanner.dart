@@ -10,7 +10,7 @@ import '../../core/model/model.dart' show Record;
 import '../../core/xml/view_definition.dart';
 import '../../shared/errors/error_dialogs.dart';
 
-// Code scanner (spec 11.11; Python gui/window/code_scanner.py, SAO
+// Code scanner (Python gui/window/code_scanner.py, SAO
 // window.js `CodeScanner`): a form with `scan_code` gets a Scan button;
 // its dialog reads codes from the camera (mobile_scanner) or from the
 // text entry (hand scanner, keyboard) and sends each to

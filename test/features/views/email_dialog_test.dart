@@ -9,7 +9,7 @@ import 'package:tryton_flutter_client/shared/utils/file_actions.dart';
 
 import 'form_harness.dart';
 
-/// Email (spec 11.10, Python `Form.sig_email` + `Email`): template,
+/// Email (Python `Form.sig_email` + `Email`): template,
 /// prefill, completion of the addresses, reports, attachments, files,
 /// `ir.email.send`.
 void main() {

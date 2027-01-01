@@ -1,4 +1,4 @@
-/// Wizard session (spec 07-actions-wizards.md 13, 12.3): port of
+/// Wizard session: port of
 /// `Sao.Wizard` (SAO wizard.js), checked against the Python client
 /// `tryton/gui/window/wizard.py` 8.0. No widgets: the state is announced
 /// through [TrytonWizard] (a [ChangeNotifier]); the UI shows [screen] with

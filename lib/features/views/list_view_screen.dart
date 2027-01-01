@@ -36,7 +36,7 @@ import '../actions/url_opener.dart';
 
 export 'tree_view.dart' show clearListCaches;
 
-/// List of a [TrytonScreen] (spec 8, 9.3): the records of the screen's
+/// List of a [TrytonScreen]: the records of the screen's
 /// group in a [TreeView] with search, tab domains, context form and the
 /// toolbar (New, Delete, Copy, Actions, Reports, Relations, Attachments).
 ///
@@ -98,10 +98,10 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
   String get _model => _screen.model.name;
   List<TreeRow> get _rows => _table.rows;
 
-  /// The view shows cards (`list-form`, spec 9.4) instead of a table.
+  /// The view shows cards (`list-form`) instead of a table.
   bool get _listForm => _view?.viewType == 'list-form';
 
-  /// Graph or calendar instead of a table (spec 9.5, 9.6).
+  /// Graph or calendar instead of a table.
   bool get _chart => _view?.graph != null || _view?.calendar != null;
 
   /// The records listed (rows of the table, cards of a list-form).
@@ -116,7 +116,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
   }
 
   /// Tab of this list and its notifier: closing the tab asks to save the
-  /// edited rows first (spec 10.4).
+  /// edited rows first.
   String? _tabId;
   TabsNotifier? _tabs;
 
@@ -204,7 +204,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
     }
     // Search text of the screen (normalized, or the action's search_value).
     _searchCtrl.text = screen.searchText;
-    // „Search“ of the form (spec 10.3): focus into the search entry
+    // „Search“ of the form: focus into the search entry
     if (screen.searchFocusRequested) {
       screen.searchFocusRequested = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -247,7 +247,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
     } catch (_) {
       // Toolbar is optional – ignore errors
     }
-    // Chat only for the models of MODELCHAT (spec 14.2)
+    // Chat only for the models of MODELCHAT
     try {
       final hasChat = await svc.metadata?.hasChat(_model) ?? false;
       if (mounted && hasChat != _hasChat) setState(() => _hasChat = hasChat);
@@ -287,7 +287,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
     }
   }
 
-  /// Save prompt (spec 10.4, Python `modified_save`) of an editable list
+  /// Save prompt (Python `modified_save`) of an editable list
   /// with changes: Yes saves (stays on an error), No discards by searching
   /// again, Cancel stops; true = go on.
   Future<bool> _confirmSave() async {
@@ -307,7 +307,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
     }
   }
 
-  /// Reload (spec 10.3): save prompt, then the search again.
+  /// Reload: save prompt, then the search again.
   Future<void> _reload() async {
     if (await _confirmSave()) await _search();
   }
@@ -319,7 +319,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
         setState(() => _loading = true);
         try {
           await screen.searchFilter(_searchCtrl.text.trim());
-          // The text normalized by the DomainParser (spec 8.3).
+          // The text normalized by the DomainParser.
           _searchCtrl.text = screen.searchText;
         } finally {
           if (mounted) setState(() => _loading = false);
@@ -330,7 +330,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
   bool get _hasHistory =>
       ref.read(modelServiceProvider).metadata?.hasHistory(_model) ?? false;
 
-  /// Revisions of the selected records (spec 11.7, Python
+  /// Revisions of the selected records (Python
   /// `Form.sig_revision`): the group gets `_datetime` (+1 ms) and the
   /// search runs again – read only in the revision.
   Future<void> _revisions() async {
@@ -343,7 +343,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
     await _search();
   }
 
-  /// CSV import (spec 11.8); afterwards the list is searched again.
+  /// CSV import; afterwards the list is searched again.
   Future<void> _importCsv() async {
     final count = await showCsvImport(context,
         model: _model, importContext: _screen.context, name: widget.title);
@@ -380,7 +380,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
     });
   }
 
-  /// Email of the selected record (spec 11.10); a modified list is saved
+  /// Email of the selected record; a modified list is saved
   /// first (save prompt).
   Future<void> _email() async {
     final selected = _screen.selectedRecords;
@@ -406,7 +406,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
     await _run(() => _screen.button(button));
   }
 
-  /// Logs / notes of the selected record (spec 11.5, 11.6).
+  /// Logs / notes of the selected record.
   Future<void> _resourceDialog({required bool notes}) async {
     final selected = _screen.selectedRecords;
     final r = await resourceOf(selected.length == 1 ? selected.first : null);
@@ -419,7 +419,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
   }
 
   /// The entries of the record menu and their shortcuts with the
-  /// activation of the toolbar buttons (spec 10.3).
+  /// activation of the toolbar buttons.
   RecordActions _recordActions() {
     final selected = _screen.selectedRecords;
     final hasSelection = selected.isNotEmpty;
@@ -487,7 +487,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
       ];
 
   /// New record: the screen switches to the form (the list is not
-  /// creatable) and adds it at `new_position` (spec 8.5).
+  /// creatable) and adds it at `new_position`.
   Future<void> _newRecord() => _run(() async {
         if (!await _table.leaveRow(null)) return;
         final record = await _screen.newRecord();
@@ -542,7 +542,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
         if (mounted) setState(() {});
       });
 
-  /// Switch: the form of the first selected record (spec 8.2).
+  /// Switch: the form of the first selected record.
   Future<void> _switchToForm() => _whileOpening(() => _run(() async {
         final screen = _screen;
         if (!await _confirmSave()) return;
@@ -616,7 +616,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
         backgroundColor: TrytonColors.of(context).headerBackground,
         foregroundColor: TrytonColors.of(context).headerForeground,
         scrolledUnderElevation: 0,
-        // record menu at the title (spec 10.3)
+        // record menu at the title
         title: RecordTitleMenu(
           actions: actions,
           title: Text(_screen.group.revision == null
@@ -669,7 +669,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
           )),
 
           // ── Records ───────────────────────────────────────────────────
-          // Rights and revision view (spec 10.3, MODELACCESS)
+          // Rights and revision view (MODELACCESS)
           ToolbarSlot(group: ToolbarGroup.records, actions: const [RecordAction.newRecord], KeyedSubtree(
             key: const ValueKey('toolbar-new'),
             child: IconButton(
@@ -969,7 +969,7 @@ class _ListViewScreenState extends ConsumerState<ListViewScreen> {
   }
 }
 
-// ─── Graph and calendar (spec 9.5, 9.6) ──────────────────────────────────────
+// ─── Graph and calendar ──────────────────────────────────────────────────────
 
 extension on _ListViewScreenState {
   Widget _buildChartBody(ScreenView view) {
@@ -1039,7 +1039,7 @@ extension on _ListViewScreenState {
 
 // ─── Attachment and note buttons ─────────────────────────────────────────────
 
-/// Attachments and notes of the selected record (spec 10.3, 11.4, 11.5):
+/// Attachments and notes of the selected record:
 /// the badges from `resources`, the attachment dropdown of
 /// [AttachmentMenuButton] and the notes dialog.
 class _ResourceButtons extends StatefulWidget {

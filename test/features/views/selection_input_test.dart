@@ -11,7 +11,7 @@ import 'package:tryton_flutter_client/shared/widgets/selection_input.dart';
 
 import 'form_harness.dart';
 
-/// T2: selection entries with a filtered list (Python `Gtk.ComboBox` with
+/// Selection entries with a filtered list (Python `Gtk.ComboBox` with
 /// entry and completion): filter, keyboard, Escape, leaving, on_change
 /// once, the whole list scrolled to the value, bottom sheet on touch,
 /// editable list cell, search entry of the filter's check lists.

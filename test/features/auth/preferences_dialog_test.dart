@@ -24,7 +24,7 @@ class _NoStore implements SessionStore {
   Future<void> delete([String? key]) async {}
 }
 
-/// Preferences dialog (spec 3.3, B11).
+/// Preferences dialog.
 void main() {
   final preferences = {
     'name': 'Administrator',

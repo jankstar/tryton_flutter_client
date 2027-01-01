@@ -5,7 +5,7 @@ import 'package:xml/xml.dart';
 import '../model/model.dart';
 import '../serialization/tryton_serializer.dart';
 
-// Graph view (spec 9.5; Python gui/window/view_form/view/graph.py and
+// Graph view (Python gui/window/view_form/view/graph.py and
 // graph_gtk/graph.py `updateDatas`, `setColorScheme`): the definition of
 // `<graph>` and the aggregation of the loaded records – no widgets.
 

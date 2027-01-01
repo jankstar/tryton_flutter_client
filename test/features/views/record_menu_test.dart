@@ -7,8 +7,7 @@ import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
 import 'form_harness.dart';
 
-/// Record menu at the title and the shortcuts of a form tab (spec 10.3,
-/// Anhang B).
+/// Record menu at the title and the shortcuts of a form tab.
 void main() {
   FakeFormRpc server({Map<String, int>? access}) => FakeFormRpc({
         'model.ir.model.list_models': (_) => ['test.form'],
@@ -91,7 +90,7 @@ void main() {
       RecordAction.relate: false,
       RecordAction.print: true, // a report
       RecordAction.printDirect: true, // the same report, printed
-      RecordAction.email: true, // record saved (spec 10.3, 11.10)
+      RecordAction.email: true, // record saved
       RecordAction.export: true,
       RecordAction.import: false, // no create right
       RecordAction.copyUrl: true,

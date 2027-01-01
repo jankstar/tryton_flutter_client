@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
-/// M14: singular and plural of the resource counters like Python 8.2
+/// Singular and plural of the resource counters like Python 8.2
 /// `ngettext(..., max(count, 1))` – 0 takes the singular.
 void main() {
   test('attachments and notes: singular for 0 and 1, plural above', () {

@@ -3,12 +3,11 @@ import '../../core/screen/screen.dart' show ScreenView;
 import '../../core/xml/view_definition.dart';
 import 'field_definition.dart';
 
-/// Field types without an own widget (E13); since all widgets of spec
-/// 9.2.4 exist, none. Fields of such types would be shown as a read-only
+/// Field types without an own widget: none any more. Fields of such types would be shown as a read-only
 /// placeholder and never sent to write/create.
 const unsupportedFieldTypes = <String>{};
 
-/// `widget=` attributes without an own widget (none since E13).
+/// `widget=` attributes without an own widget (none any more).
 const unsupportedWidgets = <String>{...unsupportedFieldTypes};
 
 /// True when [type] / [widget] has no own representation in this client.
@@ -57,7 +56,7 @@ Set<String> unsupportedFieldNames(
   return result;
 }
 
-/// Fields of [view] without an own widget (E13) are never written: as
+/// Fields of [view] without an own widget are never written: as
 /// readonly they are left out of create/write (`Record.get`).
 void markUnsupportedFields(TrytonModel model, ScreenView view) {
   final root = view.formRoot;

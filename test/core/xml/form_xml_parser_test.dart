@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/core/xml/form_xml_parser.dart';
 import 'package:tryton_flutter_client/core/xml/view_definition.dart';
 
-/// Form parser (spec 9.1, 9.2.1; Python `XMLViewParser._node_attributes`).
+/// Form parser (Python `XMLViewParser._node_attributes`).
 void main() {
   const fields = {
     'name': {

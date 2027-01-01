@@ -4,7 +4,7 @@ import '../rpc/server_address.dart';
 import '../serialization/tryton_serializer.dart';
 import 'screen.dart';
 
-/// `tryton://` URLs (spec 8.9, 12.7; Python `Screen.get_url`,
+/// `tryton://` URLs (Python `Screen.get_url`,
 /// `Main._open_url`): `tryton://<host>[:port]/<db>/<type>/<path>;<params>`
 /// with `key=value&…` parameters whose values are URL-encoded JSON with
 /// the Tryton type serialisation (2.4).
@@ -171,7 +171,7 @@ class TrytonUrl {
   /// Attributes of a `model` URL (Python `open_model`): `views`, `limit`,
   /// `search_value`, `domain`, `context_domain`, `context`,
   /// `context_model`, `tab_domain`; with an id the form first. Null when
-  /// a parameter is malformed (ignored silently, spec 12.7).
+  /// a parameter is malformed (ignored silently).
   ScreenAttributes? modelAttributes() {
     if (type != 'model') return null;
     final segments = path.split('/');

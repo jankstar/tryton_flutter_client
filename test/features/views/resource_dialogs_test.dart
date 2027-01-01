@@ -28,7 +28,7 @@ class _FakeFiles extends FileActions {
   Future<void> open(String path) async => opened.add(path);
 }
 
-/// Attachments, notes, logs of a form (spec 11.4–11.6, F8).
+/// Attachments, notes, logs of a form.
 void main() {
   late _FakeFiles files;
   setUp(() => FileActions.instance = files = _FakeFiles());
@@ -227,7 +227,7 @@ void main() {
       'model.ir.note.view_toolbar_get': (_) => <String, dynamic>{},
     });
     await pumpForm(tester, rpc, model: 'test.form', recordId: 1);
-    // M14: „Note(s) (unread/total)“, „Attachment(s) (n)“ (Python 8.2)
+    // „Note(s) (unread/total)“, „Attachment(s) (n)“ (Python 8.2)
     expect(find.byTooltip('Attachments (2)'), findsOneWidget);
     await tester.tap(find.byTooltip('Note (1/1)'));
     await pumpFrames(tester);

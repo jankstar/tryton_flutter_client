@@ -6,8 +6,8 @@ import 'package:tryton_flutter_client/core/serialization/tryton_serializer.dart'
 
 import '../model/model_fixtures.dart';
 
-/// Graph aggregation (spec 9.5, Python graph_gtk/graph.py `updateDatas`)
-/// and calendar period/domain (spec 9.6, Python calendar_gtk).
+/// Graph aggregation (Python graph_gtk/graph.py `updateDatas`)
+/// and calendar period/domain (Python calendar_gtk).
 void main() {
   RecordGroup records(Map<String, dynamic> fields, List<Map<String, dynamic>> rows) {
     final model = TrytonModel('test.model');

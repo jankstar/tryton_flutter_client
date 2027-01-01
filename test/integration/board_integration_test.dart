@@ -19,7 +19,7 @@ import 'package:tryton_flutter_client/features/shell/tab_manager.dart';
 import 'package:tryton_flutter_client/features/views/board_view.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
-/// Board (spec 9.7, E33) against the Tryton test server, read only: the
+/// Board against the Tryton test server, read only: the
 /// menu „Dashboard“ opens a board tab, which loads its arch with
 /// `ir.ui.view.view_get` and a screen per `<action>`.
 ///

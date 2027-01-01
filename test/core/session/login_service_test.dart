@@ -15,7 +15,7 @@ import 'package:tryton_flutter_client/features/auth/auth_provider.dart';
 import 'package:tryton_flutter_client/features/auth/login_errors.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations_en.dart';
 
-// External login services (spec T9). Real sockets: no testWidgets in this
+// External login services. Real sockets: no testWidgets in this
 // file (its fake HTTP would answer 400).
 
 /// A GET to the local receiver like the browser's redirect; the answer

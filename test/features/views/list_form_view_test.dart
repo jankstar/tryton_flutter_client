@@ -7,7 +7,7 @@ import 'package:tryton_flutter_client/features/views/list_form_view.dart';
 
 import 'form_harness.dart';
 
-/// View type list-form (spec 9.4, E30): the records as cards with the
+/// View type list-form: the records as cards with the
 /// form layout of the arch, selection, activation, editing, paging.
 void main() {
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);

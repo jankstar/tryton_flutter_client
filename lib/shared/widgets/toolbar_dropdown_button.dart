@@ -27,15 +27,15 @@ class ToolbarDropdownButton extends ConsumerWidget {
   /// Use this to disable the button when no record is selected.
   final bool enabled;
 
-  /// Called before an action runs (e.g. the form's save prompt, spec
-  /// 10.4); false cancels the action.
+  /// Called before an action runs (e.g. the form's save prompt); false cancels
+  /// the action.
   final Future<bool> Function()? beforeExecute;
 
-  /// Form buttons shown in this menu as well (`keyword`, spec 8.6), run
+  /// Form buttons shown in this menu as well (`keyword`), run
   /// with [onButton] (without [beforeExecute]: the button saves itself).
   final List<ButtonNode> buttons;
 
-  /// The calling screen (reloaded after a wizard, spec 13); its context
+  /// The calling screen (reloaded after a wizard); its context
   /// (with the values of the context form) goes to the action.
   final TrytonScreen? screen;
 
@@ -44,8 +44,8 @@ class ToolbarDropdownButton extends ConsumerWidget {
   final List<int> Function()? listedIds;
   final Future<void> Function(ButtonNode)? onButton;
 
-  /// Predefined CSV exports at the end of the print menu (spec 10.3,
-  /// 11.9), run with [onExport] – also without a selection.
+  /// Predefined CSV exports at the end of the print menu, run with [onExport] –
+  /// also without a selection.
   final List<Map<String, dynamic>> exports;
   final Future<void> Function(Map<String, dynamic> export)? onExport;
 

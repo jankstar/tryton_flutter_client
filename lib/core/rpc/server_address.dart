@@ -62,7 +62,7 @@ class ServerAddress {
 /// before HTTP, but a server known with HTTPS never falls back to HTTP.
 /// A server known with HTTP is asked with HTTP first (Python: only).
 class ServerResolver {
-  /// The known scheme of a server (spec T12: `known_hosts`);
+  /// The known scheme of a server (`known_hosts`);
   /// replaceable in tests.
   final Future<String?> Function(String hostPort) load;
   final Future<void> Function(String hostPort, String scheme) save;

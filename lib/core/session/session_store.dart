@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../rpc/server_address.dart';
 
-/// Data needed to resume a session on app start (spec 2.5, task A8).
+/// Data needed to resume a session on app start.
 class StoredSession {
   final String baseUrl;
   final String database;
@@ -13,7 +13,7 @@ class StoredSession {
   final String token;
   final String? busUrlHost;
 
-  /// Path of the login service the session came from (spec T9, Python
+  /// Path of the login service the session came from (Python
   /// `login.service`): a renewal goes through that service; null =
   /// password login.
   final String? loginService;
@@ -29,7 +29,7 @@ class StoredSession {
   });
 
   /// `login@host:port/database` – one stored session per profile, like
-  /// the device cookies (spec 2.5.3, H6).
+  /// the device cookies.
   String get key => sessionKey(login, baseUrl, database);
 
   Map<String, dynamic> toJson() => {
@@ -79,7 +79,7 @@ String sessionKey(String login, String baseUrl, String database) {
 /// expires (`[session] max_age`).
 abstract class SessionStore {
   /// The session of exactly this [key] – never another one: that would
-  /// sign in as another user or on another server (T11 R1).
+  /// sign in as another user or on another server.
   Future<StoredSession?> read(String key);
   Future<void> write(StoredSession session);
 

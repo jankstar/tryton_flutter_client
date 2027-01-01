@@ -6,7 +6,7 @@ import 'package:tryton_flutter_client/features/views/tree_view.dart';
 
 import 'form_harness.dart';
 
-/// Form layout (spec 9.2.2, E12): grid columns shared by all rows,
+/// Form layout: grid columns shared by all rows,
 /// natural widths, horizontal box, one height per row, remaining height
 /// for notebook and lists, fixed button footer.
 void main() {
@@ -53,7 +53,7 @@ void main() {
 
   /// The input box (InputDecorator) of the field labelled [label]: the
   /// label in the field, or the label cell `label:` before it (wide
-  /// windows, spec 9.2.2) – then the nearest box right of it on its line.
+  /// windows) – then the nearest box right of it on its line.
   Rect box(WidgetTester tester, String label) {
     final inField = find.ancestor(
         of: find.byWidgetPredicate((w) =>
@@ -108,7 +108,7 @@ void main() {
     }
     expect(box(tester, 'Reference').left, box(tester, 'Code').left);
     expect(box(tester, 'Reference').width, box(tester, 'Code').width);
-    // (the label cell of the checkbox, spec 9.2.2)
+    // (the label cell of the checkbox)
     expect(tester.getRect(find.text('Active:')).left, greaterThan(box(tester, 'Code').right));
   });
 

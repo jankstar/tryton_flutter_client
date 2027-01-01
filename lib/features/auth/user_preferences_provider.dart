@@ -5,7 +5,7 @@ import 'auth_provider.dart';
 
 // ─── Data model ───────────────────────────────────────────────────────────────
 
-/// The user chip of the preferences (spec 3.2 step 6, SAO `user_menu`):
+/// The user chip of the preferences (SAO `user_menu`):
 /// `status_bar` (name, company, currency) and the avatar.
 class UserPreferences {
   /// `status_bar`, e.g. "Administrator [EUR]".
@@ -88,12 +88,12 @@ final userPreferencesProvider = Provider<UserPreferences?>((ref) {
 /// Number of the preferences loaded (see [UserPreferences.revision]).
 int _preferencesRevision = 0;
 
-/// Number format of `preferences.locale` (spec 15.1/15.4); null without
+/// Number format of `preferences.locale`; null without
 /// preferences – the widgets then use the app locale.
 final numberLocaleProvider = Provider<NumberLocale?>((ref) =>
     NumberLocale.fromPreferences(ref.watch(preferencesProvider)?['locale']));
 
-/// Date format (strftime) of `preferences.locale.date` (spec 15.2),
+/// Date format (strftime) of `preferences.locale.date`,
 /// default `%x`.
 final dateFormatProvider = Provider<String>((ref) {
   final locale = ref.watch(preferencesProvider)?['locale'];

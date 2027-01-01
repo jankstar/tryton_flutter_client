@@ -6,7 +6,7 @@ import 'package:tryton_flutter_client/features/views/form_label_style.dart';
 import 'form_harness.dart';
 
 /// Read-only form fields have a dotted underline, editable ones a solid
-/// one (SAO `theme.less` `[readonly]`, spec 9.2.2).
+/// one (SAO `theme.less` `[readonly]`).
 void main() {
   FakeFormRpc server() => FakeFormRpc({
         'model.test.form.fields_view_get': (_) => formView(

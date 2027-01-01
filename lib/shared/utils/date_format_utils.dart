@@ -11,10 +11,10 @@ final _dateTimeFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
 String formatDateTimeValue(DateTime value) =>
     _dateTimeFormat.format(value.toLocal());
 
-/// Default time format of `time`/`datetime` fields (spec 15.2).
+/// Default time format of `time`/`datetime` fields.
 const defaultTimeFormat = '%H:%M:%S';
 
-/// An `intl` pattern of a strftime [format] (spec 15.2: `%d.%m.%Y` →
+/// An `intl` pattern of a strftime [format] (`%d.%m.%Y` →
 /// `dd.MM.yyyy`); literal text is quoted.
 String intlPattern(String format) {
   final f = expandFormat(format);
@@ -76,7 +76,7 @@ String formatDate(DateTime value, String format, [String? localeTag]) {
   }
 }
 
-/// Keyboard operators of date/time fields (spec 15.3, Python
+/// Keyboard operators of date/time fields (Python
 /// `datetime_.OPERATORS`): lower case adds, upper case subtracts one
 /// second (`s`), minute (`i`), hour (`h`), day (`d`), week (`w`), month
 /// (`m`) or year (`y`); `=` gives now. Null for other characters.

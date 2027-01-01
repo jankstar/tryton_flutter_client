@@ -26,7 +26,8 @@ import '../actions/url_opener.dart';
 import '../shell/about_dialog.dart' show appName;
 import 'menu_scale.dart';
 
-// ─── Menu screen (spec 10.1) ──────────────────────────────────────────────────
+// ─── Menu screen
+// ──────────────────────────────────────────────────────────────
 
 /// Screen attributes of the menu action of the preferences (`pyson_menu`,
 /// SAO `Sao.menu`): tree views of the action, PYSON domain/context/order
@@ -144,7 +145,7 @@ Future<void> openMenuEntry(
 
 // ─── Sidebar ──────────────────────────────────────────────────────────────────
 
-/// Menu in the shell's sidebar (spec 10.1): favorites, the menu tree of
+/// Menu in the shell's sidebar: favorites, the menu tree of
 /// `pyson_menu` (children of `field_childs` loaded when expanded, star for
 /// favorites, expanded entries remembered locally) and the global search.
 class MenuSidebar extends ConsumerStatefulWidget {
@@ -201,7 +202,7 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
   /// Row values with the neighbours in one read; icons into the cache.
   /// Every entry is asked for once: neither an error nor an entry missing
   /// in the answer is read again by the next build, only by [_retry] or a
-  /// new menu (T11 R3).
+  /// new menu.
   void _ensureLoaded(TrytonScreen screen, Record record) {
     if (_loadError != null ||
         record.isLoaded('name') ||
@@ -579,7 +580,8 @@ class _MenuError extends StatelessWidget {
   }
 }
 
-// ─── Global search (spec 10.1) ────────────────────────────────────────────────
+// ─── Global search
+// ────────────────────────────────────────────────────────────
 
 /// Global search (Ctrl/Cmd+K): `ir.model.global_search(text, limit, menu
 /// model)` → `[[score, model, model_name, id, rec_name, icon], …]`; menu
@@ -592,7 +594,7 @@ Future<void> showGlobalSearch(BuildContext context, WidgetRef ref) async {
     builder: (_) => _GlobalSearchDialog(menuModel: menuModel),
   );
   if (chosen == null || !context.mounted) return;
-  // a pasted tryton:// URL (spec 12.7, E7)
+  // a pasted tryton:// URL
   if (chosen.first == _openUrl) {
     await openTrytonUrl(context, ref, '${chosen[1]}');
     return;

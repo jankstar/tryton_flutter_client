@@ -9,7 +9,7 @@ import 'package:tryton_flutter_client/core/xml/form_xml_parser.dart';
 import 'package:tryton_flutter_client/core/xml/view_definition.dart';
 import 'package:tryton_flutter_client/features/views/tree_view.dart';
 
-/// Optional columns against the 8.2 test server (MIGRATION-8.2 M3):
+/// Optional columns against the 8.2 test server:
 /// a column is shown/hidden with `set_optional` in the format of the
 /// client (`optionalFields`, a list per field) and is still so after
 /// reloading the view (`fields_view_get` puts the stored value into the

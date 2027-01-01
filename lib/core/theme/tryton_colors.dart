@@ -1,7 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-/// Colours of the Tryton specific areas (spec T5): header band and
+/// Colours of the Tryton specific areas: header band and
 /// toolbar of forms and lists, the tab bar of the shell, the menu, the
 /// notebook tabs, the x2many header, the list header and the field
 /// labels.
@@ -189,7 +189,7 @@ class TrytonColors extends ThemeExtension<TrytonColors> {
     );
   }
 
-  /// Blue Ocean: the colours of the SAO web client (spec T5, measured
+  /// Blue Ocean: the colours of the SAO web client (measured
   /// from a SAO 8 screenshot).
   static const blueOcean = TrytonColors(
     headerBackground: Color(0xFF2774FA),

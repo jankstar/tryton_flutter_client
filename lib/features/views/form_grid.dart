@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-// Grid of a form container (spec 9.2.2, GTK `Container`): the column
+// Grid of a form container (GTK `Container`): the column
 // widths are computed once for all rows, so cells of the same columns line
 // up in every row.
 
@@ -141,7 +141,7 @@ class _RenderIntrinsicBarrier extends RenderProxyBox {
   Size computeDryLayout(BoxConstraints constraints) => constraints.smallest;
 }
 
-/// Cells ([FormGridCell]) in [columns] columns (spec 9.2.2):
+/// Cells ([FormGridCell]) in [columns] columns:
 ///
 /// * columns without a cell collapse;
 /// * columns with an expanding cell share the free width equally;
@@ -255,8 +255,8 @@ class _RenderFormGrid extends RenderBox
     }
     if (!bounded) return widths;
     // minimum of an expanding column: its widest non-expanding cell of
-    // one column (e.g. a label beside a field over several columns; spec
-    // 9.2.2 `minmax(min-content, fr)`)
+    // one column (e.g. a label beside a field over several columns),
+    // like CSS `minmax(min-content, fr)`
     final minimum = List.filled(n, 0.0);
     for (final child in _cells) {
       final d = _data(child);

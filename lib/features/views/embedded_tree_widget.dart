@@ -47,7 +47,7 @@ Future<ViewDefinition> _view(ModelService svc, String model, String type,
 /// Clears the cached x2many views (e.g. after logout).
 void clearEmbeddedViewCache() => _viewCache.clear();
 
-/// One2Many/Many2Many field of a form (spec 9.2.7): the child group of
+/// One2Many/Many2Many field of a form: the child group of
 /// [parent] as a table or, with `form` in `mode` (Python `Screen(mode=…)`,
 /// default `tree,form`), as an inline form of one record with Previous/
 /// Next; the first entry of `mode` is shown first, „Switch“ changes the
@@ -100,7 +100,7 @@ class EmbeddedTreeWidget extends ConsumerStatefulWidget {
   })  : parentReadOnly = parentReadOnly ?? readOnly,
         _initial = null;
 
-  /// [source] once more in the dialog of „Enlarge“ (spec T10): the same
+  /// [source] once more in the dialog of „Enlarge“: the same
   /// parent record and child group, only the view state is its own.
   EmbeddedTreeWidget._enlarged(EmbeddedTreeWidget source, _X2ManyState initial)
       : parent = source.parent,
@@ -124,7 +124,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
   ViewDefinition? _treeView;
 
   /// Screen of the table on the child group with the tree view (the
-  /// table is a [TreeView] like the main list, spec 9.2.7).
+  /// table is a [TreeView] like the main list).
   TrytonScreen? _treeScreen;
   ScreenView? _treeScreenView;
   final _table = TreeViewController();
@@ -339,7 +339,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
   bool get _canCreate => _flag('create') && _access.create;
   bool get _canOpen => _access.read;
 
-  /// `size` reached: New/Add disabled (spec 9.2.7).
+  /// `size` reached: New/Add disabled.
   bool get _sizeLimitReached {
     final size = widget.parent.exprEval(_attr('size'));
     if (size is! num || size < 0) return false;
@@ -440,7 +440,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
     }
   }
 
-  /// Open: form popup on the record of the child group (spec 11.1).
+  /// Open: form popup on the record of the child group.
   Future<void> _openRecord(Record record) => _editRecords([record]);
 
   /// Open/Edit: the [records] (the selected rows) one after another in the
@@ -473,7 +473,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
         }
       });
 
-  /// New: in an editable table a new row (spec 9.2.7), else the form
+  /// New: in an editable table a new row, else the form
   /// popup with a new record in the child group ("Add and New" up to the
   /// `size` limit).
   Future<void> _newRecord([Map<String, dynamic>? defaults]) =>
@@ -647,7 +647,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
     }
   }
 
-  /// The search entry (spec 9.2.7; one2many with `add_remove`, always for
+  /// The search entry (one2many with `add_remove`, always for
   /// many2many): completion → the record is added (a „Create …“ entry
   /// opens a new record with its defaults); Enter → the search dialog
   /// with the text. Active like „Add“.
@@ -742,7 +742,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
         viewIds: [?_viewIdFor('tree')],
         multi: true,
         title: remove ? l.x2mToRemove(label) : l.x2mToDelete(label),
-        okLabel: remove ? l.remove : l.delete,
+        okLabel: remove ? l.x2mRemoveAction : l.delete,
         selectedIds: [for (final r in selected) r.id],
       );
       if (result.isEmpty) return;
@@ -779,7 +779,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
     setState(() {});
   }
 
-  // ─── Enlarge (spec T10, a deliberate extension) ──────────────────────────
+  // ─── Enlarge (a deliberate extension) ────────────────────────────────────
 
   _X2ManyState get _viewState => (
         formMode: _formMode,
@@ -889,9 +889,9 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
     }
   }
 
-  // ─── Toolbar (spec 9.2.7 „Kopfzeile im Detail“) ──────────────────────────
+  // ─── Toolbar ─────────────────────────────────────────────────────────────
 
-  /// Readonly (spec 9.2.7): the field (static or `states`), the parent
+  /// Readonly: the field (static or `states`), the parent
   /// record or a revision; switch, navigation and Edit (view only) stay.
   bool get _readonly =>
       widget.readOnly ||
@@ -1274,7 +1274,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
 
   // ─── Inline form (mode with `form`) ──────────────────────────────────────
 
-  /// Switch (spec 9.2.7, Python `screen.switch_view`): table ↔ inline
+  /// Switch (Python `screen.switch_view`): table ↔ inline
   /// form of the selected record. Without `form` in `mode` the selected
   /// record opens in the form popup.
   Future<void> _switch() async {
@@ -1584,7 +1584,7 @@ class _EmbeddedTreeWidgetState extends ConsumerState<EmbeddedTreeWidget> {
     bool isMarked(Record r) => r.deleted || r.removed;
     final height = widget.node?.height;
 
-    // ── Table: the tree view of the child screen (spec 9.3) ──────────
+    // ── Table: the tree view of the child screen ─────────────────────
     final Widget? table = records.isEmpty && !_editableTree
         ? null
         : Focus(

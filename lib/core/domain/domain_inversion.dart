@@ -1,7 +1,7 @@
 import '../pyson/pyson_evaluator.dart';
 import '../serialization/tryton_serializer.dart';
 
-/// Domain inversion (spec 03-pyson-domains.md 7.2): port of SAO's
+/// Domain inversion: port of SAO's
 /// `Sao.common.DomainInversion` (common.js), checked against the Python
 /// client `tryton/common/domain_inversion.py` 8.0.
 ///

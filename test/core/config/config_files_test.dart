@@ -12,7 +12,7 @@ import 'package:tryton_flutter_client/core/config/tryton_config.dart';
 import 'package:tryton_flutter_client/core/session/login_service.dart';
 import 'package:tryton_flutter_client/core/session/profiles.dart';
 
-/// The configuration files shared with the Python client (spec T12), only
+/// The configuration files shared with the Python client, only
 /// in temporary directories and with invented data. The files of
 /// `test/fixtures/python_config` were written by Python (configparser,
 /// json).

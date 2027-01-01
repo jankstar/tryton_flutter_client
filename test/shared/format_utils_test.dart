@@ -3,7 +3,7 @@ import 'package:tryton_flutter_client/core/serialization/tryton_serializer.dart'
 import 'package:tryton_flutter_client/shared/utils/date_format_utils.dart';
 import 'package:tryton_flutter_client/shared/utils/number_format_utils.dart';
 
-/// Number and date formats of the preferences (spec 15.2–15.4).
+/// Number and date formats of the preferences.
 void main() {
   const de = NumberLocale(
       decimalPoint: ',', thousandsSep: '.', grouping: [3, 3, 0]);

@@ -3,7 +3,7 @@ import 'package:xml/xml.dart';
 import '../model/model.dart';
 import '../serialization/tryton_serializer.dart';
 
-// Calendar view (spec 9.6; Python gui/window/view_form/view/calendar_.py
+// Calendar view (Python gui/window/view_form/view/calendar_.py
 // and calendar_gtk/calendar_.py, SAO view/calendar.js): the definition
 // of `<calendar>`, the shown period with its search domain and the
 // events of the loaded records – no widgets.

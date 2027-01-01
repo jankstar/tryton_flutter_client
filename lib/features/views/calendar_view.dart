@@ -10,7 +10,7 @@ import '../../core/model/model.dart';
 import '../../core/screen/calendar.dart';
 import '../../core/screen/graph.dart' show parseGraphColor;
 
-/// Calendar view of a screen (spec 9.6, Python calendar_gtk, SAO
+/// Calendar view of a screen (Python calendar_gtk, SAO
 /// view/calendar.js): month (six weeks), week and day with a time grid.
 /// Today/previous/next and the mode change the shown period
 /// ([onPeriodChanged]: search again when it left the searched one); a

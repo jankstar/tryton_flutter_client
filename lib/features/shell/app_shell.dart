@@ -71,11 +71,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
-    // a tryton:// URL waiting for this login (profile switched, E7)
+    // a tryton:// URL waiting for this login (profile switched)
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // the shell is built: the start actions may run (spec 3.2 step 4)
+      // the shell is built: the start actions may run
       if (mounted) shellContext.value = context;
-      // a newer version of the client (T8): after the login, not blocking
+      // a newer version of the client: after the login, not blocking
       if (mounted) ref.read(updateProvider.notifier).checkIfDue();
       if (mounted) {
         _openUrls(ref.read(urlsAfterLoginProvider.notifier).takeAll());
@@ -87,7 +87,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   final List<String> _urls = [];
   bool _openingUrls = false;
 
-  /// Opens [urls] and the incoming links (E7): those of this session at
+  /// Opens [urls] and the incoming links: those of this session at
   /// once, then one after another those of other profiles (a question
   /// each); once the profile is switched the rest waits for the login.
   Future<void> _openUrls([List<String> urls = const []]) async {
@@ -142,7 +142,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         setState(() => _narrowMenu = false);
       }
     });
-    // a tryton:// link of the operating system while logged in (E7)
+    // a tryton:// link of the operating system while logged in
     ref.listen<List<String>>(incomingTrytonUrlsProvider, (_, urls) {
       if (urls.isNotEmpty) _openUrls();
     });
@@ -156,7 +156,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     // Ctrl+Shift+Tab and Ctrl+PageDown/PageUp next/previous tab (10.1/10.2);
     // the record shortcuts go to the active tab when the focus is outside
     // its screen, F1 / Ctrl+F1 help, Ctrl+M menu, Ctrl+, preferences,
-    // Ctrl+Q quit (Anhang B; Cmd on macOS, where the app menu quits).
+    // Ctrl+Q quit (Cmd on macOS, where the app menu quits).
     final tabs = ref.read(tabsProvider.notifier);
     return CallbackShortcuts(
       bindings: {
@@ -222,7 +222,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     ); // CallbackShortcuts
   }
 
-  /// [child] below the bar announcing a new version (T8, only shown when
+  /// [child] below the bar announcing a new version (only shown when
   /// there is one).
   Widget _withUpdateBanner(Widget child) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -442,4 +442,4 @@ Future<void> pushFormScreen(
   ));
 }
 
-/// Board tabs (`board` view, E33) are not supported yet.
+/// Board tabs (`board` view) are not supported yet.

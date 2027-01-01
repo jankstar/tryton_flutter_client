@@ -1,4 +1,4 @@
-/// Search text ↔ domain (spec 03-pyson-domains.md 7.3): port of the Python
+/// Search text ↔ domain: port of the Python
 /// client's `tryton/common/domain_parser.py` 8.0 (the main reference),
 /// checked against SAO's `Sao.common.DomainParser`. Function names follow
 /// the Python module so both can be read side by side.

@@ -1,4 +1,4 @@
-# Release builds (specs/RELEASE.md): a tag v* builds macOS (DMG), Windows
+# Release builds: a tag v* builds macOS (DMG), Windows
 # (Inno Setup installer), Android (APK) and Linux (tarball, AppImage) and
 # creates a DRAFT release; workflow_dispatch builds the same without a
 # release (workflow artifacts only). Signing only when the secrets are
@@ -120,7 +120,7 @@ jobs:
           # `  1) <SHA-1> "Developer ID Application: <name> (<team>)"`; the
           # name is masked before anything could print it and codesign
           # gets the SHA-1 hash: GitHub shows $GITHUB_ENV in the header
-          # of every later step, the log is public (specs/RELEASE.md)
+          # of every later step, and the log is public
           line="$(security find-identity -v -p codesigning "$keychain" \
             | grep '"Developer ID Application: ' | head -1 || true)"
           name="$(sed -n 's/.*"Developer ID Application: \(.*\) ([A-Z0-9]*)"$/\1/p' <<<"$line")"
@@ -244,7 +244,6 @@ jobs:
           echo "$WINDOWS_CERTIFICATE_PFX" | base64 --decode > "$RUNNER_TEMP/cert.pfx"
           # the owner's name (subject CN/O) is masked in the public log; the
           # summary shows the issuer and the SHA-256 fingerprint
-          # (specs/RELEASE.md)
           pem="$(openssl pkcs12 -in "$RUNNER_TEMP/cert.pfx" -nokeys -clcerts \
                    -passin env:WINDOWS_CERTIFICATE_PASSWORD 2>/dev/null ||
                  openssl pkcs12 -legacy -in "$RUNNER_TEMP/cert.pfx" -nokeys -clcerts \

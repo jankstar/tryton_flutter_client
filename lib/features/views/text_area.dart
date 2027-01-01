@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/tryton_sizes.dart';
 import '../../core/xml/view_definition.dart';
 
-// Multi-line text fields (spec 9.2.2/9.2.4, Python `TextBox`: `expand`,
+// Multi-line text fields (Python `TextBox`: `expand`,
 // a scrolled window of at least 100 px).
 
 /// The least height of a multi-line text without `height` in the view
@@ -346,7 +346,7 @@ class _RenderTextAreaBox extends RenderProxyBox {
 
 /// A scrolling form ([FormFit]); with [fill] the visible height is its
 /// minimum height, so the yexpand fields (text, lists, notebook) take
-/// what is free (spec 9.2.2). Needs a bounded height and has no intrinsic
+/// what is free. Needs a bounded height and has no intrinsic
 /// sizes.
 class FormScrollArea extends StatelessWidget {
   final EdgeInsets padding;

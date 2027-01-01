@@ -45,7 +45,7 @@ Future<({String? version, List<String>? databases})> probeServer(
   return (version: version, databases: databases);
 }
 
-/// The profile editor (spec 3.1, Python `DBListEditor`): the list of the
+/// The profile editor (Python `DBListEditor`): the list of the
 /// profiles (name, server URL, database, user), New, Rename, Delete; per
 /// server the version check and the database list. Returns the edited
 /// profiles and the name selected, null when cancelled.
@@ -82,7 +82,7 @@ class _ProfileEditorState extends State<_ProfileEditor> {
   final _login = TextEditingController();
   String? _nameError;
 
-  /// Port of the login service redirect (spec T9), global for all
+  /// Port of the login service redirect, global for all
   /// profiles (Python `login.service.port`); only on the desktop.
   final _port = TextEditingController();
   String? _portError;
@@ -483,7 +483,7 @@ class _ProfileEditorState extends State<_ProfileEditor> {
     );
     return AlertDialog(
       title: Text(l.profiles),
-      // the port of the login service redirect is global (T9)
+      // the port of the login service redirect is global
       content: !loginServicesSupported
           ? editor
           : Column(mainAxisSize: MainAxisSize.min, children: [

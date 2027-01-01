@@ -8,7 +8,7 @@ import '../../core/l10n/locale_provider.dart';
 import '../../features/model/concurrency.dart';
 import '../errors/error_handler.dart' show WarningChoice;
 
-/// The standard dialogs of spec 11.3 (Python `common.message`, `warning`,
+/// The standard dialogs (Python `common.message`, `warning`,
 /// `userwarning`, `sur`, `sur_3b`, `ask`, `selection`, `concurrency`,
 /// `error`). Every dialog kind is unique: while one is open, another call
 /// of the same kind returns at once with the "cancel" answer (Python
@@ -84,7 +84,7 @@ Future<void> showWarning(BuildContext context, String message,
               ],
             ));
 
-/// UserWarning (spec 2.6): Always ignore / Cancel / OK; closing = cancel.
+/// UserWarning: Always ignore / Cancel / OK; closing = cancel.
 Future<WarningChoice> showUserWarning(
     BuildContext context, String message, String description) async {
   final choice = await _unique<WarningChoice>(
@@ -147,7 +147,7 @@ Future<bool> showSur(BuildContext context, String message,
   return ok ?? false;
 }
 
-/// Sur 3 buttons (save prompt, spec 10.4): Yes / No / Cancel; closing =
+/// Sur 3 buttons (save prompt): Yes / No / Cancel; closing =
 /// cancel.
 Future<Sur3Choice> showSur3(BuildContext context, String message) async {
   final choice = await _unique<Sur3Choice>(
@@ -338,7 +338,7 @@ class _SelectionDialogState<T> extends State<_SelectionDialog<T>> {
   }
 }
 
-/// Concurrency (spec 2.6): Cancel (default) / Compare / Write Anyway.
+/// Concurrency: Cancel (default) / Compare / Write Anyway.
 Future<ConcurrencyChoice> showConcurrency(BuildContext context) async {
   final choice = await _unique<ConcurrencyChoice>(
       context,

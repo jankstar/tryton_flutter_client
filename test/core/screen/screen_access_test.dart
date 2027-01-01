@@ -4,8 +4,7 @@ import 'package:tryton_flutter_client/core/screen/screen.dart';
 
 import '../model/fake_rpc.dart';
 
-/// Access rights (MODELACCESS) → readonly and toolbar sensitivity (spec 4,
-/// 10.3).
+/// Access rights (MODELACCESS) → readonly and toolbar sensitivity.
 void main() {
   const views = {
     'form': {

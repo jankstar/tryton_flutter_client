@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -838,7 +839,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get x2mAdd => 'Bestehenden Datensatz hinzufügen';
 
   @override
-  String get x2mRemove => 'Ausgewählten Datensatz löschen';
+  String get x2mRemove => 'Verknüpfung zum ausgewählten Datensatz entfernen';
+
+  @override
+  String get x2mRemoveAction => 'Entfernen';
 
   @override
   String x2mToAdd(String name) {

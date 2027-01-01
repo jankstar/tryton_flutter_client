@@ -45,7 +45,7 @@ void _fetchRecName(Record record, String field, String relation, int id,
 }
 
 /// Base field (SAO `Sao.field.Field`). [description] is the field
-/// description from `fields_get` / `fields_view_get` (spec 5.2).
+/// description from `fields_get` / `fields_view_get`.
 class Field {
   final Map<String, dynamic> description;
 
@@ -248,7 +248,7 @@ class Field {
 
   bool isEmpty(Record record) => !PYSONEvaluator.truthy(getEval(record));
 
-  /// Validates the value (spec 5.5, SAO/Python `Field.validate`):
+  /// Validates the value (SAO/Python `Field.validate`):
   /// required (not with [softValidation]); the domain (screen domain
   /// inverted on the field ⊕ field domain): unsatisfiable → `'domain'`, a
   /// unique value is set and makes the field `domain_readonly` (AND
@@ -504,8 +504,8 @@ class FloatField extends Field {
     _pendingSymbols.clear();
   }
 
-  /// Relation and id of the digits field when `digits` names a field
-  /// (spec 5.6), with the cache key `relation,id`.
+  /// Relation and id of the digits field when `digits` names a field,
+  /// with the cache key `relation,id`.
   (String relation, int id, String key)? _digitsReference(Record record) {
     final digits = record.exprEval(description['digits']);
     if (digits is! String) return null;
@@ -794,7 +794,7 @@ class One2OneField extends Many2OneField {
   One2OneField(super.description);
 }
 
-/// `one2many`: the value is a child [RecordGroup] (spec 5.7).
+/// `one2many`: the value is a child [RecordGroup].
 class One2ManyField extends Field {
   One2ManyField(super.description);
 
@@ -1013,7 +1013,7 @@ class One2ManyField extends Field {
     _setDefaultValue(record, model);
   }
 
-  /// x2many write commands (spec 5.7): `add`, `create`, `write`,
+  /// x2many write commands: `add`, `create`, `write`,
   /// `remove`, `delete`.
   @override
   List<dynamic> get(Record record) {

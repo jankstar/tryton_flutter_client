@@ -23,7 +23,7 @@ Future<String> _recName(Record record) async {
   return loaded is String ? loaded : record.recName();
 }
 
-/// Search popup (spec 11.2, T3, Python `WinSearch`, SAO
+/// Search popup (Python `WinSearch`, SAO
 /// `Sao.Window.Search`) for [model]: a screen with the search bar
 /// (Tryton syntax) and the same [TreeView] as every list – widths by type,
 /// stored (`set_width`) and dragged, optional columns, sorting –, single

@@ -29,11 +29,11 @@ Future<void> showErrorDialog(BuildContext context, Object error) {
   ).show(error);
 }
 
-/// `model.res.user.warning.skip(name, always, ctx)` (spec 2.6).
+/// `model.res.user.warning.skip(name, always, ctx)`.
 Future<void> skipUserWarning(ModelService svc, String name, bool always) =>
     svc.execute<dynamic>('res.user.warning', 'skip', [name, always]);
 
-/// The message of a connection [problem] (spec T1).
+/// The message of a connection [problem].
 String connectionProblemText(ConnectionProblem problem, AppLocalizations l) =>
     switch (problem) {
       ConnectionProblem.unreachable => l.serverUnreachable,
@@ -43,8 +43,8 @@ String connectionProblemText(ConnectionProblem problem, AppLocalizations l) =>
       ConnectionProblem.serverTimeout => l.serverTimeout,
     };
 
-/// The standard dialogs (spec 11.3, `tryton_dialogs.dart`) for
-/// [ErrorPresenter] (spec 2.6).
+/// The standard dialogs (`tryton_dialogs.dart`) for
+/// [ErrorPresenter].
 class DialogErrorPresenter implements ErrorPresenter {
   final BuildContext context;
   const DialogErrorPresenter(this.context);

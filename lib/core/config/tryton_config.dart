@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'config_storage.dart';
 import 'ini_file.dart';
 
-/// The configuration files of the Python client (spec T12), the only
+/// The configuration files of the Python client, the only
 /// source of these settings: `profiles.cfg`, `tryton.conf`, `known_hosts`,
 /// `device_cookies` and `ca_certs`. Every access reads the file again and
 /// every change is made on its current content, as the Python client may

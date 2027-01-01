@@ -7,8 +7,8 @@ import '../../core/config/tryton_config.dart';
 import '../../core/rpc/tls.dart';
 import '../../core/session/profiles.dart';
 
-// Import and export of `ca_certs` and `profiles.cfg` on iOS and Android
-// (spec T12), in the formats of the Python client.
+// Import and export of `ca_certs` and `profiles.cfg` on iOS and Android,
+// in the formats of the Python client.
 
 /// The usable certificates in a PEM or DER file. Only the certificates
 /// are taken: a private key in the same file is never stored.

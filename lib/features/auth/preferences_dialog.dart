@@ -21,7 +21,7 @@ import 'auth_provider.dart';
 import 'session_bootstrap.dart';
 import '../../shared/dialogs/tryton_dialogs.dart';
 
-/// Preferences of the user (spec 3.3, Python `window/preference.py`):
+/// Preferences of the user (Python `window/preference.py`):
 /// all tabs are closed first (question), the view comes from
 /// `res.user.get_preferences_fields_view()`, the values from
 /// `get_preferences(false)` in a record with `id = user_id` (model access

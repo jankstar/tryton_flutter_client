@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -779,7 +780,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get shortcutListOpen => 'Öppna relation';
 
   @override
-  String get shortcutListDelete => 'Markera rad för borttagning';
+  String get shortcutListDelete => 'Markera rad för borttagning/frikoppling';
 
   @override
   String get shortcutListRemove => 'Markera rad för frikoppling';
@@ -836,6 +837,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get x2mRemove => 'Koppla bort vald post';
+
+  @override
+  String get x2mRemoveAction => 'Koppla bort';
 
   @override
   String x2mToAdd(String name) {

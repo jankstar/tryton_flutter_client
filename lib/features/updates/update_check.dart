@@ -10,7 +10,7 @@ import '../../core/rpc/tls.dart';
 import '../../core/session/session.dart'
     show kAppLabel, kAppVersion, kClientVersion;
 
-/// Update notice (TODO T8, like Python `common.check_version`): a newer
+/// Update notice (like Python `common.check_version`): a newer
 /// release of the client's own series on GitHub is announced in a bar of
 /// the main window with a download link – never installed automatically.
 

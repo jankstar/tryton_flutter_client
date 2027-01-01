@@ -9,7 +9,7 @@ import 'package:tryton_flutter_client/core/serialization/tryton_serializer.dart'
 import 'form_harness.dart';
 
 /// Editable lists edit one cell (Python list_gtk/editabletree.py), sums
-/// are exact decimals with the digits of the currency (spec 9.3.4).
+/// are exact decimals with the digits of the currency.
 void main() {
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
 

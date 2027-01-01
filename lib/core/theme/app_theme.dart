@@ -44,7 +44,7 @@ extension AppThemeX on AppTheme {
         AppTheme.blueOcean => Brightness.light,
       };
 
-  /// The colour scheme: Blue Ocean has explicit SAO colours (spec T5),
+  /// The colour scheme: Blue Ocean has explicit SAO colours,
   /// the others derive it from their seed.
   ColorScheme get colorScheme => switch (this) {
         AppTheme.blueOcean => const ColorScheme.light(
@@ -84,7 +84,7 @@ extension AppThemeX on AppTheme {
     const kShape = RoundedRectangleBorder(borderRadius: kRadius);
     return ThemeData(
       colorScheme: cs,
-      // the Tryton areas keep the colours of the scheme (spec T5)
+      // the Tryton areas keep the colours of the scheme
       extensions: [trytonColors(cs)],
       useMaterial3: true,
       fontFamily: 'Lato',

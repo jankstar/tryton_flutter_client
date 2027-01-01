@@ -39,7 +39,7 @@ class ModelService {
   /// The current session context.
   Map<String, dynamic> sessionContext() => _getContext();
 
-  /// Calls `model.<model>.<method>` (spec 2.3). The context is always
+  /// Calls `model.<model>.<method>`. The context is always
   /// appended as the last parameter: session context ⊕ [context] – keys of
   /// [context] override the session context, like SAO's
   /// `params[-1] = {...session.context, ...params[-1]}`. Callers never
@@ -63,7 +63,7 @@ class ModelService {
   }
 
   /// Records per call for the methods with an id list as first parameter
-  /// (server `records_limit`, spec 2.8).
+  /// (server `records_limit`).
   static const batchSize = 1000;
   static const _batchMethods = {'read', 'write', 'delete', 'copy', 'export_data'};
 

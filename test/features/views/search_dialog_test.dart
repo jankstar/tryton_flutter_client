@@ -7,7 +7,7 @@ import 'package:tryton_flutter_client/features/views/tree_view.dart';
 
 import 'form_harness.dart';
 
-/// T3: the search dialog (spec 11.2, Python `WinSearch`) is a screen with
+/// The search dialog (Python `WinSearch`) is a screen with
 /// the same TreeView as every list: widths by type, stored and dragged
 /// widths, horizontal scrolling; single/multiple choice, double click /
 /// Enter = choice + OK, no links, New only with the create right.

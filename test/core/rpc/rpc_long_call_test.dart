@@ -36,7 +36,7 @@ class _SlowAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-/// Long server calls (spec T1, Python `jsonrpc.py`: CONNECT_TIMEOUT = 5,
+/// Long server calls (Python `jsonrpc.py`: CONNECT_TIMEOUT = 5,
 /// no read timeout; no automatic repetition after a broken connection).
 void main() {
   RpcClient client(HttpClientAdapter adapter) => RpcClient(

@@ -9,7 +9,7 @@ import 'form_harness.dart';
 /// Saving right after typing (the focus still in the field) saves the
 /// typed value and the result of its on_change with the first click –
 /// like the Python client (`sig_save` → `set_value` of the views, then
-/// the record's queue, then save; spec ABNAHME F02/D06).
+/// the record's queue, then save).
 ///
 /// The clicks are real mouse clicks: press, hold, release. The press
 /// itself takes the focus from the field; Save must stay enabled while

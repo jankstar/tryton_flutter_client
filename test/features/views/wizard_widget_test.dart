@@ -9,7 +9,7 @@ import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
 import '../../core/model/fake_rpc.dart';
 
-/// Wizard dialog (spec 13): view with buttons, Escape = end-state button.
+/// Wizard dialog: view with buttons, Escape = end-state button.
 void main() {
   testWidgets('dialog shows the view; Escape runs the end state', (tester) async {
     final calls = <String>[];
@@ -202,10 +202,10 @@ void main() {
         (e.renderObject as RenderBox).size.width
     ]..sort();
     expect(widths, hasLength(2));
-    // (the label cell `Company:` stands before the field, spec 9.2.2)
+    // (the label cell `Company:` stands before the field)
     expect(widths.last, greaterThan(dialog.width * 0.6),
         reason: 'char: not 1/10 of the width');
-    // the date keeps its natural width (spec 9.2.2), not a tenth either
+    // the date keeps its natural width, not a tenth either
     expect(widths.first, inInclusiveRange(120, 250));
   });
 

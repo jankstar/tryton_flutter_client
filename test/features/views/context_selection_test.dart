@@ -58,7 +58,7 @@ void main() {
       });
 
   Future<void> choose(WidgetTester tester, int index, String label) async {
-    // the arrow of the selection entry shows the whole list (spec T2)
+    // the arrow of the selection entry shows the whole list
     await tester.tap(find.descendant(
         of: find.byType(SelectionInput).at(index),
         matching: find.byIcon(Icons.arrow_drop_down)));

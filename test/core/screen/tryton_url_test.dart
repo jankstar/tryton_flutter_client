@@ -35,7 +35,7 @@ FakeRpc _server() => FakeRpc({
           ],
     });
 
-/// URLs of screens (spec 8.9) and their evaluation (spec 12.7, E7).
+/// URLs of screens and their evaluation.
 const _contextDomain =
     '[["company", "=", {"__class__": "Eval", "v": "company", "d": -1}]]';
 
@@ -51,7 +51,7 @@ void main() {
       ScreenAttributes('party.party',
           viewsPreload: _views,
           domain: domain,
-          // M21: the PYSON string of the action, passed on unchanged
+          // the PYSON string of the action, passed on unchanged
           contextDomain: _contextDomain,
           context: {'company': 1, 'at': const TrytonDate(2026, 2, 1)},
           tabDomain: const [

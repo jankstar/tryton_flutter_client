@@ -6,7 +6,7 @@ import 'package:tryton_flutter_client/core/rpc/rpc_exceptions.dart';
 
 import 'form_harness.dart';
 
-/// x2many `pre_validate` and `product` (spec 9.2.7, Python
+/// x2many `pre_validate` and `product` (Python
 /// `form_gtk/one2many.py` `_validate`, `_new_product`; `WinForm`).
 void main() {
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);

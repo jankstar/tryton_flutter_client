@@ -17,7 +17,7 @@ final rpcClientProvider = Provider<RpcClient>((ref) {
   return RpcClient(baseUrl: 'https://$demoServer');
 });
 
-/// Loads the login services of a server (spec T9); replaced in tests.
+/// Loads the login services of a server; replaced in tests.
 final loginServicesFetcherProvider =
     Provider<Future<LoginServicesResult> Function(String serverInput)>(
         (ref) => fetchLoginServices);
@@ -42,7 +42,7 @@ class AuthState {
   /// address without one): HTTPS or plain HTTP in the login screen.
   final String? serverUrl;
 
-  /// External login services of the server in the login screen (spec T9)
+  /// External login services of the server in the login screen
   /// and the server URL they belong to (icons relative to it).
   final List<LoginService> services;
   final String? servicesBaseUrl;
@@ -127,7 +127,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   String? _servicesInput;
 
   /// Loads the login services of the address [serverInput] into the
-  /// state (spec T9, Python `update_services`), cached per address;
+  /// state (Python `update_services`), cached per address;
   /// [refresh] asks the server again. No services on any error.
   Future<void> loadServices(String serverInput, {bool refresh = false}) async {
     final input = serverInput.trim();
@@ -173,7 +173,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// makes the login screen show a free-text database field.
   Future<void> loadDatabases(String serverUrl) async {
     state = state.copyWith(status: AuthStatus.loading, errorMessage: null);
-    // the refresh button also asks for the login services again (T9)
+    // the refresh button also asks for the login services again
     unawaited(loadServices(serverUrl, refresh: true));
     try {
       await _useServer(serverUrl);
@@ -200,13 +200,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
   int _restoreRequest = 0;
   Future<void>? _restoring;
 
-  /// Resumes the session of exactly [key] from secure storage (task A8);
+  /// Resumes the session of exactly [key] from secure storage;
   /// null (an incomplete profile): none. On success the state becomes
   /// authenticated (login screen navigates to the app); otherwise the
   /// login screen stays, pre-filled by the caller.
   ///
   /// Only the latest call counts: a check still running for the profile
-  /// chosen before is stopped and never signs in (T11 R1).
+  /// chosen before is stopped and never signs in.
   Future<bool> tryRestore(String? key) async {
     final request = ++_restoreRequest;
     state = state.copyWith(status: AuthStatus.loading, errorMessage: null);
@@ -246,11 +246,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await _doLogin();
   }
 
-  /// Login through the external login service [service] (spec T9,
-  /// Python `get_credentials`): [obtain] opens the service for the
-  /// resolved server URL and waits for the redirect (UI: browser, local
-  /// receiver, wait dialog); null = cancelled. The session is taken like
-  /// after a password login (keychain, bus).
+  /// Login through the external login service [service] (Python
+  /// `get_credentials`): [obtain] opens the service for the resolved server URL
+  /// and waits for the redirect (UI: browser, local receiver, wait dialog);
+  /// null = cancelled. The session is taken like after a password login
+  /// (keychain, bus).
   Future<void> loginWithService(
     String serverUrl,
     String db,

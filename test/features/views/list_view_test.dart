@@ -7,7 +7,7 @@ import 'package:tryton_flutter_client/core/serialization/tryton_serializer.dart'
 
 import 'form_harness.dart';
 
-/// List view (spec 9.3, E20–E23, E6).
+/// List view.
 void main() {
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
 
@@ -197,7 +197,7 @@ void main() {
     await tester.enterText(name, '');
     await tester.tap(find.text('B'));
     await settle(tester);
-    // required name: a warning (spec 11.3), the row keeps the cursor
+    // required name: a warning, the row keeps the cursor
     expect(find.byType(AlertDialog), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('dialog-ok')));
     await settle(tester);

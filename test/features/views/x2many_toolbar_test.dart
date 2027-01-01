@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'form_harness.dart';
 
-/// Header of the x2many widget (spec 9.2.7 „Kopfzeile im Detail“, Python
+/// Header of the x2many widget (Python
 /// form_gtk/one2many.py and many2many.py): all buttons shown, disabled
 /// when not allowed.
 void main() {

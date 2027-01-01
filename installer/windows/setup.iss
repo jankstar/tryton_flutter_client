@@ -1,4 +1,4 @@
-; Inno Setup script of the Windows installer (specs/RELEASE.md).
+; Inno Setup script of the Windows installer.
 ; Built by the release workflow:
 ;   iscc -DAppVersion=8.2.0 -DAppLabel=v8.2.0-beta.1 installer\windows\setup.iss
 ; Series 8.2: own AppId, name, directory and Start menu entry, so that it

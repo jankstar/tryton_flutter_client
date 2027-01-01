@@ -11,7 +11,7 @@ import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
 import '../../features/views/form_harness.dart';
 
-/// T5 and the toolbar redesign (2026-11-22): the Tryton areas take their
+/// Themes and the toolbar redesign (2026-11-22): the Tryton areas take their
 /// colours from [TrytonColors]; every theme has the form of Blue Ocean
 /// (SAO) – coloured band, button groups, position pill, grey menu and
 /// notebook bar, italic labels and list headers –, only the colours of

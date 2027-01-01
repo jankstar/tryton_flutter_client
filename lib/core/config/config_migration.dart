@@ -6,7 +6,7 @@ import '../session/profiles.dart';
 import 'config_storage.dart';
 import 'tryton_config.dart';
 
-// Entries of another place taken into the configuration files (spec T12):
+// Entries of another place taken into the configuration files:
 // the former settings in shared_preferences, and the directory in the app
 // container once the real one is usable. Existing entries always win.
 
@@ -95,7 +95,8 @@ bool mergeConfig(TrytonConfig from, TrytonConfig into) {
   return ok;
 }
 
-/// The former keys in shared_preferences (until T12).
+/// The former keys in shared_preferences (before the
+/// configuration directory of the Python client was used).
 abstract final class LegacyKeys {
   static const profiles = 'tryton_profiles';
   static const lastProfile = 'tryton_profile_last';

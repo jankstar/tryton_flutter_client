@@ -37,7 +37,7 @@ String? profileHost(ConnectionProfile profile) =>
 bool isDemoProfile(ConnectionProfile profile, [String series = kClientVersion]) =>
     profileHost(profile) == 'demo$series.tryton.org';
 
-/// A connection profile (spec 3.1, 16; Python `profiles.cfg`): name,
+/// A connection profile (Python `profiles.cfg`): name,
 /// server URL, database and user – never a password.
 class ConnectionProfile {
   final String name;
@@ -45,7 +45,7 @@ class ConnectionProfile {
   final String database;
   final String login;
 
-  /// Path of the login service used last (spec T9, Python
+  /// Path of the login service used last (Python
   /// `login.service`); empty = password login.
   final String service;
 
@@ -101,7 +101,7 @@ class ConnectionProfile {
         login == other.login;
   }
 
-  /// The profile serves [host]/[port] and [database] (deep links, E7).
+  /// The profile serves [host]/[port] and [database] (deep links).
   bool serves(String host, int port, String database) {
     final address = ServerAddress.parse(serverUrl);
     return address != null &&
@@ -165,7 +165,7 @@ void writeProfile(IniFile ini, ConnectionProfile profile) {
 }
 
 /// The profiles in `profiles.cfg` and the one used last in `tryton.conf`
-/// (`login.profile`), shared with the Python client (spec T12). Whenever
+/// (`login.profile`), shared with the Python client. Whenever
 /// the list is empty the demo profile of the series is created; demo
 /// profiles of other series are removed (Python `DBLogin.__init__`).
 class ProfileStore {

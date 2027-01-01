@@ -31,7 +31,7 @@ class _Server extends FakeFormRpc {
 }
 
 /// `tryton://` links of the operating system with the real shell and login
-/// screen (T11 R2): the profile is switched with one question and the URL
+/// screen: the profile is switched with one question and the URL
 /// opened exactly once after the login.
 void main() {
   /// Logged in to profile A; B has a stored session too, if [sessionB].

@@ -1,4 +1,4 @@
-/// UI-independent data layer (spec 02-datenmodell.md 5.1–5.7):
+/// UI-independent data layer:
 /// [TrytonModel], [RecordGroup], [Record] and the field classes.
 ///
 /// Port of `Sao.Model`, `Sao.Group`, `Sao.Record` and `Sao.field.*` from
@@ -35,8 +35,8 @@ abstract interface class ModelRpc {
       {Map<String, dynamic>? context, bool processException = true});
 }
 
-/// Resolves a ConcurrencyException of a `write`/`delete` (A1,
-/// `runWithConcurrencyCheck`): [action] is called with `withTimestamp`;
+/// Resolves a ConcurrencyException of a `write`/`delete`
+/// (`runWithConcurrencyCheck`): [action] is called with `withTimestamp`;
 /// returns false when the user cancelled.
 typedef ConcurrencyRunner = Future<bool> Function(String model, List<int> ids,
     Future<void> Function(bool withTimestamp) action);
@@ -78,7 +78,7 @@ class ModelSession {
   /// (then full access is assumed, see [TrytonModel.access]).
   ModelAccess? Function(String model)? accessOf;
 
-  /// Loads the access rights of [models] (batches, spec 4) so that
+  /// Loads the access rights of [models] (batches) so that
   /// [accessOf] knows them.
   Future<void> Function(Iterable<String> models)? loadAccess;
 

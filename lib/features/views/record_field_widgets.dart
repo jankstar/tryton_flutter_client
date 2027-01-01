@@ -27,7 +27,7 @@ import 'form_label_style.dart';
 import '../../core/theme/tryton_sizes.dart';
 import '../shell/about_dialog.dart' show appName;
 
-// Form widgets that work on the record and its field (spec 9.2.4): they
+// Form widgets that work on the record and its field: they
 // format with `field.get`/digits/converter and hand the converted value
 // to the form (`onText` while typing, written on blur; `onValue` at once).
 
@@ -237,7 +237,7 @@ class RecordFieldArgs {
           suffixIcon: suffixIcon);
 }
 
-// ─── Numbers (spec 5.6, 9.2.4, 15.4) ─────────────────────────────────────────
+// ─── Numbers ─────────────────────────────────────────────────────────────────
 
 /// integer/float/numeric: `digits` (list, PYSON or field → `get_digits`),
 /// `factor`, `grouping`, `symbol` (`get_symbol`: prefix < 0.5 ≤ suffix)
@@ -375,7 +375,7 @@ int _precision(String plain, num factor) {
   return own + extra;
 }
 
-// ─── Date, datetime, time (spec 9.2.4, 15.2, 15.3) ───────────────────────────
+// ─── Date, datetime, time ────────────────────────────────────────────────────
 
 /// date/datetime/time with the date format of the preferences, the
 /// field's time `format`, a picker and the keyboard operators.
@@ -491,7 +491,7 @@ class RecordDateInput extends ConsumerWidget {
   }
 }
 
-// ─── timedelta (spec 9.2.4, 15.5) ────────────────────────────────────────────
+// ─── timedelta ───────────────────────────────────────────────────────────────
 
 /// timedelta as text (`1d 02:30`) with the `converter` of the context
 /// (e.g. `company_work_time`: 1d = 8h).
@@ -545,7 +545,7 @@ class RecordMultiSelection extends StatefulWidget {
   const RecordMultiSelection({super.key, required this.args});
 
   /// Options from which the search field is shown (like the search
-  /// filter's check lists, spec T2).
+  /// filter's check lists).
   static const searchFrom = selectionSearchThreshold;
 
   @override
@@ -683,7 +683,7 @@ final Map<String, List<(int, String, String?)>> _m2oSelectionCache = {};
 /// Clears the cached many2one selections (logout).
 void clearMany2OneSelectionCache() => _m2oSelectionCache.clear();
 
-/// many2one/one2one with `widget="selection"` (spec 9.2.4, Python
+/// many2one/one2one with `widget="selection"` (Python
 /// `SelectionMixin.update_selection`): a dropdown of
 /// `search_read(field.getDomain, 0, null, null, ['rec_name', help_field])`
 /// with `field.getContext` in the model's default order, plus an empty
@@ -907,8 +907,8 @@ class RecordColorInput extends StatelessWidget {
   }
 }
 
-/// widget="pyson": the PYSON (JSON) text; valid when it decodes (spec
-/// 9.2.4), shown by an icon; an invalid text is not written.
+/// widget="pyson": the PYSON (JSON) text; valid when it decodes, shown by an
+/// icon; an invalid text is not written.
 class RecordPysonInput extends StatefulWidget {
   final RecordFieldArgs args;
   const RecordPysonInput({super.key, required this.args});
@@ -955,7 +955,7 @@ class _RecordPysonInputState extends State<RecordPysonInput> {
   }
 }
 
-// ─── dict (spec 9.2.4, 5.6) ──────────────────────────────────────────────────
+// ─── dict ────────────────────────────────────────────────────────────────────
 
 /// Orders two `sequence` values of dict keys (Python `dictionary.py`:
 /// `self.field.keys[key]['sequence'] or 0`). trytond's `get_keys` sends
@@ -1279,7 +1279,7 @@ class _DictEntryState extends ConsumerState<_DictEntry> {
   }
 }
 
-// ─── html (spec 9.2.4) ───────────────────────────────────────────────────────
+// ─── html ────────────────────────────────────────────────────────────────────
 
 /// widget="html": a link to the server's HTML editor
 /// `<server>/<db>/r/base/html/<model>/<id>/<field>?language=…&title=…`
@@ -1360,7 +1360,7 @@ class RecordHtmlButton extends ConsumerWidget {
   }
 }
 
-// ─── Translation dialog (spec 9.2.5) ─────────────────────────────────────────
+// ─── Translation dialog ──────────────────────────────────────────────────────
 
 /// Translatable languages (`ir.lang` with `translatable`).
 Future<List<({String code, String name})>> translatableLanguages(Record record) async {
@@ -1378,7 +1378,7 @@ Future<List<({String code, String name})>> translatableLanguages(Record record) 
   ];
 }
 
-/// Translation dialog of a `translate` field (spec 9.2.5, Python
+/// Translation dialog of a `translate` field (Python
 /// `TranslateDialog`): only for saved, unmodified records; per language
 /// the value (with `fuzzy_translation`) and a "Fuzzy" hint, edited after
 /// "Edit"; OK writes the edited ones per language and reloads the record.

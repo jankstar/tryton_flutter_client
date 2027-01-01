@@ -3,11 +3,10 @@ import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 
-/// The `tryton://` links the operating system hands to the app (spec 12.7,
-/// E7): the link the app was started with and those arriving later
-/// (macOS, iOS: `CFBundleURLTypes`; Android: intent filter). Other schemes
-/// are ignored; the same link delivered twice in a row (start link and
-/// stream) counts once.
+/// The `tryton://` links the operating system hands to the app: the link the
+/// app was started with and those arriving later (macOS, iOS:
+/// `CFBundleURLTypes`; Android: intent filter). Other schemes are ignored; the
+/// same link delivered twice in a row (start link and stream) counts once.
 class DeepLinks {
   final Stream<Uri> _links;
   final Future<Uri?> Function() _initial;

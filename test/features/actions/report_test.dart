@@ -68,7 +68,7 @@ Uint8List _zip(Map<String, String> files) {
   return out.toBytes();
 }
 
-/// Reports (spec 12.4, G2).
+/// Reports: the file is opened, printed or unpacked from a zip.
 void main() {
   late FakeFormRpc rpc;
   late ActionService service;

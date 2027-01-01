@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tryton_flutter_client/core/rpc/rpc_client.dart';
 import 'package:tryton_flutter_client/shared/utils/export_url.dart';
 
-/// URL export (spec 11.9) against the test server: the URL fetched with
+/// URL export against the test server: the URL fetched with
 /// the session header by GET gives CSV (read only).
 ///
 ///     TRYTON_PASSWORD=… flutter test --run-skipped -t integration \\

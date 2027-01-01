@@ -12,9 +12,9 @@ import '../../l10n/app_localizations.dart';
 /// e.g. no password authentication for the reset),
 /// `too_many_requests` (429), `database_not_found` (404),
 /// `http_error:<code>:<text>`, `server_unreachable`,
-/// `certificate_not_trusted` (spec T12), `connection_lost`,
-/// `wait_abandoned` (spec T1), `server_timeout` (504), `network_error:<text>`,
-/// `login_service:<failure>:<port>` (spec T9); other errors their text.
+/// `certificate_not_trusted`, `connection_lost`,
+/// `wait_abandoned`, `server_timeout` (504), `network_error:<text>`,
+/// `login_service:<failure>:<port>`; other errors their text.
 String loginErrorCode(Object error) {
   if (error is LoginServiceException) {
     return 'login_service:${error.failure.name}:${error.port ?? ''}';

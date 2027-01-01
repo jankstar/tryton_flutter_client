@@ -18,7 +18,7 @@ import 'package:tryton_flutter_client/features/auth/relogin_dialog.dart';
 import 'package:tryton_flutter_client/features/auth/service_login.dart';
 
 /// Login services in the login screen and the renewal of a service
-/// session on HTTP 401 (spec T9).
+/// session on HTTP 401.
 void main() {
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});

@@ -5,7 +5,7 @@ import 'package:tryton_flutter_client/features/views/record_form.dart';
 
 import 'form_harness.dart';
 
-/// Issue #5: the form popup (spec 11.1, Python `WinForm`) of a many2one
+/// Issue #5: the form popup (Python `WinForm`) of a many2one
 /// (Open) and of an x2many (open / new child): size and the activation
 /// of its buttons.
 void main() {

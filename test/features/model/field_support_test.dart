@@ -6,8 +6,7 @@ import 'package:tryton_flutter_client/features/model/field_support.dart';
 FieldDefinition fd(String name, String type) =>
     FieldDefinition.fromJson(name, {'type': type, 'string': name});
 
-/// Since E13 every field type and widget of spec 9.2.4 has its own widget:
-/// nothing is a read-only placeholder any more.
+/// Every field type and widget of Tryton views has its own widget: nothing is a read-only placeholder any more.
 void main() {
   test('all types and widgets are supported', () {
     for (final type in [

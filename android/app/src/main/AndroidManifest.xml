@@ -27,7 +27,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- tryton:// links (spec 12.7) handled by app_links, not by the
+            <!-- tryton:// links handled by app_links, not by the
                  Flutter router -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
             <intent-filter>

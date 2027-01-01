@@ -17,7 +17,7 @@ import 'record_field_widgets.dart';
 import '../../shared/errors/error_dialogs.dart';
 import '../../core/theme/tryton_sizes.dart';
 
-// Binary widgets on the record (spec 9.2.4, Python form_gtk/binary.py,
+// Binary widgets on the record (Python form_gtk/binary.py,
 // image.py, document.py): the value is the size (int) until the content
 // is read with `BinaryField.getData` (separate `read`).
 

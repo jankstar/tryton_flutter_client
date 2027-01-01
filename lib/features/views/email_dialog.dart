@@ -17,7 +17,7 @@ import '../model/toolbar_data.dart';
 import 'record_richtext.dart';
 import 'richtext_html.dart';
 
-/// Email of [record] (spec 11.10, Python `Form.sig_email` + `Email`): the
+/// Email of [record] (Python `Form.sig_email` + `Email`): the
 /// template is chosen from [toolbar] `emails` (always asked; none or
 /// cancelled = without template), then the dialog is shown. The caller
 /// asks to save first; a record not saved yet has no email.
@@ -54,7 +54,7 @@ Future<void> showEmailFlow(
   );
 }
 
-/// The email dialog (spec 11.10): To/Cc/Bcc with completion
+/// The email dialog: To/Cc/Bcc with completion
 /// (`ir.email.complete`), subject, body as rich text, the reports of the
 /// print actions, the attachments of the record and further files; Send
 /// calls `ir.email.send`. Prefilled by `ir.email.template.get` /

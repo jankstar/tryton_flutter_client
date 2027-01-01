@@ -1,4 +1,4 @@
-/// Screen of a model (spec 04-screen.md 8.1–8.5, 8.7): a [RecordGroup],
+/// Screen of a model: a [RecordGroup],
 /// its views, the search and the current record.
 ///
 /// Port of `Sao.Screen` (SAO screen.js), checked against the Python
@@ -30,7 +30,7 @@ import 'graph.dart';
 const supportedViewTypes = {'tree', 'form', 'list-form', 'graph', 'calendar'};
 
 /// A tab of the screen container (`tab_domain`): name, domain and whether
-/// the number of records is shown (spec 8.4).
+/// the number of records is shown.
 class TabDomain {
   final String name;
   final List<dynamic> domain;
@@ -39,7 +39,7 @@ class TabDomain {
   const TabDomain(this.name, this.domain, {this.count = false});
 }
 
-/// Attributes of a screen (spec 8.1, SAO `Sao.Screen(model, attributes)`).
+/// Attributes of a screen (SAO `Sao.Screen(model, attributes)`).
 class ScreenAttributes {
   final String model;
 
@@ -160,7 +160,7 @@ class ScreenAttributes {
     );
   }
 
-  /// Same tab (spec 10.2, SAO `Tab.compare`): model, res_id, domain,
+  /// Same tab (SAO `Tab.compare`): model, res_id, domain,
   /// context_domain, view_ids/mode, (local) context, search_value and
   /// tab_domain are equal.
   bool sameAs(ScreenAttributes other) {
@@ -263,12 +263,12 @@ class ScreenView {
   bool get searchable =>
       viewType == 'tree' || viewType == 'graph' || viewType == 'calendar';
 
-  /// Definition of a graph view (spec 9.5).
+  /// Definition of a graph view.
   late final GraphDefinition? graph = viewType == 'graph'
       ? GraphDefinition.parse(definition.arch, definition.rawFields)
       : null;
 
-  /// Definition and shown period of a calendar view (spec 9.6).
+  /// Definition and shown period of a calendar view.
   late final CalendarState? calendar = viewType == 'calendar'
       ? CalendarState.parse(definition.arch, firstWeekday: firstWeekday)
       : null;
@@ -318,7 +318,7 @@ class ScreenView {
 /// screen (`close`, `reload menu`, `reload context`).
 typedef ScreenCallback = Future<void> Function();
 
-/// Screen of a model (SAO `Sao.Screen`, spec 8).
+/// Screen of a model (SAO `Sao.Screen`).
 class TrytonScreen extends ChangeNotifier {
   final ScreenAttributes attributes;
   final TrytonModel model;
@@ -358,7 +358,7 @@ class TrytonScreen extends ChangeNotifier {
   /// Screen of the `context_model` (form of the search context).
   final TrytonScreen? contextScreen;
 
-  /// Text of the search entry (rec_name ilike until the DomainParser, C4).
+  /// Text of the search entry (rec_name ilike until the DomainParser).
   String searchText = '';
 
   /// Tab domains and the selected tab; [tabCounters] holds the counts of
@@ -374,12 +374,12 @@ class TrytonScreen extends ChangeNotifier {
   /// without widget readonly).
   void Function(ScreenView view)? onViewAdded;
 
-  /// Client actions handled outside (spec 8.7).
+  /// Client actions handled outside.
   ScreenCallback? onClose;
   ScreenCallback? onReloadMenu;
   ScreenCallback? onReloadContext;
 
-  /// Buttons (spec 8.6): `confirm` question (true = go on), warning of
+  /// Buttons: `confirm` question (true = go on), warning of
   /// a failed pre-validation (message, title), an action returned by a
   /// class button (run with keyword; data `model`, `id`, `ids`), texts of
   /// [Record.invalidMessage].
@@ -389,7 +389,7 @@ class TrytonScreen extends ChangeNotifier {
       Map<String, dynamic> context)? onAction;
   InvalidMessages Function()? invalidTexts;
 
-  /// Set by „Search“ of a form (spec 10.3): the searchable view shown
+  /// Set by „Search“ of a form: the searchable view shown
   /// next puts the focus into its search entry.
   bool searchFocusRequested = false;
 
@@ -425,7 +425,7 @@ class TrytonScreen extends ChangeNotifier {
   }
 
   /// A screen on an existing [group] (x2many child group of a form): the
-  /// records stay in that group (popups, spec 11.1). Modifications are
+  /// records stay in that group (popups). Modifications are
   /// announced by the root group, so the screen listens there.
   TrytonScreen.forGroup(this.attributes, RecordGroup group)
       : model = group.model,
@@ -541,7 +541,7 @@ class TrytonScreen extends ChangeNotifier {
   bool get countLimitReached =>
       limit != null && searchCount >= countLimit && countLimit > 0;
 
-  /// Status text (spec 8.3, SAO `record_message`): `position@loaded/count`
+  /// Status text (SAO `record_message`): `position@loaded/count`
   /// (`+` when the count limit is reached) or `position/loaded`; `_`
   /// without current record, `#n` with n selected records.
   String get statusText {
@@ -564,7 +564,7 @@ class TrytonScreen extends ChangeNotifier {
 
   bool get deletable => selectedRecords.every((r) => r.deletable);
 
-  // ── Toolbar (spec 10.3) ──────────────────────────────────────────────────
+  // ── Toolbar ──────────────────────────────────────────────────────────────
 
   /// Revision view (`_datetime` in the context, 11.7): everything is
   /// read only.
@@ -845,7 +845,7 @@ class TrytonScreen extends ChangeNotifier {
 
   // ── Search bar (8.4) ──────────────────────────────────────────────────────
 
-  /// Parser of the search text (spec 7.3); null until
+  /// Parser of the search text; null until
   /// [loadDomainParser] (the text is then `rec_name ilike`).
   DomainParser? domainParser;
 
@@ -865,7 +865,7 @@ class TrytonScreen extends ChangeNotifier {
   /// "Show inactive records" (`active = false`, `active_test = false`).
   bool showInactive = false;
 
-  /// The tree view has a field `active` (toggle shown, spec 8.4).
+  /// The tree view has a field `active` (toggle shown).
   bool get hasActiveField => views.any((v) =>
       v.viewType == 'tree' && v.definition.rawFields.containsKey('active'));
 
@@ -976,8 +976,8 @@ class TrytonScreen extends ChangeNotifier {
     }
   }
 
-  /// Searches with [text] and loads the first page (SAO `search_filter`,
-  /// spec 8.3). Returns false when the context form is invalid.
+  /// Searches with [text] and loads the first page (SAO `search_filter`).
+  /// Returns false when the context form is invalid.
   Future<bool> searchFilter([String? text]) async {
     if (text != null) searchText = text;
     final cs = contextScreen;
@@ -1508,7 +1508,7 @@ class TrytonScreen extends ChangeNotifier {
     ];
   }
 
-  /// Runs [button] (SAO `screen.button`, spec 8.6):
+  /// Runs [button] (SAO `screen.button`):
   /// 1. selected records validated with `states.pre_validate`;
   /// 2. `confirm` question;
   /// 3. instance button: `model.X.<name>(values of change + id)`, the
@@ -1590,7 +1590,7 @@ class TrytonScreen extends ChangeNotifier {
 
   // ── Client actions (8.7) ──────────────────────────────────────────────────
 
-  /// Runs a client action string of a button (spec 8.7) with the access
+  /// Runs a client action string of a button with the access
   /// checks of SAO `client_action`.
   Future<void> clientAction(String action) async {
     final access = model.access;

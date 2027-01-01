@@ -14,14 +14,14 @@ import 'rpc_exceptions.dart';
 import 'tls.dart';
 
 /// Credentials of a logged-in session: `common.db.login` returns
-/// `[user_id, token, bus_url_host]` (spec 2.5.1).
+/// `[user_id, token, bus_url_host]`.
 class SessionAuth {
   final String login;
   final int userId;
   final String token;
   const SessionAuth(this.login, this.userId, this.token);
 
-  /// `Authorization: Session base64(login:user_id:token)` (spec 2.5.2).
+  /// `Authorization: Session base64(login:user_id:token)`.
   String get header =>
       'Session ${base64.encode(utf8.encode('$login:$userId:$token'))}';
 }
@@ -34,7 +34,7 @@ class RpcClient {
   /// Session sent as `Authorization` header on every request; null = none.
   SessionAuth? auth;
 
-  /// Results marked with `X-Tryton-Cache` (spec 2.7); cleared at logout.
+  /// Results marked with `X-Tryton-Cache`; cleared at logout.
   final RpcCache cache;
 
   /// Waits before a 503 retry; replaceable in tests.
@@ -46,7 +46,7 @@ class RpcClient {
   /// Time to set up the connection (Python `jsonrpc.CONNECT_TIMEOUT` is
   /// 5 s; a little more for mobile networks and TLS). There is no read
   /// timeout for RPC calls (Python `DEFAULT_TIMEOUT = None`): a module
-  /// activation answers after minutes (spec T1).
+  /// activation answers after minutes.
   static const connectTimeout = Duration(seconds: 10);
 
   /// Read timeout of the database-independent calls (server version,
@@ -66,7 +66,7 @@ class RpcClient {
   @visibleForTesting
   static bool compressRequests = !kIsWeb;
 
-  /// The requests being waited for (wait indicator, spec T1).
+  /// The requests being waited for (wait indicator).
   final RpcActivityMonitor activity = RpcActivityMonitor();
 
   /// Calls that never show the wait indicator: counters, completion,
@@ -138,7 +138,7 @@ class RpcClient {
       'method': method,
       'params': encodedParams,
     });
-    // Cached result of a method marked with X-Tryton-Cache (spec 2.7).
+    // Cached result of a method marked with X-Tryton-Cache.
     final cacheMethod = method;
     final cacheKey = '$database|${jsonEncode(encodedParams)}';
     if (cache.cached(cacheMethod)) {
@@ -254,13 +254,13 @@ class RpcClient {
   }
 
   /// The external login services of the server
-  /// (`common.authentication.services` at `/rpc/`, spec T9; trytond 8.2:
+  /// (`common.authentication.services` at `/rpc/`; trytond 8.2:
   /// `[{name, url, icon}]`). The raw answer, parsed by
   /// `parseLoginServices`.
   Future<dynamic> authenticationServices() =>
       _callServer('common.authentication.services');
 
-  /// POST to the database-independent endpoint `/rpc/` (spec 2.1).
+  /// POST to the database-independent endpoint `/rpc/`.
   Future<dynamic> _callServer(String method) async {
     final url = '${_baseUrl}rpc/';
     final body = jsonEncode({
@@ -287,7 +287,7 @@ class RpcClient {
   /// HTTP status → [RpcHttpException]; no connection set up →
   /// [RpcConnectException]; broken during the request →
   /// [RpcConnectionLostException]; stopped waiting →
-  /// [RpcWaitAbandonedException] (spec T1). Dio reports a failed connect
+  /// [RpcWaitAbandonedException]. Dio reports a failed connect
   /// as `connectionTimeout` or `connectionError` with a `SocketException`,
   /// but a connection the server closes after the request was sent also
   /// as `connectionError` – with an `HttpException` („Connection closed

@@ -2,10 +2,10 @@ import 'package:intl/intl.dart';
 
 import '../../core/serialization/tryton_serializer.dart';
 
-/// Number format of the user's language (`preferences.locale`, spec 15.1/
-/// 15.4): decimal point, thousands separator and grouping like Python's
-/// `locale` module (`grouping` `[3, 3, 0]`: the last size repeats after a
-/// 0, `-1`/`127` stops grouping). It has priority over the device locale.
+/// Number format of the user's language (`preferences.locale`): decimal point,
+/// thousands separator and grouping like Python's `locale` module (`grouping`
+/// `[3, 3, 0]`: the last size repeats after a 0, `-1`/`127` stops grouping). It
+/// has priority over the device locale.
 class NumberLocale {
   final String decimalPoint;
   final String thousandsSep;

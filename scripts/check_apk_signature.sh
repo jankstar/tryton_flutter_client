@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the signature of an APK with apksigner and writes it into the job
-# summary (release workflow, specs/RELEASE.md).
+# summary (release workflow).
 #
 #   scripts/check_apk_signature.sh <apk>
 #

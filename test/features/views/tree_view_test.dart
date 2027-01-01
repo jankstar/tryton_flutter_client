@@ -8,7 +8,7 @@ import 'package:tryton_flutter_client/core/serialization/tryton_serializer.dart'
 
 import 'form_harness.dart';
 
-/// The common tree view of main and x2many lists (spec 9.2.7, 9.3.4):
+/// The common tree view of main and x2many lists:
 /// editable x2many rows with sums, context menu, paste, `add_remove`.
 void main() {
   final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);

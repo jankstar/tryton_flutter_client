@@ -1,6 +1,6 @@
 import '../../core/rpc/rpc_exceptions.dart';
 
-/// User's answer to the concurrency dialog (spec 01-rpc-session.md 2.6).
+/// User's answer to the concurrency dialog.
 enum ConcurrencyChoice { cancel, compare, writeAnyway }
 
 /// Runs a `write`/`delete` with `_timestamp` and resolves a

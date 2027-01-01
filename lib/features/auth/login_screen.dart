@@ -43,7 +43,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   // (`client.lang` like the Python client: also set by the login).
   Locale _loginLocale = const Locale('en');
 
-  /// Connection profiles (spec 3.1, H6) and the one selected.
+  /// Connection profiles and the one selected.
   final ProfileStore _profileStore = ProfileStore();
   List<ConnectionProfile> _profiles = const [];
   String? _profileName;
@@ -96,7 +96,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   /// Fills in the form for the latest tryton:// link waiting for the
-  /// login (E7, Python `client.py`): its profile, else no profile but the
+  /// login (Python `client.py`): its profile, else no profile but the
   /// server and database of the URL and the user of the last login. Only
   /// these are taken from the URL. False without a link.
   bool _applyPendingUrl() {
@@ -140,7 +140,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _loadServices(server);
   }
 
-  /// The login services of the server [serverInput] (spec T9, Python
+  /// The login services of the server [serverInput] (Python
   /// `update_services`: for the profile and when the server field is
   /// left); only on the desktop.
   void _loadServices(String serverInput) {
@@ -159,7 +159,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return profile != null && isDemoProfile(profile);
   }
 
-  /// The session of exactly [profile] (`login@host:port/db`, A8) is
+  /// The session of exactly [profile] (`login@host:port/db`) is
   /// resumed; an incomplete profile has none.
   Future<void> _restore(ConnectionProfile? profile) =>
       ref.read(authProvider.notifier).tryRestore(profile?.sessionKeyOrNull);
@@ -438,7 +438,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         );
   }
 
-  /// Login through [service] (spec T9): needs server and database like
+  /// Login through [service]: needs server and database like
   /// SAO; the session comes from the redirect in the browser.
   void _loginWithService(BuildContext ctx, LoginService service) {
     final server = _serverCtrl.text.trim();
@@ -541,7 +541,7 @@ class _LanguageSelector extends StatelessWidget {
 
 // ─── Profile field ────────────────────────────────────────────────────────────
 
-/// Profile selection (spec 3.1, H6) with „Edit profiles…“.
+/// Profile selection with „Edit profiles…“.
 class _ProfileField extends StatelessWidget {
   final List<ConnectionProfile> profiles;
   final String? selected;
@@ -591,7 +591,7 @@ class _ProfileField extends StatelessWidget {
 
 // ─── Login services ───────────────────────────────────────────────────────────
 
-/// „Sign in with `name`“ with the service's icon (spec T9); an icon that
+/// „Sign in with `name`“ with the service's icon; an icon that
 /// does not load is replaced by a generic one.
 class _LoginServiceButton extends StatelessWidget {
   final LoginService service;
@@ -676,7 +676,7 @@ class _ServerField extends ConsumerWidget {
       ),
       validator: (v) => v!.isEmpty ? context.l10n.required : null,
     );
-    // leaving the field asks the server for its login services (T9)
+    // leaving the field asks the server for its login services
     return Focus(
       onFocusChange: (focused) {
         if (!focused && loginServicesSupported) {

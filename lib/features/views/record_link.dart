@@ -16,7 +16,7 @@ final Map<int, Map<String, dynamic>> _actions = {};
 /// Clears the cached link actions (logout, language change).
 void clearLinkActionCache() => _actions.clear();
 
-/// `<link id="…">` of a form (spec 9.2.1, Python `state_widget.Link`): a
+/// `<link id="…">` of a form (Python `state_widget.Link`): a
 /// button with the action name and a counter per tab domain with `count`
 /// (else one for the action domain) from `search_count` up to 100
 /// (`99+`), without error dialog. Hidden for new records; with
@@ -161,7 +161,7 @@ class _RecordLinkState extends ConsumerState<RecordLink> {
   }
 }
 
-/// `<image name="…" type="icon|url|color">` of a form (spec 9.2.1, Python
+/// `<image name="…" type="icon|url|color">` of a form (Python
 /// `state_widget.Image`): an icon, an image URL or a colour square; the
 /// name may be a field of the record holding the value.
 class RecordImage extends StatelessWidget {

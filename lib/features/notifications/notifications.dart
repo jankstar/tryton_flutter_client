@@ -14,7 +14,7 @@ import '../shell/tab_manager.dart';
 /// Messenger of the app for in-app messages outside a screen (bus popups).
 final rootMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
-/// The bus of the session (spec 2.10).
+/// The bus of the session.
 final busServiceProvider = Provider<BusService>((ref) {
   final bus = BusService();
   ref.onDispose(bus.stop);
@@ -24,7 +24,7 @@ final busServiceProvider = Provider<BusService>((ref) {
 /// Number of unread notifications for the badge (`get_count`, bus).
 final notificationCountProvider = StateProvider<int>((ref) => 0);
 
-/// A `res.notification.get()` entry (spec 14.1).
+/// A `res.notification.get()` entry.
 class AppNotification {
   final int id;
   final String label;
@@ -69,7 +69,7 @@ class AppNotification {
   }
 }
 
-/// Notifications of the session (spec 14.1, Python `NotificationMenu`):
+/// Notifications of the session (Python `NotificationMenu`):
 /// counter, list, opening, and the bus channels `notification:<user_id>`
 /// (counter, messages) and `client:<bus id>` (popups, `type ==
 /// 'notification'`). Popups and new notifications show as in-app snack
@@ -212,7 +212,7 @@ class NotificationCenter {
 final notificationCenterProvider =
     Provider<NotificationCenter>((ref) => NotificationCenter(ref));
 
-/// Bell with the counter; opens the list (spec 14.1).
+/// Bell with the counter; opens the list.
 class NotificationButton extends ConsumerWidget {
   const NotificationButton({super.key});
 

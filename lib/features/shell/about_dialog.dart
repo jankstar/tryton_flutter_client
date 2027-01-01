@@ -9,7 +9,7 @@ import '../../core/session/session.dart';
 import '../../l10n/app_localizations.dart';
 import '../actions/action_service.dart' show DialogActionUi;
 
-// "About …" (spec 11.12; Python client gui/window/about.py, a
+// "About …" (Python client gui/window/about.py, a
 // Gtk.AboutDialog): the Tryton logo, name, version, comments, copyright,
 // links, Credits, License, Copyright and the third-party licences.
 

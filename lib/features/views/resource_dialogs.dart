@@ -21,7 +21,7 @@ import 'record_binary_widgets.dart';
 import 'screen_widget.dart';
 import '../../shared/errors/error_dialogs.dart';
 
-// Attachments, notes and logs of a record (spec 11.4–11.6, Python
+// Attachments, notes and logs of a record (Python
 // gui/window/attachment.py, note.py, log.py): dialogs on a screen of
 // `ir.attachment` / `ir.note` / `ir.model.log` with `resource =
 // <model>,<id>`.
@@ -158,7 +158,7 @@ Future<void> _showScreenDialog(BuildContext context,
   );
 }
 
-/// Attachments of [r] (spec 11.4): list/form of `ir.attachment`; [add]
+/// Attachments of [r]: list/form of `ir.attachment`; [add]
 /// files become new attachments (`data`, file name, type `data`); closing
 /// saves (Python `Attachment.callback`).
 Future<void> showAttachments(BuildContext context, ResourceRef r,
@@ -205,7 +205,7 @@ Future<void> showAttachments(BuildContext context, ResourceRef r,
   );
 }
 
-/// Notes of [r] (spec 11.5): closing marks all shown notes as read (unless
+/// Notes of [r]: closing marks all shown notes as read (unless
 /// changed by the user) and saves (Python `Note.callback`).
 Future<void> showNotes(BuildContext context, ResourceRef r, {VoidCallback? onChanged}) {
   return _showScreenDialog(
@@ -237,7 +237,7 @@ Future<void> showNotes(BuildContext context, ResourceRef r, {VoidCallback? onCha
   );
 }
 
-/// Logs of [r] (spec 11.6): header with model, ID, module/XML ID, created
+/// Logs of [r]: header with model, ID, module/XML ID, created
 /// and modified by/at, below the `ir.model.log` list.
 Future<void> showLogs(BuildContext context, WidgetRef ref, ResourceRef r) async {
   final svc = ref.read(modelServiceProvider);
@@ -307,8 +307,8 @@ class AttachmentMenuButton extends ConsumerWidget {
   final int count;
   final VoidCallback? onChanged;
 
-  /// „Preview“: shows/hides the attachment preview beside the form (spec
-  /// 10.5); null: no entry.
+  /// „Preview“: shows/hides the attachment preview beside the form; null: no
+  /// entry.
   final VoidCallback? onPreview;
 
   const AttachmentMenuButton(
@@ -425,7 +425,7 @@ Future<ResourceRef?> resourceOf(Record? record) async {
 String revisionText(DateTime dt) =>
     '${formatDateTimeValue(dt)}.${dt.toLocal().millisecond.toString().padLeft(3, '0')}';
 
-/// Revisions of [ids] (spec 11.7, Python `Form.sig_revision`):
+/// Revisions of [ids] (Python `Form.sig_revision`):
 /// `history_revisions(ids)` and the choice of a revision or "Current".
 /// Returns the chosen time, `'current'` or null (cancelled or error).
 Future<Object?> chooseRevision(
@@ -463,7 +463,7 @@ Future<Object?> chooseRevision(
 }
 
 /// Notes button with the badge `unread/total` (the unread ones in the
-/// error colour, spec 10.3).
+/// error colour).
 class NoteIconButton extends StatelessWidget {
   final int total;
   final int unread;
@@ -507,7 +507,7 @@ class NoteIconButton extends StatelessWidget {
   }
 }
 
-/// Attachment preview beside the form (spec 10.5, SAO sidebar): the
+/// Attachment preview beside the form (SAO sidebar): the
 /// attachments of [resource] with data (`type = data`) one at a time with
 /// Previous/Next, read only; PDF and images are shown, other files with
 /// their size. [revision] (e.g. the attachment count) reloads the list.

@@ -24,16 +24,16 @@ import 'user_preferences_provider.dart';
 final textDirectionProvider =
     StateProvider<TextDirection>((ref) => TextDirection.ltr);
 
-/// Start sequence after login and for a restored session (spec 3.2,
-/// Python `Main.get_preferences`, SAO `get_preferences`):
+/// Start sequence after login and for a restored session (Python
+/// `Main.get_preferences`, SAO `get_preferences`):
 /// 1. `reload_context`;
 /// 2. `res.user.get_preferences(false)` → preferences;
-/// 3. metadata caches (B12, in parallel);
-/// 5. language, locale and writing direction; MODELNAME cleared;
-/// 6. menu (`pyson_menu`) and user chip (`status_bar`, avatar) from the
+/// 3. metadata caches (in parallel);
+/// 4. language, locale and writing direction; MODELNAME cleared;
+/// 5. menu (`pyson_menu`) and user chip (`status_bar`, avatar) from the
 ///    preferences;
-/// 8. bus: `notification:<user_id>`, notification counter, polling;
-/// 4. (spec step 4, run last) once the shell is built the start actions of
+/// 6. bus: `notification:<user_id>`, notification counter, polling;
+/// 7. last, once the shell is built, the start actions of
 ///    `preferences.actions` one after another (Python: menu first, then
 ///    `Action.execute(action_id, {})`; e.g. the module configuration
 ///    `ir.module.config_wizard` of a new database). A failing start action
@@ -123,7 +123,8 @@ class SessionBootstrap {
     try {
       await startServices();
     } catch (_) {
-      // the bus is optional (spec 2.10 SOLL)
+      // the bus is optional: without it only notifications and chat
+      // messages do not arrive by themselves
     }
     await _runStartActions(actions);
     return preferences;

@@ -22,7 +22,7 @@ import 'package:tryton_flutter_client/features/views/screen_widget.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
 
 /// Screenshots of forms of the test server (read only) for comparing the
-/// layout with the reference clients (spec 9.2.2):
+/// layout with the reference clients:
 ///
 ///     SCREENSHOT_DIR=/tmp/shots TRYTON_PASSWORD=… \
 ///       flutter test --run-skipped -t integration test/integration/form_screenshots_test.dart
@@ -46,7 +46,7 @@ const _forms = [
   ('billing-unit', 'real_estate.billing_unit', 1, <String, dynamic>{}, Size(1040, 1400)),
   ('graph-cron-log', 'ir.cron.log', null, <String, dynamic>{}, Size(1040, 800)),
   ('calendar-tasks', 'real_estate.task', null, <String, dynamic>{}, Size(1040, 900)),
-  // T5: the theme in the style of SAO, to compare with the web client
+  // the theme in the style of SAO, to compare with the web client
   ('party-blue-ocean', 'party.party', 44, <String, dynamic>{}, Size(1040, 1400)),
   ('parties-list-blue-ocean', 'party.party', null, <String, dynamic>{}, Size(1040, 900)),
 ];

@@ -4,7 +4,7 @@ import 'package:tryton_flutter_client/features/model/model_service.dart';
 
 import '../views/form_harness.dart';
 
-/// MetadataService (spec 4) with a fake RPC.
+/// MetadataService with a fake RPC.
 void main() {
   final models = [for (var i = 0; i < 250; i++) 'm$i'];
 

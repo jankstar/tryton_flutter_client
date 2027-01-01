@@ -68,7 +68,7 @@ The apps of the series 8.0 and 8.2 have their own name and app ID and can be ins
 
 ## Getting started
 
-Prerequisites: Flutter SDK with Dart ≥ 3.12, a Tryton 8.2 server.
+Prerequisites: Flutter ≥ 3.50 (it brings Dart ≥ 3.14, required by `pubspec.yaml` and `pubspec.lock`), a Tryton 8.2 server.
 
 ```bash
 flutter pub get
@@ -257,7 +257,7 @@ Like Tryton, there is one branch per series:
 | `main` | **8.2** (trytond 8.2.x) | `v8.2.N`, test versions `v8.2.N-beta.N` |
 | [`8.0`](https://github.com/jankstar/tryton_flutter_client/tree/8.0) | 8.0 (trytond 8.0.x) | `v8.0.N` (fixes only) |
 
-This branch is developed and tested against trytond 8.2; reference implementations are the Tryton desktop client 8.2 (primary) and SAO 8.2. The changes from 8.0 are listed in the specification (`specs/MIGRATION-8.2.md`).
+This branch is developed and tested against trytond 8.2; reference implementations are the Tryton desktop client 8.2 (primary) and SAO 8.2. Compared with the client of the series 8.0 it follows the changed interfaces of trytond 8.2: among others the routes of the CSV export URL and the HTML editor, optional columns stored per occurrence, the login services with icons and the size of binary fields without a file.
 
 Like the official clients, it checks the server version before the database list and the login (`common.server.version`): only the series (major.minor) is compared with the client's (`8.2`), so every 8.2.x server works, while servers of other series (e.g. 8.0 or 7.6) are refused with *Incompatible server version*. The series is set at build time (`--dart-define=TRYTON_SERIES=8.2`, taken from the release tag); building for another series alone does not make the client compatible with it, as the protocol details and the client logic follow the series of the branch. The update notice only announces releases of the app's own series.
 

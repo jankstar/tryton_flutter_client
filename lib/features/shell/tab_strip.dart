@@ -7,7 +7,7 @@ import '../../core/theme/tryton_colors.dart';
 import 'tab_manager.dart';
 import '../../shared/widgets/overflow_list_button.dart';
 
-/// The tab chips of the shell (spec 10.1): a horizontal strip that
+/// The tab chips of the shell: a horizontal strip that
 /// scrolls with the mouse wheel and brings the active tab into view;
 /// when not all tabs fit, a button at its end lists all tabs (activate,
 /// close).

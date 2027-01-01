@@ -5,7 +5,7 @@ import 'package:tryton_flutter_client/core/xml/view_definition.dart';
 
 import '../model/fake_rpc.dart';
 
-/// `screen.button` (spec 8.6, SAO `Sao.Screen.button`) with a fake RPC.
+/// `screen.button` (SAO `Sao.Screen.button`) with a fake RPC.
 void main() {
   const arch = '<form>'
       '<field name="name"/><field name="state"/>'

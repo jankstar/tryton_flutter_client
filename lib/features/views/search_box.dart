@@ -17,7 +17,7 @@ import '../../shared/widgets/selection_input.dart';
 import '../../core/theme/tryton_sizes.dart';
 import 'form_label_style.dart' show toolbarInputFill;
 
-/// Search bar of a list (spec 8.4, SAO `ScreenContainer`): text with the
+/// Search bar of a list (SAO `ScreenContainer`): text with the
 /// DomainParser syntax and completions, filter dialog, bookmarks (star +
 /// saved searches of VIEW_SEARCH) and "Show inactive records" when the
 /// tree view has `active`. [onSearch] runs the search with the text.
@@ -329,7 +329,7 @@ List<String> filterSelectionLabels(Map<String, dynamic> field) {
   return [for (final l in labels) if (seen.add(l)) l];
 }
 
-/// Filter dialog (spec 8.4, Python `ScreenContainer.search_box`): one
+/// Filter dialog (Python `ScreenContainer.search_box`): one
 /// input per searchable field of the parser (boolean: choice, selection:
 /// list with multiple choice, date/number: from–to, else text); returns
 /// the search text `Label: value …` (several selection values `A;B`).
@@ -354,7 +354,7 @@ class _FilterDialogState extends State<FilterDialog> {
   /// Rebuilds the inputs after „Clear“ (new keys for the form fields).
   int _generation = 0;
 
-  /// Search text of a long check list per field (spec T2).
+  /// Search text of a long check list per field.
   final Map<String, String> _query = {};
 
   static const _range = {

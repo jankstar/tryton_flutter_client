@@ -5,8 +5,8 @@ import 'package:tryton_flutter_client/features/auth/user_preferences_provider.da
 
 import '../views/form_harness.dart';
 
-/// The user chip comes from `get_preferences(false)` of the current login
-/// (B10): another user after logout/login shows the new status bar.
+/// The user chip comes from `get_preferences(false)` of the current login:
+/// another user after logout/login shows the new status bar.
 void main() {
   test('status bar and avatar of the preferences, cleared at logout', () {
     final rpc = FakeFormRpc({})..baseUrl = 'http://127.0.0.1:8000';

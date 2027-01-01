@@ -5,7 +5,7 @@ import 'package:tryton_flutter_client/core/screen/screen.dart';
 
 import 'form_harness.dart';
 
-/// M10 (Python 8.2 `screen_readonly`): a screen read only by its
+/// Python 8.2 `screen_readonly`: a screen read only by its
 /// `readonly` attribute (action, many2one popup of a read-only field,
 /// search window) shows no `<button>`s – in the form (grid and footer) and
 /// in the list (button columns, `multiple` footer); missing rights do not

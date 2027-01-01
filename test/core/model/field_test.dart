@@ -4,7 +4,7 @@ import 'package:tryton_flutter_client/core/serialization/tryton_serializer.dart'
 
 import 'model_fixtures.dart';
 
-/// Field classes (spec 5.6) without server.
+/// Field classes without server.
 void main() {
   late TrytonModel model;
   late Record record;

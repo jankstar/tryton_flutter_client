@@ -6,7 +6,7 @@ import 'package:tryton_flutter_client/core/screen/screen.dart';
 
 import 'form_harness.dart';
 
-/// List and form as two views of one screen (spec 8, E1/E4).
+/// List and form as two views of one screen.
 void main() {
   const fields = {
     'name': {'type': 'char', 'string': 'Name'},
@@ -113,7 +113,7 @@ void main() {
     await pumpFrames(tester);
     expect(formName(tester), 'Default');
 
-    // Switching back asks first (new record = modified, spec 10.4); "No"
+    // Switching back asks first (new record = modified); "No"
     // removes the new record.
     await tester.tap(find.byTooltip('Switch view'));
     await pumpFrames(tester);
@@ -200,7 +200,7 @@ void main() {
     ]);
     expect(formName(tester), 'N1');
 
-    // A button answering "switch tree" switches to the list (spec 8.7).
+    // A button answering "switch tree" switches to the list.
     await tester.tap(find.text('Do it'));
     await pumpFrames(tester);
     expect(rpc.named('model.test.party.do_it').single.params, [

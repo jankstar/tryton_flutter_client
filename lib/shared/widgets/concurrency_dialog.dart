@@ -5,7 +5,7 @@ import '../../core/l10n/locale_provider.dart';
 import '../../features/model/concurrency.dart';
 import '../dialogs/tryton_dialogs.dart';
 
-/// "Concurrency Warning" (spec 2.6, 11.3): Cancel / Compare / Write
+/// "Concurrency Warning": Cancel / Compare / Write
 /// Anyway; Cancel is the default, closing counts as Cancel too.
 Future<ConcurrencyChoice> showConcurrencyDialog(BuildContext context) =>
     showConcurrency(context);
