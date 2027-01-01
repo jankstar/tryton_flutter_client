@@ -23,8 +23,16 @@ void main() {
   setUp(() => temp = Directory.systemTemp.createTempSync('tryton_config_'));
   tearDown(() => temp.deleteSync(recursive: true));
 
-  String fixture(String name) =>
-      File('test/fixtures/python_config/$name').readAsStringSync();
+  /// The text of a file in the encoding of the platform: on Windows the
+  /// app writes ANSI and CRLF like Python, and git may check out the
+  /// fixtures with CRLF.
+  String textOf(String path) => decodeConfigText(File(path).readAsBytesSync())
+      .replaceAll('\r\n', '\n');
+
+  String fixture(String name) => textOf('test/fixtures/python_config/$name');
+
+  /// The directory of a series as the app joins it.
+  String seriesPath(String root) => '$root${Platform.pathSeparator}8.2';
 
   TrytonConfig pythonFiles(String path) {
     Directory(path).createSync(recursive: true);
@@ -176,15 +184,15 @@ void main() {
       expect(config.setAll({'client.lang': 'fr', 'login.service.port': 9000}),
           isTrue);
       expect(
-          File('${temp.path}/tryton.conf').readAsStringSync(),
+          textOf('${temp.path}/tryton.conf'),
           fixture('tryton.conf')
               .replaceFirst('lang = de', 'lang = fr')
               .replaceFirst('service = \n', 'service = \nservice.port = 9000\n'));
       config.setFingerprint('[::1]:8000', '');
-      expect(File('${temp.path}/known_hosts').readAsStringSync(),
+      expect(textOf('${temp.path}/known_hosts'),
           '${fixture('known_hosts')}::1:8000 \n');
       config.setDeviceCookie('erika@erp.example.com:8000/mueller', 'new');
-      final cookies = File('${temp.path}/device_cookies').readAsStringSync();
+      final cookies = textOf('${temp.path}/device_cookies');
       expect(cookies, contains(r'j\u00f6rg@'));
       expect(jsonDecode(cookies), hasLength(2));
       if (!Platform.isWindows) {
@@ -246,6 +254,11 @@ void main() {
       expect(File('${temp.path}/profiles.cfg').readAsBytesSync(),
           latin1.encode('[Müller]\r\nhost = h\r\n'));
       expect(TrytonConfig(storage).readIni('profiles.cfg').sections, ['Müller']);
+      // a text taken over as it was read: CRLF is not doubled
+      storage.write('ca_certs', 'a\r\nb\n');
+      storage.write('ca_certs', '${storage.read('ca_certs')}c\n');
+      expect(File('${temp.path}/ca_certs').readAsStringSync(),
+          'a\r\nb\r\nc\r\n');
       // Python's known_hosts: os.linesep in text mode
       File('${temp.path}/known_hosts').writeAsStringSync('h:1 \r\r\n');
       expect(TrytonConfig(storage).knownHosts(), {'h:1': ''});
@@ -292,7 +305,8 @@ void main() {
       TrytonConfig open() => openConfig(
           root: '${temp.path}/real', fallbackRoot: fallback, series: '8.2')!;
       var config = open();
-      expect((config.storage as DirectoryConfigStorage).path, '$fallback/8.2');
+      expect((config.storage as DirectoryConfigStorage).path,
+          seriesPath(fallback));
       final store = ProfileStore(config: config);
       await store.load(); // demo
       await store.save([
@@ -306,7 +320,7 @@ void main() {
       pythonFiles('${temp.path}/real/8.2');
       config = open();
       expect((config.storage as DirectoryConfigStorage).path,
-          '${temp.path}/real/8.2');
+          seriesPath('${temp.path}/real'));
       expect((await ProfileStore(config: config).load()).map((p) => p.name),
           containsAll(['Müller GmbH', 'A']));
       expect(config.get('login.profile'), 'Müller GmbH', reason: 'Python wins');

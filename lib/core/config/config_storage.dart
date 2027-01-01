@@ -123,7 +123,8 @@ class DirectoryConfigStorage implements ConfigStorage {
 
   List<int> _encode(String text) {
     if (!windows) return utf8.encode(text);
-    final lines = text.replaceAll('\n', '\r\n');
+    // a text read from such a file already has CRLF
+    final lines = text.replaceAll(RegExp(r'\r*\n'), '\r\n');
     final ansi = lines.runes
         .every((r) => r < 0x80 || (r >= 0xA0 && r <= 0xFF));
     return ansi ? latin1.encode(lines) : utf8.encode(lines);
