@@ -545,7 +545,7 @@
   "urlCopied": "URL kopioitu.",
   "openTrytonUrl": "Avaa Tryton-URL",
   "urlOtherProfile": "URL kuuluu kohteeseen {target}. Kirjaudutaanko profiililla \"{profile}\"?",
-  "urlNoProfile": "URL kuuluu kohteeseen {target}; sille ei ole profiilia.",
+  "urlNoProfile": "URL kuuluu kohteeseen {target}; sille ei ole profiilia. Kirjaudutaanko ulos ja sisään sinne?",
   "chat": "Keskustelu",
   "chatInternal": "Tee tästä sisäinen viesti",
   "chatInternalTag": "sisäinen",

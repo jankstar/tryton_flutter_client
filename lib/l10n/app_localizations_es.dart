@@ -978,7 +978,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String urlNoProfile(Object target) {
-    return 'La URL pertenece a $target; no hay ningún perfil para ella.';
+    return 'La URL pertenece a $target; no hay ningún perfil para ella. ¿Cerrar la sesión e iniciarla allí?';
   }
 
   @override

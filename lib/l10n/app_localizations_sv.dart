@@ -975,7 +975,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String urlNoProfile(Object target) {
-    return 'URL:en hör till $target; det finns ingen profil för den.';
+    return 'URL:en hör till $target; det finns ingen profil för den. Logga ut och logga in där?';
   }
 
   @override

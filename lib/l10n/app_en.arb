@@ -1011,7 +1011,7 @@
       "profile": {}
     }
   },
-  "urlNoProfile": "The URL belongs to {target}; there is no profile for it.",
+  "urlNoProfile": "The URL belongs to {target}; there is no profile for it. Log out and log in there?",
   "@urlNoProfile": {
     "placeholders": {
       "target": {}

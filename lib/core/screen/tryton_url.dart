@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../rpc/server_address.dart';
 import '../serialization/tryton_serializer.dart';
 import 'screen.dart';
 
@@ -12,11 +13,11 @@ import 'screen.dart';
 /// like Python `json.dumps(separators=(',', ':'))`.
 String _dumps(Object? value) => jsonEncode(TrytonSerializer.encode(value));
 
-/// `host[:port]` of [baseUrl] (the port only when the URL names one).
-String urlHost(String baseUrl) {
-  final uri = Uri.parse(baseUrl);
-  return uri.hasPort ? '${uri.host}:${uri.port}' : uri.host;
-}
+/// `host:port` of [baseUrl] (IPv6 in brackets). Always with the port: a
+/// `tryton://` URL without one means 8000, never the default port of
+/// HTTPS or HTTP.
+String urlHost(String baseUrl) =>
+    ServerAddress.parse(baseUrl)?.hostPort ?? Uri.parse(baseUrl).host;
 
 /// The URL of [screen] (Python `Screen.get_url(name)`): `domain`,
 /// `context_domain`, `context` (the local context), `context_model`,
@@ -95,8 +96,12 @@ class TrytonUrl {
     this.params = const {},
   });
 
+  /// `host[:port]`, the server to log in to (Python `client.py`:
+  /// `login.host`).
+  String get server => port == null ? host : '$host:$port';
+
   /// `host[:port]/database` for messages.
-  String get target => '${port == null ? host : '$host:$port'}/$database';
+  String get target => '$server/$database';
 
   /// Parses [url] (Python `_open_url`); null when it is no tryton URL or
   /// malformed.
@@ -110,6 +115,11 @@ class TrytonUrl {
     final slash = location.indexOf('/');
     if (slash <= 0) return null;
     final hostPort = location.substring(0, slash);
+    // never a user or password (`trusted.example@other.example` would
+    // also hide the real server)
+    if (hostPort.contains('@') || ServerAddress.parse(hostPort) == null) {
+      return null;
+    }
     final parts = location.substring(slash + 1).split('/');
     if (parts.length < 2 || parts[0].isEmpty || parts[1].isEmpty) return null;
     String host = hostPort;

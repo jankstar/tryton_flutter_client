@@ -545,7 +545,7 @@
   "urlCopied": "Skopiowano URL.",
   "openTrytonUrl": "Otwórz URL Tryton",
   "urlOtherProfile": "URL należy do {target}. Zalogować się profilem \"{profile}\"?",
-  "urlNoProfile": "URL należy do {target}; brak profilu dla niego.",
+  "urlNoProfile": "URL należy do {target}; brak profilu dla niego. Wylogować się i zalogować tam?",
   "chat": "Czat",
   "chatInternal": "Oznacz jako wiadomość wewnętrzną",
   "chatInternalTag": "wewnętrzna",

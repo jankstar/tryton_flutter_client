@@ -975,7 +975,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String urlNoProfile(Object target) {
-    return 'The URL belongs to $target; there is no profile for it.';
+    return 'The URL belongs to $target; there is no profile for it. Log out and log in there?';
   }
 
   @override

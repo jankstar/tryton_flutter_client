@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config/tryton_config.dart';
 import '../../core/l10n/locale_provider.dart';
 import '../../core/screen/screen.dart';
 import '../../core/screen/tryton_url.dart';
@@ -43,14 +44,25 @@ final urlsAfterLoginProvider =
     StateNotifierProvider<TrytonUrlQueue, List<String>>(
         (ref) => TrytonUrlQueue());
 
-/// The URL belongs to the session open now: same database, same host and
-/// (when the URL names one) port.
-bool urlMatchesSession(TrytonUrl url, String baseUrl, String? database) {
-  final uri = Uri.parse(baseUrl);
-  return url.database == database &&
-      url.host == uri.host &&
-      (url.port == null || url.port == uri.port);
+/// [url] points to the server [address] (`host[:port]` with or without
+/// scheme) and [database]. Hosts compare without case. A URL without port
+/// means 8000 like in the Python client, or the default port of HTTPS or
+/// HTTP (URLs copied by former versions leave that one out).
+bool _pointsTo(TrytonUrl url, String address, String? database) {
+  final target = ServerAddress.parse(url.server);
+  final server = ServerAddress.parse(address);
+  return target != null &&
+      server != null &&
+      url.database == database &&
+      target.host.toLowerCase() == server.host.toLowerCase() &&
+      (url.port == null
+          ? const {defaultServerPort, 443, 80}.contains(server.port)
+          : url.port == server.port);
 }
+
+/// The URL belongs to the session open now: same server and database.
+bool urlMatchesSession(TrytonUrl url, String baseUrl, String? database) =>
+    _pointsTo(url, baseUrl, database);
 
 /// [text] can be opened in the session open now (true also for a malformed
 /// URL, which is ignored); false: the profile has to be switched.
@@ -61,27 +73,40 @@ bool opensInSession(WidgetRef ref, String text) {
       urlMatchesSession(url, session.rpcClient.baseUrl, session.database);
 }
 
-/// The profile serving [url] (host, port when given, database).
-ConnectionProfile? profileFor(TrytonUrl url, List<ConnectionProfile> profiles) {
-  for (final p in profiles) {
-    // also an address without scheme (`localhost:8000`)
-    final address = ServerAddress.parse(p.serverUrl);
-    if (address == null) continue;
-    if (p.database == url.database &&
-        address.host == url.host &&
-        (url.port == null || address.port == url.port)) {
-      return p;
-    }
+/// The profile serving [url] (server and database); of several the one of
+/// the user [login] (`login.login`), else the first. For a URL without
+/// port a server on 8000 comes before one on 443/80.
+ConnectionProfile? profileFor(TrytonUrl url, List<ConnectionProfile> profiles,
+    {String? login}) {
+  var matches = [
+    for (final p in profiles)
+      if (_pointsTo(url, p.serverUrl, p.database)) p
+  ];
+  if (url.port == null) {
+    final usual = [
+      for (final p in matches)
+        if (ServerAddress.parse(p.serverUrl)?.port == defaultServerPort) p
+    ];
+    if (usual.isNotEmpty) matches = usual;
   }
-  return null;
+  return matches.where((p) => p.login == login).firstOrNull ??
+      matches.firstOrNull;
+}
+
+/// The user of the last login (`login.login` in `tryton.conf`, shared with
+/// the Python client); null when there is none.
+String? configuredLogin() {
+  final login = TrytonConfig.instance.get('login.login') ?? '';
+  return login.isEmpty ? null : login;
 }
 
 /// Opens a `tryton://` URL (spec 12.7, Python `Main._open_url`): `model`
 /// as a tab (with an id the form first), `wizard`, `report`, `url`.
 /// Malformed URLs and parameters are ignored silently. A URL of another
-/// database or server proposes the matching profile: logout, the profile
-/// preselected, the URL opened once after the login; dropped when the user
-/// cancels or a tab stays open. (The Python client starts per URL and
+/// database or server proposes the matching profile, or without one the
+/// login there: logout, the login screen filled in for the URL, the URL
+/// opened once after the login; dropped when the user cancels or a tab
+/// stays open. (The Python client starts per URL and
 /// connects to its server, `client.py`; one app instance has to switch.)
 /// Returns whether the URL was a tryton URL.
 Future<bool> openTrytonUrl(BuildContext context, WidgetRef ref, String text,
@@ -91,21 +116,18 @@ Future<bool> openTrytonUrl(BuildContext context, WidgetRef ref, String text,
   final session = ref.read(sessionProvider);
   if (!urlMatchesSession(url, session.rpcClient.baseUrl, session.database)) {
     final store = profileStore ?? ProfileStore();
-    final profile = profileFor(url, await store.load());
+    final profile = profileFor(url, await store.load(), login: configuredLogin());
     if (!context.mounted) return true;
     final l = context.l10n;
-    if (profile == null) {
-      await showMessage(context, l.urlNoProfile(url.target));
-      return true;
-    }
-    if (!await showSur(context, l.urlOtherProfile(url.target, profile.name))) {
-      return true;
-    }
+    final question = profile == null
+        ? l.urlNoProfile(url.target)
+        : l.urlOtherProfile(url.target, profile.name);
+    if (!await showSur(context, question)) return true;
     if (!context.mounted) return true;
     final afterLogin = ref.read(urlsAfterLoginProvider.notifier);
     if (await signOut(context, ref)) {
       afterLogin.add(text.trim());
-      await store.setLast(profile.name);
+      if (profile != null) await store.setLast(profile.name);
     }
     return true;
   }

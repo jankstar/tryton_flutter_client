@@ -545,7 +545,7 @@
   "urlCopied": "URL скопирован.",
   "openTrytonUrl": "Открыть URL Tryton",
   "urlOtherProfile": "URL относится к {target}. Войти с профилем «{profile}»?",
-  "urlNoProfile": "URL относится к {target}; для него нет профиля.",
+  "urlNoProfile": "URL относится к {target}; для него нет профиля. Выйти и войти там?",
   "chat": "Чат",
   "chatInternal": "Сделать это внутренним сообщением",
   "chatInternalTag": "внутреннее",

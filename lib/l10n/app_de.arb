@@ -545,7 +545,7 @@
   "urlCopied": "URL kopiert.",
   "openTrytonUrl": "Tryton-URL öffnen",
   "urlOtherProfile": "Die URL gehört zu {target}. Mit Profil „{profile}“ anmelden?",
-  "urlNoProfile": "Die URL gehört zu {target}; dafür gibt es kein Profil.",
+  "urlNoProfile": "Die URL gehört zu {target}; dafür gibt es kein Profil. Abmelden und dort anmelden?",
   "chat": "Chat",
   "chatInternal": "Nur intern versenden",
   "chatInternalTag": "intern",

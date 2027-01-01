@@ -1863,7 +1863,7 @@ abstract class AppLocalizations {
   /// No description provided for @urlNoProfile.
   ///
   /// In en, this message translates to:
-  /// **'The URL belongs to {target}; there is no profile for it.'**
+  /// **'The URL belongs to {target}; there is no profile for it. Log out and log in there?'**
   String urlNoProfile(Object target);
 
   /// No description provided for @chat.

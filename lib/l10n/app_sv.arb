@@ -545,7 +545,7 @@
   "urlCopied": "URL kopierad.",
   "openTrytonUrl": "Öppna Tryton-URL",
   "urlOtherProfile": "URL:en hör till {target}. Logga in med profilen \"{profile}\"?",
-  "urlNoProfile": "URL:en hör till {target}; det finns ingen profil för den.",
+  "urlNoProfile": "URL:en hör till {target}; det finns ingen profil för den. Logga ut och logga in där?",
   "chat": "Chatt",
   "chatInternal": "Gör detta till ett internt meddelande",
   "chatInternalTag": "intern",

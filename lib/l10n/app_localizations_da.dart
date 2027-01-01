@@ -975,7 +975,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String urlNoProfile(Object target) {
-    return 'URL\'en hører til $target; der findes ingen profil til den.';
+    return 'URL\'en hører til $target; der findes ingen profil til den. Log ud og log ind der?';
   }
 
   @override

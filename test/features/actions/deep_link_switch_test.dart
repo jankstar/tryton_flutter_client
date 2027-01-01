@@ -36,7 +36,11 @@ class _Server extends FakeFormRpc {
 void main() {
   /// Logged in to profile A; B has a stored session too, if [sessionB].
   Future<ProviderContainer> start(WidgetTester tester,
-      {bool sessionB = true, bool loggedIn = true}) async {
+      {bool sessionB = true,
+      bool loggedIn = true,
+      String moreProfiles = '',
+      String? lastLogin,
+      String? startUrl}) async {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -45,8 +49,12 @@ void main() {
     TrytonConfig.instance.storage.write(
         'profiles.cfg',
         '[A]\nhost = a.example:8000\ndatabase = a\nusername = anna\n'
-            '[B]\nhost = b.example:8000\ndatabase = b\nusername = ben\n');
+            '[B]\nhost = b.example:8000\ndatabase = b\nusername = ben\n'
+            '$moreProfiles');
     await ProfileStore().setLast('A');
+    if (lastLogin != null) {
+      TrytonConfig.instance.setAll({'login.login': lastLogin});
+    }
     for (final (login, x) in [
       if (loggedIn) ('anna', 'a'),
       if (sessionB) ('ben', 'b'),
@@ -78,6 +86,9 @@ void main() {
     final container = ProviderContainer(
         overrides: [rpcClientProvider.overrideWithValue(rpc)]);
     addTearDown(container.dispose);
+    if (startUrl != null) {
+      container.read(incomingTrytonUrlsProvider.notifier).add(startUrl);
+    }
     final router = GoRouter(initialLocation: '/login', routes: [
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/app', builder: (_, _) => const AppShell()),
@@ -219,5 +230,134 @@ void main() {
     expect(question, findsNothing);
     expect(tabs(container), ['B']);
     expect(container.read(urlsAfterLoginProvider), isEmpty);
+  });
+
+  // ── The login form filled in for the URL ───────────────────────────────
+
+  /// Server, database, user and password in the login form.
+  List<String> form(WidgetTester tester) => [
+        for (final label in ['Server URL', 'Database', 'Username', 'Password'])
+          tester
+              .widget<EditableText>(find.descendant(
+                  of: find.ancestor(
+                      of: find.text(label), matching: find.byType(TextField)),
+                  matching: find.byType(EditableText)))
+              .controller
+              .text
+      ];
+
+  Future<void> signIn(WidgetTester tester) async {
+    await tester.enterText(
+        find.ancestor(
+            of: find.text('Password'), matching: find.byType(TextField)),
+        'secret');
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await pumpFrames(tester);
+  }
+
+  String? profilesFile() => TrytonConfig.instance.storage.read('profiles.cfg');
+
+  const unknown = 'tryton://c.example:8000/c/model/party.party;name=%22C%22';
+  const twoUsers =
+      '[B2]\nhost = B.example\ndatabase = b\nusername = bea\n';
+
+  testWidgets('start by a link, one profile: it is chosen', (tester) async {
+    await start(tester, loggedIn: false, sessionB: false, startUrl: _b);
+    expect(form(tester), ['b.example:8000', 'b', 'ben', '']);
+    expect(find.text('B'), findsOneWidget);
+  });
+
+  testWidgets('several profiles: the one of login.login, else the first',
+      (tester) async {
+    for (final (login, expected) in [
+      ('bea', ['B.example', 'b', 'bea', '']),
+      ('someone', ['b.example:8000', 'b', 'ben', '']),
+      ('', ['b.example:8000', 'b', 'ben', '']),
+    ]) {
+      await start(tester,
+          loggedIn: false,
+          sessionB: false,
+          moreProfiles: twoUsers,
+          lastLogin: login,
+          startUrl: _b);
+      expect(form(tester), expected, reason: 'login.login = $login');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('start by a link without a profile: server, database and the '
+      'last user; opened once after the login, no profile changed',
+      (tester) async {
+    final container = await start(tester,
+        loggedIn: false,
+        sessionB: false,
+        startUrl: '$unknown&password=%22x%22&session=%22y%22');
+    expect(form(tester), ['c.example:8000', 'c', 'anna', '']);
+    final profiles = profilesFile();
+    await signIn(tester);
+    expect(find.byType(AppShell), findsOneWidget);
+    expect(container.read(sessionProvider).database, 'c');
+    expect(Uri.parse(container.read(rpcClientProvider).baseUrl).host,
+        'c.example');
+    expect(tabs(container), ['C']);
+    expect(container.read(urlsAfterLoginProvider), isEmpty);
+    expect(profilesFile(), profiles);
+    expect(await ProfileStore().last(), 'A');
+  });
+
+  testWidgets('without login.login the user stays empty', (tester) async {
+    await start(tester,
+        loggedIn: false, sessionB: false, lastLogin: '', startUrl: unknown);
+    expect(form(tester), ['c.example:8000', 'c', '', '']);
+  });
+
+  testWidgets('logged in, no profile for the link: a question; cancelled '
+      'nothing happens, confirmed the filled-in form', (tester) async {
+    final container = await start(tester);
+    arrive(container, unknown);
+    await pumpFrames(tester);
+    expect(find.textContaining('c.example:8000/c'), findsOneWidget);
+    await answer(tester, 'dialog-cancel');
+    expect(container.read(sessionProvider).login, 'anna');
+    expect(container.read(urlsAfterLoginProvider), isEmpty);
+
+    arrive(container, unknown);
+    await pumpFrames(tester);
+    await answer(tester, 'dialog-ok');
+    expect(form(tester), ['c.example:8000', 'c', 'anna', '']);
+    await signIn(tester);
+    expect(tabs(container), ['C']);
+  });
+
+  testWidgets('a link without a profile stops the session check of the '
+      'selected profile; a profile chosen then is used normally',
+      (tester) async {
+    final container = await start(tester, loggedIn: false);
+    arrive(container, unknown);
+    await pumpFrames(tester);
+    expect(form(tester), ['c.example:8000', 'c', 'anna', '']);
+    await tester.tap(find.text('Profile'));
+    await pumpFrames(tester);
+    await tester.tap(find.text('B').last);
+    await pumpFrames(tester);
+    expect(container.read(sessionProvider).login, 'ben');
+  });
+
+  testWidgets('no database or a malformed URL: the last profile as usual',
+      (tester) async {
+    for (final url in [
+      'tryton://c.example:8000',
+      'tryton://c.example:8000/',
+      'tryton://c.example:8000//model/party.party',
+      'tryton://c.example:abc/c/model/party.party',
+      'tryton://eve:pw@c.example:8000/c/model/party.party',
+    ]) {
+      final container = await start(tester,
+          loggedIn: false, sessionB: false, startUrl: url);
+      expect(form(tester), ['a.example:8000', 'a', 'anna', ''], reason: url);
+      expect(container.read(urlsAfterLoginProvider), isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

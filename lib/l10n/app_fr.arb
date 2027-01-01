@@ -545,7 +545,7 @@
   "urlCopied": "URL copiée.",
   "openTrytonUrl": "Ouvrir une URL Tryton",
   "urlOtherProfile": "L'URL appartient à {target}. Se connecter avec le profil « {profile} » ?",
-  "urlNoProfile": "L'URL appartient à {target} ; aucun profil n'existe pour elle.",
+  "urlNoProfile": "L'URL appartient à {target} ; aucun profil n'existe pour elle. Se déconnecter et se connecter à ce serveur ?",
   "chat": "Chat",
   "chatInternal": "En faire un message interne",
   "chatInternalTag": "interne",

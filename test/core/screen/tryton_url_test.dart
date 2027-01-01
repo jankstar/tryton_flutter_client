@@ -99,7 +99,7 @@ void main() {
     screen.currentRecord = screen.group.first;
     await screen.switchView(viewType: 'form');
     final url = screenUrl(screen, baseUrl: 'https://erp.example.com', database: 'db');
-    expect(url, 'tryton://erp.example.com/db/model/party.party/7;views=%5B12%2C11%5D');
+    expect(url, 'tryton://erp.example.com:443/db/model/party.party/7;views=%5B12%2C11%5D');
     final attributes = TrytonUrl.parse(url)!.modelAttributes()!;
     expect(attributes.resId, 7);
     expect(attributes.mode, ['form', 'tree']);
@@ -138,5 +138,53 @@ void main() {
     expect(
         profileFor(TrytonUrl.parse('tryton://elsewhere/prod/model/x')!, profiles),
         isNull);
+  });
+
+  test('profile of a URL: host without case, ports, the user of the last '
+      'login', () {
+    ConnectionProfile p(String name, String server, [String login = '']) =>
+        ConnectionProfile(
+            name: name, serverUrl: server, database: 'db', login: login);
+    String? find(String server, List<ConnectionProfile> profiles,
+            [String? login]) =>
+        profileFor(TrytonUrl.parse('tryton://$server/db/model/x')!, profiles,
+                login: login)
+            ?.name;
+    expect(find('ERP.example', [p('A', 'erp.example:8000')]), 'A');
+    expect(find('erp.example:8000', [p('A', 'Erp.Example')]), 'A',
+        reason: 'without port: 8000');
+    expect(find('[::1]:8000', [p('A', '[::1]')]), 'A');
+    expect(find('erp.example', [p('A', 'erp.example:9000')]), isNull);
+    final both = [p('S', 'https://erp.example'), p('A', 'erp.example')];
+    expect(find('erp.example', both), 'A', reason: '8000 first');
+    expect(find('erp.example', [both.first]), 'S',
+        reason: 'links copied by former versions leave out 443');
+    final users = [p('1', 'e:8000', 'anna'), p('2', 'e:8000', 'ben')];
+    expect(find('e:8000', users, 'ben'), '2');
+    expect(find('e:8000', users, 'other'), '1');
+    expect(find('e:8000', users), '1');
+  });
+
+  test('copied URLs always name the port', () {
+    for (final (baseUrl, server) in [
+      ('https://erp.example.com', 'erp.example.com:443'),
+      ('https://erp.example.com:443/', 'erp.example.com:443'),
+      ('http://erp.example.com/', 'erp.example.com:80'),
+      ('http://localhost:8000/', 'localhost:8000'),
+      ('https://erp.example.com:8443', 'erp.example.com:8443'),
+      ('http://[::1]:8000/', '[::1]:8000'),
+    ]) {
+      expect(urlHost(baseUrl), server);
+      // and the URL leads back to the same server
+      final url = TrytonUrl.parse('tryton://$server/db/model/x')!;
+      expect(url.server, server);
+      expect(urlMatchesSession(url, baseUrl, 'db'), isTrue);
+    }
+  });
+
+  test('a user or password in the URL: malformed', () {
+    for (final server in ['ben@e:8000', 'ben:pw@e:8000', 'good.example@e']) {
+      expect(TrytonUrl.parse('tryton://$server/db/model/x'), isNull);
+    }
   });
 }

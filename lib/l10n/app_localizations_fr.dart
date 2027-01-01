@@ -981,7 +981,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String urlNoProfile(Object target) {
-    return 'L\'URL appartient à $target ; aucun profil n\'existe pour elle.';
+    return 'L\'URL appartient à $target ; aucun profil n\'existe pour elle. Se déconnecter et se connecter à ce serveur ?';
   }
 
   @override

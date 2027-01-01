@@ -545,7 +545,7 @@
   "urlCopied": "URL copiada.",
   "openTrytonUrl": "Abrir URL do Tryton",
   "urlOtherProfile": "A URL pertence a {target}. Entrar com o perfil \"{profile}\"?",
-  "urlNoProfile": "A URL pertence a {target}; não há perfil para ela.",
+  "urlNoProfile": "A URL pertence a {target}; não há perfil para ela. Terminar a sessão e entrar lá?",
   "chat": "Bater Papo",
   "chatInternal": "Faça disso uma mensagem interna",
   "chatInternalTag": "interna",

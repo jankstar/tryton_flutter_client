@@ -48,6 +48,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   List<ConnectionProfile> _profiles = const [];
   String? _profileName;
 
+  /// The form was filled in for a tryton:// link without a profile: the
+  /// login changes no saved profile.
+  bool _fromUrl = false;
+
+  /// The profiles are read: links can look for theirs.
+  bool _profilesLoaded = false;
+
   @override
   void initState() {
     super.initState();
@@ -64,8 +71,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!mounted) return;
     _keepUrlsForLogin();
     setState(() => _profiles = profiles);
-    final profile =
-        _profileForPendingUrl() ?? ProfileStore.preselected(profiles, last);
+    _profilesLoaded = true;
+    if (_applyPendingUrl()) return;
+    final profile = ProfileStore.preselected(profiles, last);
     if (profile != null) _apply(profile);
   }
 
@@ -75,30 +83,61 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     TrytonConfig.instance.setAll({'client.lang': locale.languageCode});
   }
 
-  /// tryton:// links that arrived without a session wait for the login.
+  /// tryton:// links that arrived without a session wait for the login
+  /// (malformed ones are ignored).
   void _keepUrlsForLogin() {
     // logged in (this screen is still leaving): the AppShell opens them
     if (ref.read(authProvider).status == AuthStatus.authenticated) return;
     final urls = ref.read(incomingTrytonUrlsProvider.notifier).takeAll();
     final waiting = ref.read(urlsAfterLoginProvider.notifier);
-    urls.forEach(waiting.add);
+    for (final url in urls) {
+      if (TrytonUrl.parse(url) != null) waiting.add(url);
+    }
   }
 
-  /// The profile of the latest tryton:// link waiting for the login (E7).
-  ConnectionProfile? _profileForPendingUrl() {
+  /// Fills in the form for the latest tryton:// link waiting for the
+  /// login (E7, Python `client.py`): its profile, else no profile but the
+  /// server and database of the URL and the user of the last login. Only
+  /// these are taken from the URL. False without a link.
+  bool _applyPendingUrl() {
     final pending = ref.read(urlsAfterLoginProvider).lastOrNull;
     final url = pending == null ? null : TrytonUrl.parse(pending);
-    return url == null ? null : profileFor(url, _profiles);
+    if (url == null) return false;
+    final login = configuredLogin();
+    final profile = profileFor(url, _profiles, login: login);
+    if (profile != null) {
+      _apply(profile);
+    } else {
+      setState(() {
+        _profileName = null;
+        _fromUrl = true;
+      });
+      _fill(url.server, url.database, login ?? '');
+    }
+    return true;
   }
 
   /// [profile]'s server, database and user in the form.
   void _apply(ConnectionProfile profile) {
-    setState(() => _profileName = profile.name);
-    _serverCtrl.text = profile.serverUrl;
-    _dbCtrl.text = profile.database;
-    _userCtrl.text = profile.login;
+    setState(() {
+      _profileName = profile.name;
+      _fromUrl = false;
+    });
+    _fill(profile.serverUrl, profile.database, profile.login);
+  }
+
+  void _fill(String server, String database, String login) {
+    // a database list belongs to its server: its dropdown would show a
+    // database of the former one
+    if (ServerAddress.parse(server)?.hostPort !=
+        ServerAddress.parse(_serverCtrl.text)?.hostPort) {
+      ref.read(authProvider.notifier).forgetDatabases();
+    }
+    _serverCtrl.text = server;
+    _dbCtrl.text = database;
+    _userCtrl.text = login;
     _passCtrl.text = '';
-    _loadServices(profile.serverUrl);
+    _loadServices(server);
   }
 
   /// The login services of the server [serverInput] (spec T9, Python
@@ -133,6 +172,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// service the user is the one of the redirect and the profile
   /// remembers the service (Python `login.login`, `login.service`).
   Future<void> _saveValues() async {
+    if (_fromUrl) return;
     final current = _profile ??
         ConnectionProfile(
             name: ProfileStore.uniqueName(_profiles, ProfileStore.defaultName));
@@ -191,17 +231,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
 
-    // a tryton:// link arriving at the login screen: its profile
+    // a tryton:// link arriving at the login screen: its server
     ref.listen<List<String>>(incomingTrytonUrlsProvider, (_, urls) {
       if (urls.isNotEmpty) _keepUrlsForLogin();
     });
     ref.listen<List<String>>(urlsAfterLoginProvider, (previous, urls) {
-      if (urls.length <= (previous?.length ?? 0)) return;
-      final profile = _profileForPendingUrl();
-      if (profile != null && profile.name != _profileName) {
-        _apply(profile);
-        _restore(profile);
-      }
+      if (!_profilesLoaded || urls.length <= (previous?.length ?? 0)) return;
+      if (_applyPendingUrl()) _restore(_profile);
     });
 
     ref.listen(authProvider, (_, next) {

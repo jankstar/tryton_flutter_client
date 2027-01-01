@@ -978,7 +978,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String urlNoProfile(Object target) {
-    return 'De URL hoort bij $target; daar is geen profiel voor.';
+    return 'De URL hoort bij $target; daar is geen profiel voor. Afmelden en daar aanmelden?';
   }
 
   @override

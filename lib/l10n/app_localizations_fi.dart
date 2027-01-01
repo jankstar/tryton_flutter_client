@@ -976,7 +976,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String urlNoProfile(Object target) {
-    return 'URL kuuluu kohteeseen $target; sille ei ole profiilia.';
+    return 'URL kuuluu kohteeseen $target; sille ei ole profiilia. Kirjaudutaanko ulos ja sisään sinne?';
   }
 
   @override

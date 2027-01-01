@@ -980,7 +980,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String urlNoProfile(Object target) {
-    return 'URL należy do $target; brak profilu dla niego.';
+    return 'URL należy do $target; brak profilu dla niego. Wylogować się i zalogować tam?';
   }
 
   @override

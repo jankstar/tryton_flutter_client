@@ -980,7 +980,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String urlNoProfile(Object target) {
-    return 'URL относится к $target; для него нет профиля.';
+    return 'URL относится к $target; для него нет профиля. Выйти и войти там?';
   }
 
   @override

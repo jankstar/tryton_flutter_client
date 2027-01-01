@@ -115,6 +115,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// server may answer now.
   void forgetServices() => _servicesCache.clear();
 
+  /// Forgets the database list of the former server (the login screen was
+  /// filled in for another one).
+  void forgetDatabases() {
+    if (state.databases.isNotEmpty) {
+      state = state.copyWith(databases: const []);
+    }
+  }
+
   /// The address of the latest [loadServices] (older answers are dropped).
   String? _servicesInput;
 

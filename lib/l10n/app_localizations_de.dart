@@ -979,7 +979,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String urlNoProfile(Object target) {
-    return 'Die URL gehört zu $target; dafür gibt es kein Profil.';
+    return 'Die URL gehört zu $target; dafür gibt es kein Profil. Abmelden und dort anmelden?';
   }
 
   @override
