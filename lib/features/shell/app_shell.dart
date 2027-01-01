@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n/locale_provider.dart';
 import '../tabs/menu_sidebar.dart';
 import '../tabs/user_chip.dart';
+import '../auth/auth_provider.dart';
 import '../auth/preferences_dialog.dart';
 import '../views/record_menu.dart';
 import '../../core/screen/screen.dart';
@@ -62,6 +63,11 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// The menu is shown: beside the tabs (wide) or instead of them (narrow).
   bool get _menuShown => _narrow ? (_narrowMenu || _onlyMenu) : _sidebarOpen;
 
+  /// Logged out: this shell only fades out. With a stored session of the
+  /// next profile the new shell is there before that ends; tabs and links
+  /// belong to it (a tab in both would be a duplicate GlobalKey).
+  bool _loggedOut = false;
+
   @override
   void initState() {
     super.initState();
@@ -71,11 +77,42 @@ class _AppShellState extends ConsumerState<AppShell> {
       if (mounted) shellContext.value = context;
       // a newer version of the client (T8): after the login, not blocking
       if (mounted) ref.read(updateProvider.notifier).checkIfDue();
-      final url = ref.read(pendingTrytonUrlProvider);
-      if (url == null || !mounted) return;
-      ref.read(pendingTrytonUrlProvider.notifier).state = null;
-      openTrytonUrl(context, ref, url);
+      if (mounted) {
+        _openUrls(ref.read(urlsAfterLoginProvider.notifier).takeAll());
+      }
     });
+  }
+
+  /// tryton:// URLs to open and whether [_openUrls] is running.
+  final List<String> _urls = [];
+  bool _openingUrls = false;
+
+  /// Opens [urls] and the incoming links (E7): those of this session at
+  /// once, then one after another those of other profiles (a question
+  /// each); once the profile is switched the rest waits for the login.
+  Future<void> _openUrls([List<String> urls = const []]) async {
+    _urls.addAll(urls);
+    if (_openingUrls) return;
+    _openingUrls = true;
+    try {
+      while (mounted &&
+          !_loggedOut &&
+          ref.read(authProvider).status == AuthStatus.authenticated) {
+        _urls.addAll(ref.read(incomingTrytonUrlsProvider.notifier).takeAll());
+        if (_urls.isEmpty || !mounted) return;
+        final index = _urls.indexWhere((url) => opensInSession(ref, url));
+        final opened = openTrytonUrl(
+            context, ref, _urls.removeAt(index < 0 ? 0 : index));
+        // a wizard or report does not hold up the next link
+        if (index < 0) await opened;
+      }
+      if (mounted) {
+        _urls.forEach(ref.read(urlsAfterLoginProvider.notifier).add);
+        _urls.clear();
+      }
+    } finally {
+      _openingUrls = false;
+    }
   }
 
   @override
@@ -86,7 +123,14 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final tabsState = ref.watch(tabsProvider);
+    ref.listen<AuthState>(authProvider, (previous, next) {
+      if (previous?.status == AuthStatus.authenticated &&
+          next.status != AuthStatus.authenticated) {
+        setState(() => _loggedOut = true);
+      }
+    });
+    final tabsState =
+        _loggedOut ? const TabsState() : ref.watch(tabsProvider);
     final cs = Theme.of(context).colorScheme;
     // narrow window: a tab opened or activated from the menu, the
     // favorites or the global search is shown at once (like on a phone)
@@ -99,10 +143,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       }
     });
     // a tryton:// link of the operating system while logged in (E7)
-    ref.listen<String?>(pendingTrytonUrlProvider, (_, url) {
-      if (url == null) return;
-      ref.read(pendingTrytonUrlProvider.notifier).state = null;
-      openTrytonUrl(context, ref, url);
+    ref.listen<List<String>>(incomingTrytonUrlsProvider, (_, urls) {
+      if (urls.isNotEmpty) _openUrls();
     });
     // the menu at most so wide that the tabs keep 360 px
     final maxMenu = (MediaQuery.sizeOf(context).width - 360)

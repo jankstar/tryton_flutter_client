@@ -56,15 +56,15 @@ class TrytonFlutterClientApp extends ConsumerStatefulWidget {
 class _TrytonFlutterClientAppState extends ConsumerState<TrytonFlutterClientApp> {
   StreamSubscription<Completer<void>>? _reAuthSub;
 
-  /// tryton:// links of the operating system (E7): kept as pending URL,
-  /// opened by the AppShell (after the login when needed).
+  /// tryton:// links of the operating system (E7): opened by the AppShell,
+  /// or kept by the login screen until the login.
   final _deepLinks = DeepLinks();
 
   @override
   void initState() {
     super.initState();
     _deepLinks.start(
-        (url) => ref.read(pendingTrytonUrlProvider.notifier).state = url);
+        (url) => ref.read(incomingTrytonUrlsProvider.notifier).add(url));
     // HTTP 401 (session expired, or `fresh_session` methods like
     // set_preferences after the session timeout): ask for the password
     // on the router's navigator; without one the request fails at once

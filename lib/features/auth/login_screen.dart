@@ -62,6 +62,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final profiles = await _profileStore.load();
     final last = await _profileStore.last();
     if (!mounted) return;
+    _keepUrlsForLogin();
     setState(() => _profiles = profiles);
     final profile =
         _profileForPendingUrl() ?? ProfileStore.preselected(profiles, last);
@@ -74,9 +75,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     TrytonConfig.instance.setAll({'client.lang': locale.languageCode});
   }
 
-  /// The profile of a tryton:// link waiting for the login (E7).
+  /// tryton:// links that arrived without a session wait for the login.
+  void _keepUrlsForLogin() {
+    // logged in (this screen is still leaving): the AppShell opens them
+    if (ref.read(authProvider).status == AuthStatus.authenticated) return;
+    final urls = ref.read(incomingTrytonUrlsProvider.notifier).takeAll();
+    final waiting = ref.read(urlsAfterLoginProvider.notifier);
+    urls.forEach(waiting.add);
+  }
+
+  /// The profile of the latest tryton:// link waiting for the login (E7).
   ConnectionProfile? _profileForPendingUrl() {
-    final pending = ref.read(pendingTrytonUrlProvider);
+    final pending = ref.read(urlsAfterLoginProvider).lastOrNull;
     final url = pending == null ? null : TrytonUrl.parse(pending);
     return url == null ? null : profileFor(url, _profiles);
   }
@@ -110,7 +120,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return profile != null && isDemoProfile(profile);
   }
 
-  /// The session of [profile] (`login@host:port/db`, A8) is resumed.
+  /// The session of exactly [profile] (`login@host:port/db`, A8) is
+  /// resumed; an incomplete profile has none.
   Future<void> _restore(ConnectionProfile? profile) =>
       ref.read(authProvider.notifier).tryRestore(profile?.sessionKeyOrNull);
 
@@ -158,6 +169,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         result.profiles.where((p) => p.name == result.selected).firstOrNull;
     if (selected != null) {
       _apply(selected);
+      // a session check still running belongs to the former profile
+      if (ref.read(authProvider).status == AuthStatus.loading) {
+        _restore(selected);
+      }
       await _profileStore.setLast(selected.name);
     }
   }
@@ -177,9 +192,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final auth = ref.watch(authProvider);
 
     // a tryton:// link arriving at the login screen: its profile
-    ref.listen<String?>(pendingTrytonUrlProvider, (_, url) {
+    ref.listen<List<String>>(incomingTrytonUrlsProvider, (_, urls) {
+      if (urls.isNotEmpty) _keepUrlsForLogin();
+    });
+    ref.listen<List<String>>(urlsAfterLoginProvider, (previous, urls) {
+      if (urls.length <= (previous?.length ?? 0)) return;
       final profile = _profileForPendingUrl();
-      if (url != null && profile != null && profile.name != _profileName) {
+      if (profile != null && profile.name != _profileName) {
         _apply(profile);
         _restore(profile);
       }

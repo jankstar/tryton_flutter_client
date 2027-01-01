@@ -153,7 +153,8 @@ class TrytonSession {
     } catch (_) {
       // Spec 2.5.6: errors are ignored.
     } finally {
-      await _store.delete(_currentKey);
+      final key = _currentKey;
+      if (key != null) await _store.delete(key);
       _clear();
     }
   }
@@ -230,17 +231,22 @@ class TrytonSession {
     }
   }
 
-  /// Resumes the stored session (spec 2.5, task A8): sets the token and
+  /// Resumes the stored session of exactly [key] (`login@host:port/db`,
+  /// spec 2.5, task A8); null (an incomplete profile) or no such session:
+  /// logged out. Sets the token and
   /// checks it with `get_preferences(true)`. The device cookie can NOT be
   /// used for this – it does not replace the password (verified).
   ///
   /// Returns true when the session is valid. An expired/invalid token
   /// (HTTP 401/403) is deleted; on other errors (server unreachable) it is
   /// kept for the next start.
-  Future<bool> restore([String? key]) async {
+  Future<bool> restore(String? key) async {
     await _removeLegacySession();
-    final stored = await _store.read(key);
-    if (stored == null) return false;
+    final stored = key == null ? null : await _store.read(key);
+    if (stored == null) {
+      _clear();
+      return false;
+    }
 
     rpcClient.baseUrl = stored.baseUrl;
     rpcClient.auth = SessionAuth(stored.login, stored.userId, stored.token);
@@ -270,9 +276,6 @@ class TrytonSession {
       return false;
     }
   }
-
-  /// The login form pre-fill (server, database, user) of the stored session.
-  Future<StoredSession?> storedSession([String? key]) => _store.read(key);
 
   Future<void> _removeLegacySession() async {
     try {

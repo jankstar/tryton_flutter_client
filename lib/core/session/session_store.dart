@@ -78,22 +78,24 @@ String sessionKey(String login, String baseUrl, String database) {
 /// secure storage – a token grants full access as the user until it
 /// expires (`[session] max_age`).
 abstract class SessionStore {
-  /// The session of [key]; without key the one written last.
-  Future<StoredSession?> read([String? key]);
+  /// The session of exactly this [key] – never another one: that would
+  /// sign in as another user or on another server (T11 R1).
+  Future<StoredSession?> read(String key);
   Future<void> write(StoredSession session);
 
-  /// Removes the session of [key] (without key: the one written last).
-  Future<void> delete([String? key]);
+  /// Removes the session of [key].
+  Future<void> delete(String key);
 }
 
 /// [SessionStore] in the OS keychain/keystore via flutter_secure_storage:
-/// `tryton_session_v2/<key>` per session and `tryton_session_last` (the
-/// key written last). The single session of `tryton_session_v1` is moved
-/// to its key on the first read.
+/// `tryton_session_v2/<key>` per session. The single session of
+/// `tryton_session_v1` is moved to its key on the first read.
 class SecureSessionStore implements SessionStore {
   static const _legacyKey = 'tryton_session_v1';
   static const _prefix = 'tryton_session_v2/';
-  static const _lastKey = 'tryton_session_last';
+
+  /// Former entry (the key written last), only removed.
+  static const _formerLastKey = 'tryton_session_last';
 
   /// Keychain service (`kSecAttrService`) of this series' app: the macOS
   /// legacy keychain is shared by all apps of the user, so the 8.0 and
@@ -130,14 +132,28 @@ class SecureSessionStore implements SessionStore {
     final legacy = _decode(await _storage.read(key: _legacyKey));
     if (legacy != null) await write(legacy);
     await _storage.delete(key: _legacyKey);
+    await _storage.delete(key: _formerLastKey);
+  }
+
+  /// The user of the session a former version wrote last; only to fill the
+  /// profile made of its settings (`migratePreferences`, before the first
+  /// [read]), never to resume a session.
+  Future<String?> formerLogin() async {
+    try {
+      final legacy = _decode(await _storage.read(key: _legacyKey));
+      if (legacy != null) return legacy.login;
+      final key = await _storage.read(key: _formerLastKey);
+      if (key == null) return null;
+      return _decode(await _storage.read(key: '$_prefix$key'))?.login;
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
-  Future<StoredSession?> read([String? key]) async {
+  Future<StoredSession?> read(String key) async {
     try {
       await _migrate();
-      key ??= await _storage.read(key: _lastKey);
-      if (key == null) return null;
       return _decode(await _storage.read(key: '$_prefix$key'));
     } catch (_) {
       return null;
@@ -145,17 +161,12 @@ class SecureSessionStore implements SessionStore {
   }
 
   @override
-  Future<void> write(StoredSession session) async {
-    await _storage.write(
-        key: '$_prefix${session.key}', value: jsonEncode(session.toJson()));
-    await _storage.write(key: _lastKey, value: session.key);
-  }
+  Future<void> write(StoredSession session) => _storage.write(
+      key: '$_prefix${session.key}', value: jsonEncode(session.toJson()));
 
   @override
-  Future<void> delete([String? key]) async {
+  Future<void> delete(String key) async {
     try {
-      key ??= await _storage.read(key: _lastKey);
-      if (key == null) return;
       await _storage.delete(key: '$_prefix$key');
     } catch (_) {}
   }

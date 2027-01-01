@@ -12,7 +12,7 @@ import 'package:tryton_flutter_client/core/rpc/server_address.dart';
 import 'package:tryton_flutter_client/core/session/profiles.dart' show demoLogin;
 import 'package:tryton_flutter_client/core/session/session.dart';
 import 'package:tryton_flutter_client/features/actions/url_opener.dart'
-    show pendingTrytonUrlProvider;
+    show incomingTrytonUrlsProvider;
 import 'package:tryton_flutter_client/features/auth/auth_provider.dart';
 import 'package:tryton_flutter_client/features/auth/login_errors.dart';
 import 'package:tryton_flutter_client/l10n/app_localizations.dart';
@@ -187,8 +187,9 @@ void main() {
         overrides: [rpcClientProvider.overrideWithValue(server)]);
     addTearDown(container.dispose);
     // the link of the OS before the login (cold start)
-    container.read(pendingTrytonUrlProvider.notifier).state =
-        'tryton://old.example:8000/tryton/model/party.party/1';
+    container
+        .read(incomingTrytonUrlsProvider.notifier)
+        .add('tryton://old.example:8000/tryton/model/party.party/1');
     await tester.pumpWidget(UncontrolledProviderScope(
         container: container, child: const TrytonFlutterClientApp()));
     await tester.pumpAndSettle();

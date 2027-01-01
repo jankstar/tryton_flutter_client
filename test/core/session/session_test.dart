@@ -239,7 +239,7 @@ void main() {
     test('valid token → logged in without password', () async {
       store.value = stored;
       final (session, adapter) = make(server);
-      expect(await session.restore(), isTrue);
+      expect(await session.restore(stored.key), isTrue);
       expect(session.isLoggedIn, isTrue);
       expect(session.database, 'tryton');
       expect(session.context['language'], 'de');
@@ -253,7 +253,7 @@ void main() {
     test('expired token (401) → deleted, no re-login dialog', () async {
       store.value = stored;
       final (session, _) = make((_) => (401, '<html>Unauthorized</html>'));
-      expect(await session.restore(), isFalse);
+      expect(await session.restore(stored.key), isFalse);
       expect(store.value, isNull);
       expect(session.isLoggedIn, isFalse);
       expect(session.rpcClient.auth, isNull);
@@ -263,21 +263,21 @@ void main() {
     test('server error (500) → not logged in, token kept', () async {
       store.value = stored;
       final (session, _) = make((_) => (500, '<html>error</html>'));
-      expect(await session.restore(), isFalse);
+      expect(await session.restore(stored.key), isFalse);
       expect(store.value, isNotNull);
       expect(session.isLoggedIn, isFalse);
     });
 
     test('nothing stored → false without request', () async {
       final (session, adapter) = make(server);
-      expect(await session.restore(), isFalse);
+      expect(await session.restore(stored.key), isFalse);
       expect(adapter.requests, isEmpty);
     });
 
     test('legacy shared_preferences session entry is removed', () async {
       SharedPreferences.setMockInitialValues({'tryton_session': '{}'});
       final (session, _) = make(server);
-      await session.restore();
+      await session.restore(stored.key);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.containsKey('tryton_session'), isFalse);
     });

@@ -217,7 +217,7 @@ void main() {
         userId: 1,
         token: 'tok-$login-$db');
 
-    test('one session per login@host:port/db; without key the last one',
+    test('one session per login@host:port/db',
         () async {
       FlutterSecureStorage.setMockInitialValues({});
       final store = SecureSessionStore();
@@ -225,7 +225,8 @@ void main() {
       await store.write(session('jan', 'b'));
       expect((await store.read('admin@srv:8000/a'))?.token, 'tok-admin-a');
       expect((await store.read('jan@srv:8000/b'))?.token, 'tok-jan-b');
-      expect((await store.read())?.token, 'tok-jan-b', reason: 'last');
+      expect(await store.read('admin@srv:8000/b'), isNull,
+          reason: 'never the session of another user');
       await store.delete('admin@srv:8000/a');
       expect(await store.read('admin@srv:8000/a'), isNull);
       expect(await store.read('jan@srv:8000/b'), isNotNull,
@@ -238,9 +239,9 @@ void main() {
         'tryton_session_v1': jsonEncode(session('admin', 'tryton').toJson()),
       });
       final store = SecureSessionStore();
+      expect(await store.formerLogin(), 'admin');
       expect((await store.read('admin@srv:8000/tryton'))?.token,
           'tok-admin-tryton');
-      expect((await store.read())?.login, 'admin');
     });
   });
 }

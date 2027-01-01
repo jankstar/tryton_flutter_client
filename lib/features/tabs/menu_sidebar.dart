@@ -10,9 +10,11 @@ import '../../core/icons/tryton_icon.dart';
 import '../../core/l10n/locale_provider.dart';
 import '../../core/model/model.dart' hide TextField;
 import '../../core/pyson/pyson_evaluator.dart';
+import '../../core/rpc/rpc_exceptions.dart';
 import '../../core/screen/screen.dart';
 import '../actions/action_service.dart';
 import '../auth/auth_provider.dart';
+import '../auth/login_errors.dart';
 import '../auth/user_preferences_provider.dart';
 import '../model/model_rpc.dart';
 import '../model/model_service.dart';
@@ -156,7 +158,12 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
   /// Expanded menu entries (tree state, kept in shared preferences).
   Set<int> _expanded = {};
   String? _stateKey;
-  final Set<Record> _loading = {};
+
+  /// The menu shown, the entries asked for (with [Record.cancelCount]) and
+  /// the error of a failed read. A new menu starts anew.
+  TrytonScreen? _screen;
+  final Map<Record, int> _requested = {};
+  Object? _loadError;
   bool _favoritesOpen = true;
 
   String _key() {
@@ -192,19 +199,58 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
   }
 
   /// Row values with the neighbours in one read; icons into the cache.
-  void _ensureLoaded(Record record) {
-    if (record.isLoaded('name') || _loading.contains(record)) return;
-    _loading.add(record);
-    record.load('name', processException: false).then((_) async {
+  /// Every entry is asked for once: neither an error nor an entry missing
+  /// in the answer is read again by the next build, only by [_retry] or a
+  /// new menu (T11 R3).
+  void _ensureLoaded(TrytonScreen screen, Record record) {
+    if (_loadError != null ||
+        record.isLoaded('name') ||
+        _requested[record] == record.cancelCount) {
+      return;
+    }
+    _requested[record] = record.cancelCount;
+    record.load('name', processException: false).then((_) {
+      if (mounted) setState(() {});
+      return _loadIcons(record);
+    }, onError: (Object e) {
+      if (mounted && identical(screen, _screen)) {
+        setState(() => _loadError = e);
+      }
+    });
+  }
+
+  Future<void> _loadIcons(Record record) async {
+    try {
       final icons = <String>{
         for (final r in record.group)
           if (r.values['icon'] case final String icon when icon.isNotEmpty)
             icon
       };
+      if (!mounted) return;
       await preloadIconSvgs(ref.read(modelServiceProvider), icons);
-    }).catchError((Object _) {}).whenComplete(() {
-      _loading.remove(record);
       if (mounted) setState(() {});
+    } catch (_) {}
+  }
+
+  /// Reads the entries that failed again (a failed read leaves them with
+  /// null values and [Record.exception]).
+  void _retry(TrytonScreen screen) {
+    final childs = screen.currentView?.fieldChilds;
+    void reset(Iterable<Record> records) {
+      for (final record in records) {
+        if (record.exception) {
+          record.cancel();
+        } else if (childs != null && record.isLoaded(childs)) {
+          final children = record.fieldGetClient(childs);
+          if (children is RecordGroup) reset(children);
+        }
+      }
+    }
+
+    setState(() {
+      reset(screen.group);
+      _requested.clear();
+      _loadError = null;
     });
   }
 
@@ -270,25 +316,33 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
             skipLoadingOnReload: true,
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.error_outline, size: 32, color: Colors.red),
-                const SizedBox(height: 6),
-                Text('$e',
-                    style: const TextStyle(fontSize: 12),
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 8),
-                FilledButton.tonal(
-                  onPressed: () => ref.invalidate(menuScreenProvider),
-                  child: Text(l.retry),
+              child: SingleChildScrollView(
+                child: _MenuError(
+                  error: e,
+                  onRetry: () => ref.invalidate(menuScreenProvider),
                 ),
-              ]),
+              ),
             ),
             data: (screen) {
               if (screen == null) {
                 return Center(child: Text(l.noMenuEntriesFound));
               }
               _loadTreeState();
-              return _buildMenu(screen);
+              if (!identical(screen, _screen)) {
+                _screen = screen;
+                _requested.clear();
+                _loadError = null;
+              }
+              final rows = _buildMenu(screen);
+              final error = _loadError;
+              if (error == null) return rows;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _MenuError(error: error, onRetry: () => _retry(screen)),
+                  Expanded(child: rows),
+                ],
+              );
             },
           ),
         ),
@@ -316,7 +370,9 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
     final childs = screen.currentView?.fieldChilds;
     void add(Iterable<Record> records, int depth) {
       for (final record in records) {
-        _ensureLoaded(record);
+        _ensureLoaded(screen, record);
+        // no empty rows for entries that could not be read
+        if (record.exception) continue;
         rows.add(_row(screen, record, depth, childs));
         final children = childs != null && record.isLoaded(childs)
             ? record.fieldGetClient(childs)
@@ -484,6 +540,41 @@ class _MenuSidebarState extends ConsumerState<MenuSidebar> {
             ),
         ]),
       ),
+    );
+  }
+}
+
+/// The menu or some of its entries could not be loaded: the message and
+/// „Retry“ (nothing is read again by itself).
+class _MenuError extends StatelessWidget {
+  final Object error;
+  final VoidCallback onRetry;
+  const _MenuError({required this.error, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final error = this.error;
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.error_outline,
+            size: 32, color: Theme.of(context).colorScheme.error),
+        const SizedBox(height: 6),
+        Text(
+            // 401: the re-login was cancelled
+            error is RpcHttpException && error.statusCode == 401
+                ? l.sessionExpired
+                : localizeLoginError(loginErrorCode(error), l),
+            style: const TextStyle(fontSize: 12),
+            textAlign: TextAlign.center),
+        const SizedBox(height: 8),
+        FilledButton.tonal(
+          key: const ValueKey('menu-retry'),
+          onPressed: onRetry,
+          child: Text(l.retry),
+        ),
+      ]),
     );
   }
 }

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tryton_flutter_client/core/rpc/rpc_exceptions.dart';
 import 'package:tryton_flutter_client/features/auth/auth_provider.dart';
 import 'package:tryton_flutter_client/features/auth/user_preferences_provider.dart';
 import 'package:tryton_flutter_client/features/model/model_service.dart';
@@ -354,5 +355,108 @@ void main() {
     await pumpFrames(tester);
     expect(find.text('Parties'), findsOneWidget, reason: 'the new menu');
     expect(rpc.named('model.ir.ui.menu.read'), hasLength(2));
+  });
+
+  // ── Loading errors (T11 R3) ────────────────────────────────────────────
+
+  final retry = find.byKey(const ValueKey('menu-retry'));
+
+  testWidgets('rows cannot be loaded: one call, the message and „Retry“; '
+      'another call only on the click', (tester) async {
+    final rpc = server();
+    final read = rpc.handlers['model.ir.ui.menu.read']!;
+    Object? error = const RpcConnectException('refused');
+    rpc.handlers['model.ir.ui.menu.read'] =
+        (p) => error == null ? read(p) : throw error;
+    await pumpMenu(tester, rpc);
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(rpc.named('model.ir.ui.menu.read'), hasLength(1));
+    expect(find.text(en.serverUnreachable), findsOneWidget);
+
+    // still failing, now with 403: its own message
+    error = const RpcHttpException(403, 'Forbidden');
+    await tester.tap(retry);
+    await pumpFrames(tester);
+    expect(rpc.named('model.ir.ui.menu.read'), hasLength(2));
+    expect(find.text(en.serverForbidden), findsOneWidget);
+    expect(find.text(en.serverUnreachable), findsNothing);
+
+    error = null;
+    await tester.tap(retry);
+    await pumpFrames(tester);
+    expect(rpc.named('model.ir.ui.menu.read'), hasLength(3));
+    expect(retry, findsNothing);
+    expect(find.text('Parties'), findsOneWidget);
+  });
+
+  testWidgets('an entry missing in the answer is asked for once, not in '
+      'every frame', (tester) async {
+    final rpc = server();
+    final read = rpc.handlers['model.ir.ui.menu.read']!;
+    rpc.handlers['model.ir.ui.menu.read'] = (p) => [
+          for (final r in read(p) as List)
+            if (r['id'] != 1) r
+        ];
+    await pumpMenu(tester, rpc);
+    expect(rpc.named('model.ir.ui.menu.read'), hasLength(1));
+    expect(find.text('Sales'), findsNWidgets(2));
+  });
+
+  testWidgets('children cannot be loaded: the loaded entries stay, the '
+      'message above', (tester) async {
+    final rpc = server();
+    final read = rpc.handlers['model.ir.ui.menu.read']!;
+    var fail = true;
+    rpc.handlers['model.ir.ui.menu.read'] = (p) =>
+        fail && (p[0] as List).contains(21)
+            ? throw const RpcConnectionLostException('closed')
+            : read(p);
+    await pumpMenu(tester, rpc);
+    await tester.tap(find.byKey(const ValueKey('menu-2')));
+    await pumpFrames(tester);
+    expect(rpc.named('model.ir.ui.menu.read'), hasLength(2));
+    expect(retry, findsOneWidget);
+    expect(find.text('Parties'), findsOneWidget);
+    fail = false;
+    await tester.tap(retry);
+    await pumpFrames(tester);
+    expect(retry, findsNothing);
+    expect(find.text('Orders'), findsOneWidget);
+  });
+
+  testWidgets('the menu itself fails (search): the message instead of the '
+      'exception; „Reload menu“ and „Retry“ ask again', (tester) async {
+    final rpc = server();
+    final search = rpc.handlers['model.ir.ui.menu.search']!;
+    var fail = true;
+    rpc.handlers['model.ir.ui.menu.search'] = (p) =>
+        fail ? throw const RpcConnectException('refused') : search(p);
+    await pumpMenu(tester, rpc);
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(rpc.named('model.ir.ui.menu.search'), hasLength(1));
+    expect(find.text(en.serverUnreachable), findsOneWidget);
+    expect(find.textContaining('RpcConnectException'), findsNothing);
+    await tester.tap(find.byIcon(Icons.refresh));
+    await pumpFrames(tester);
+    expect(rpc.named('model.ir.ui.menu.search'), hasLength(2));
+    fail = false;
+    await tester.tap(retry);
+    await pumpFrames(tester);
+    expect(find.text('Parties'), findsOneWidget);
+  });
+
+  testWidgets('after an error „Reload menu“ loads the menu anew',
+      (tester) async {
+    final rpc = server();
+    final read = rpc.handlers['model.ir.ui.menu.read']!;
+    var fail = true;
+    rpc.handlers['model.ir.ui.menu.read'] =
+        (p) => fail ? throw const RpcConnectException('refused') : read(p);
+    await pumpMenu(tester, rpc);
+    fail = false;
+    await tester.tap(find.byIcon(Icons.refresh));
+    await pumpFrames(tester);
+    expect(retry, findsNothing);
+    expect(find.text('Parties'), findsOneWidget);
   });
 }

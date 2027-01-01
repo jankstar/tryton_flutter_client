@@ -29,7 +29,7 @@ Future<void> initTrytonConfig() async {
     // nothing is moved into memory: the old settings stay
     if (TrytonConfig.instance.storage is! MemoryConfigStorage) {
       await migratePreferences(prefs, TrytonConfig.instance,
-          storedLogin: () async => (await SecureSessionStore().read())?.login);
+          storedLogin: SecureSessionStore().formerLogin);
     }
   } catch (e) {
     debugPrint('config: set up failed (${e.runtimeType})');

@@ -16,9 +16,32 @@ import '../tabs/user_chip.dart';
 import '../../core/rpc/server_address.dart';
 import 'action_service.dart';
 
-/// A `tryton://` URL to open after the next login (the profile was
-/// switched for it, spec 12.7).
-final pendingTrytonUrlProvider = StateProvider<String?>((ref) => null);
+/// `tryton://` URLs waiting to be opened, in the order they arrived.
+class TrytonUrlQueue extends StateNotifier<List<String>> {
+  TrytonUrlQueue() : super(const []);
+
+  void add(String url) => state = [...state, url];
+
+  List<String> takeAll() {
+    final urls = state;
+    if (urls.isNotEmpty) state = const [];
+    return urls;
+  }
+}
+
+/// Links of the operating system just arrived (spec 12.7): opened by the
+/// AppShell, without a session moved to [urlsAfterLoginProvider] by the
+/// login screen.
+final incomingTrytonUrlsProvider =
+    StateNotifierProvider<TrytonUrlQueue, List<String>>(
+        (ref) => TrytonUrlQueue());
+
+/// URLs to open after the next login. Apart from the incoming ones: the
+/// shell still listens to those while the profile is switched for a URL
+/// and would ask for the same URL again (T11 R2).
+final urlsAfterLoginProvider =
+    StateNotifierProvider<TrytonUrlQueue, List<String>>(
+        (ref) => TrytonUrlQueue());
 
 /// The URL belongs to the session open now: same database, same host and
 /// (when the URL names one) port.
@@ -27,6 +50,15 @@ bool urlMatchesSession(TrytonUrl url, String baseUrl, String? database) {
   return url.database == database &&
       url.host == uri.host &&
       (url.port == null || url.port == uri.port);
+}
+
+/// [text] can be opened in the session open now (true also for a malformed
+/// URL, which is ignored); false: the profile has to be switched.
+bool opensInSession(WidgetRef ref, String text) {
+  final url = TrytonUrl.parse(text);
+  final session = ref.read(sessionProvider);
+  return url == null ||
+      urlMatchesSession(url, session.rpcClient.baseUrl, session.database);
 }
 
 /// The profile serving [url] (host, port when given, database).
@@ -48,8 +80,10 @@ ConnectionProfile? profileFor(TrytonUrl url, List<ConnectionProfile> profiles) {
 /// as a tab (with an id the form first), `wizard`, `report`, `url`.
 /// Malformed URLs and parameters are ignored silently. A URL of another
 /// database or server proposes the matching profile: logout, the profile
-/// preselected, the URL opened after the login. Returns whether the URL
-/// was a tryton URL.
+/// preselected, the URL opened once after the login; dropped when the user
+/// cancels or a tab stays open. (The Python client starts per URL and
+/// connects to its server, `client.py`; one app instance has to switch.)
+/// Returns whether the URL was a tryton URL.
 Future<bool> openTrytonUrl(BuildContext context, WidgetRef ref, String text,
     {ProfileStore? profileStore}) async {
   final url = TrytonUrl.parse(text);
@@ -67,9 +101,12 @@ Future<bool> openTrytonUrl(BuildContext context, WidgetRef ref, String text,
     if (!await showSur(context, l.urlOtherProfile(url.target, profile.name))) {
       return true;
     }
-    await store.setLast(profile.name);
-    ref.read(pendingTrytonUrlProvider.notifier).state = text.trim();
-    if (context.mounted) await signOut(context, ref);
+    if (!context.mounted) return true;
+    final afterLogin = ref.read(urlsAfterLoginProvider.notifier);
+    if (await signOut(context, ref)) {
+      afterLogin.add(text.trim());
+      await store.setLast(profile.name);
+    }
     return true;
   }
   try {

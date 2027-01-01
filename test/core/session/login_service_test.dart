@@ -454,7 +454,7 @@ void main() {
 
         // a restored session knows its service (renewal through it)
         final restored = TrytonSession(rpcClient: rpc, store: store);
-        expect(await restored.restore(), isTrue);
+        expect(await restored.restore(store.value!.key), isTrue);
         expect(restored.loginService, '/r/authentication/saml/keycloak/login');
       },
     );

@@ -188,12 +188,36 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// Resumes the session stored in secure storage (task A8). On success
-  /// the state becomes authenticated (login screen navigates to the app);
-  /// otherwise the login screen stays, pre-filled by the caller.
-  Future<bool> tryRestore([String? key]) async {
+  /// The latest [tryRestore] and the one running.
+  int _restoreRequest = 0;
+  Future<void>? _restoring;
+
+  /// Resumes the session of exactly [key] from secure storage (task A8);
+  /// null (an incomplete profile): none. On success the state becomes
+  /// authenticated (login screen navigates to the app); otherwise the
+  /// login screen stays, pre-filled by the caller.
+  ///
+  /// Only the latest call counts: a check still running for the profile
+  /// chosen before is stopped and never signs in (T11 R1).
+  Future<bool> tryRestore(String? key) async {
+    final request = ++_restoreRequest;
     state = state.copyWith(status: AuthStatus.loading, errorMessage: null);
-    final ok = await _session.restore(key);
+    while (_restoring != null) {
+      _rpc.activity.abandon();
+      await _restoring;
+      if (request != _restoreRequest) return false;
+    }
+    final running = _session.restore(key);
+    _restoring = running.then<void>((_) {}, onError: (Object _) {});
+    bool ok;
+    try {
+      ok = await running;
+    } catch (_) {
+      ok = false;
+    } finally {
+      _restoring = null;
+    }
+    if (request != _restoreRequest || !mounted) return false;
     state = state.copyWith(
         status: ok ? AuthStatus.authenticated : AuthStatus.unauthenticated);
     return ok;
