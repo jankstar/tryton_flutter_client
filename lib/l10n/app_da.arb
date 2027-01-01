@@ -640,5 +640,7 @@
   "configWriteFailed": "Filen kunne ikke skrives.",
   "trustCertificates": "Stol på certifikaterne i “{file}” ({count} nye)? Appen accepterer derefter enhver server, der identificerer sig med dem. Importér kun filer fra en kilde, du stoler på.",
   "certificatesImported": "Tilføjede certifikater: {count}",
-  "profilesImported": "Tilføjede profiler: {count}. De gemmes med OK."
+  "profilesImported": "Tilføjede profiler: {count}. De gemmes med OK.",
+  "displayError": "Denne del kunne ikke vises.",
+  "displayErrorNotice": "En del af siden kunne ikke vises. Åbn fanen igen, hvis noget mangler."
 }

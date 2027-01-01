@@ -1300,4 +1300,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String profilesImported(int count) {
     return 'Lisätyt profiilit: $count. Ne tallennetaan OK-painikkeella.';
   }
+
+  @override
+  String get displayError => 'Tätä osaa ei voitu näyttää.';
+
+  @override
+  String get displayErrorNotice =>
+      'Osaa sivusta ei voitu näyttää. Avaa välilehti uudelleen, jos jotain puuttuu.';
 }

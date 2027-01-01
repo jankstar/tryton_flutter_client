@@ -1302,4 +1302,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String profilesImported(int count) {
     return 'Perfiles añadidos: $count. Se guardan con Aceptar.';
   }
+
+  @override
+  String get displayError => 'No se ha podido mostrar esta parte.';
+
+  @override
+  String get displayErrorNotice =>
+      'No se ha podido mostrar una parte de la página. Vuelva a abrir la pestaña si falta algo.';
 }

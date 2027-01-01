@@ -640,5 +640,7 @@
   "configWriteFailed": "Le fichier n’a pas pu être écrit.",
   "trustCertificates": "Faire confiance aux certificats de « {file} » (nouveaux : {count}) ? L’application acceptera alors tout serveur qui s’identifie avec eux. N’importez que des fichiers provenant d’une source fiable.",
   "certificatesImported": "Certificats ajoutés : {count}",
-  "profilesImported": "Profils ajoutés : {count}. Ils sont enregistrés avec OK."
+  "profilesImported": "Profils ajoutés : {count}. Ils sont enregistrés avec OK.",
+  "displayError": "Cette partie n'a pas pu être affichée.",
+  "displayErrorNotice": "Une partie de la page n'a pas pu être affichée. Rouvrez l'onglet s'il manque quelque chose."
 }

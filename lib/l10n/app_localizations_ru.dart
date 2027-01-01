@@ -1302,4 +1302,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String profilesImported(int count) {
     return 'Добавлено профилей: $count. Они сохраняются кнопкой OK.';
   }
+
+  @override
+  String get displayError => 'Не удалось показать эту часть.';
+
+  @override
+  String get displayErrorNotice =>
+      'Не удалось показать часть страницы. Если чего-то не хватает, откройте вкладку заново.';
 }

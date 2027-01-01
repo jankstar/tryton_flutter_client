@@ -244,10 +244,16 @@ class _AppShellState extends ConsumerState<AppShell> {
         children: [
           if (top > 0) ColoredBox(color: band, child: SizedBox(height: top)),
           Expanded(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeTop: true,
-              child: SafeArea(top: false, child: child),
+            // the MediaQuery of the Scaffold's body: it has taken off the
+            // on-screen keyboard (viewInsets). With the context of the
+            // shell the keyboard came back and every Scaffold inside (tab,
+            // form) took it off again: a white form.
+            child: Builder(
+              builder: (context) => MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: SafeArea(top: false, child: child),
+              ),
             ),
           ),
         ],

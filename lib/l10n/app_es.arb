@@ -640,5 +640,7 @@
   "configWriteFailed": "No se pudo escribir el archivo.",
   "trustCertificates": "¿Confiar en los certificados de «{file}» ({count} nuevos)? La aplicación aceptará entonces cualquier servidor que se identifique con ellos. Importe solo archivos de una fuente de confianza.",
   "certificatesImported": "Certificados añadidos: {count}",
-  "profilesImported": "Perfiles añadidos: {count}. Se guardan con Aceptar."
+  "profilesImported": "Perfiles añadidos: {count}. Se guardan con Aceptar.",
+  "displayError": "No se ha podido mostrar esta parte.",
+  "displayErrorNotice": "No se ha podido mostrar una parte de la página. Vuelva a abrir la pestaña si falta algo."
 }

@@ -1347,5 +1347,13 @@
         "type": "int"
       }
     }
+  },
+  "displayError": "This part could not be displayed.",
+  "@displayError": {
+    "description": "In place of a widget that failed to build (release builds)"
+  },
+  "displayErrorNotice": "Part of the page could not be displayed. Open the tab again if something is missing.",
+  "@displayErrorNotice": {
+    "description": "Notice, once: an error while building or laying out the page"
   }
 }

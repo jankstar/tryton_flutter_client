@@ -6,9 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/config/config_init.dart';
+import 'features/notifications/notifications.dart' show rootMessengerKey;
+import 'shared/errors/display_errors.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installDisplayErrors(rootMessengerKey);
   registerAppLicenses();
   await initTrytonConfig();
   runApp(const ProviderScope(child: TrytonFlutterClientApp()));

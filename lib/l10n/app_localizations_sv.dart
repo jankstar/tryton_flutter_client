@@ -1298,4 +1298,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String profilesImported(int count) {
     return 'Tillagda profiler: $count. De sparas med OK.';
   }
+
+  @override
+  String get displayError => 'Den här delen kunde inte visas.';
+
+  @override
+  String get displayErrorNotice =>
+      'En del av sidan kunde inte visas. Öppna fliken igen om något saknas.';
 }

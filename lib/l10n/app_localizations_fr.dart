@@ -1304,4 +1304,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String profilesImported(int count) {
     return 'Profils ajoutés : $count. Ils sont enregistrés avec OK.';
   }
+
+  @override
+  String get displayError => 'Cette partie n\'a pas pu être affichée.';
+
+  @override
+  String get displayErrorNotice =>
+      'Une partie de la page n\'a pas pu être affichée. Rouvrez l\'onglet s\'il manque quelque chose.';
 }

@@ -1300,4 +1300,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String profilesImported(int count) {
     return 'Perfis adicionados: $count. São guardados com OK.';
   }
+
+  @override
+  String get displayError => 'Não foi possível mostrar esta parte.';
+
+  @override
+  String get displayErrorNotice =>
+      'Não foi possível mostrar uma parte da página. Abra a aba novamente se faltar algo.';
 }

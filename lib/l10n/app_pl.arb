@@ -640,5 +640,7 @@
   "configWriteFailed": "Nie można zapisać pliku.",
   "trustCertificates": "Zaufać certyfikatom z pliku „{file}” (nowe: {count})? Aplikacja będzie akceptować każdy serwer, który się nimi przedstawi. Importuj tylko pliki z zaufanego źródła.",
   "certificatesImported": "Dodane certyfikaty: {count}",
-  "profilesImported": "Dodane profile: {count}. Zostaną zapisane po wybraniu OK."
+  "profilesImported": "Dodane profile: {count}. Zostaną zapisane po wybraniu OK.",
+  "displayError": "Nie można wyświetlić tej części.",
+  "displayErrorNotice": "Nie można wyświetlić części strony. Jeśli czegoś brakuje, otwórz kartę ponownie."
 }

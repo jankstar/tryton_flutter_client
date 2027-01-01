@@ -640,5 +640,7 @@
   "configWriteFailed": "Het bestand kon niet worden geschreven.",
   "trustCertificates": "De certificaten in ‘{file}’ vertrouwen ({count} nieuw)? De app accepteert dan elke server die zich daarmee identificeert. Importeer alleen bestanden van een betrouwbare bron.",
   "certificatesImported": "Toegevoegde certificaten: {count}",
-  "profilesImported": "Toegevoegde profielen: {count}. Ze worden met OK opgeslagen."
+  "profilesImported": "Toegevoegde profielen: {count}. Ze worden met OK opgeslagen.",
+  "displayError": "Dit deel kon niet worden weergegeven.",
+  "displayErrorNotice": "Een deel van de pagina kon niet worden weergegeven. Open het tabblad opnieuw als er iets ontbreekt."
 }

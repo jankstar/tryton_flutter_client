@@ -2435,6 +2435,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profiles added: {count}. They are saved with OK.'**
   String profilesImported(int count);
+
+  /// In place of a widget that failed to build (release builds)
+  ///
+  /// In en, this message translates to:
+  /// **'This part could not be displayed.'**
+  String get displayError;
+
+  /// Notice, once: an error while building or laying out the page
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the page could not be displayed. Open the tab again if something is missing.'**
+  String get displayErrorNotice;
 }
 
 class _AppLocalizationsDelegate

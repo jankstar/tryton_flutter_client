@@ -1301,4 +1301,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String profilesImported(int count) {
     return 'Toegevoegde profielen: $count. Ze worden met OK opgeslagen.';
   }
+
+  @override
+  String get displayError => 'Dit deel kon niet worden weergegeven.';
+
+  @override
+  String get displayErrorNotice =>
+      'Een deel van de pagina kon niet worden weergegeven. Open het tabblad opnieuw als er iets ontbreekt.';
 }

@@ -640,5 +640,7 @@
   "configWriteFailed": "Tiedostoa ei voitu kirjoittaa.",
   "trustCertificates": "Luotetaanko tiedoston ”{file}” varmenteisiin (uusia: {count})? Sovellus hyväksyy sen jälkeen kaikki palvelimet, jotka tunnistautuvat niillä. Tuo tiedostoja vain luotettavasta lähteestä.",
   "certificatesImported": "Lisätyt varmenteet: {count}",
-  "profilesImported": "Lisätyt profiilit: {count}. Ne tallennetaan OK-painikkeella."
+  "profilesImported": "Lisätyt profiilit: {count}. Ne tallennetaan OK-painikkeella.",
+  "displayError": "Tätä osaa ei voitu näyttää.",
+  "displayErrorNotice": "Osaa sivusta ei voitu näyttää. Avaa välilehti uudelleen, jos jotain puuttuu."
 }

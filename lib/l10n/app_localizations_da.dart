@@ -1297,4 +1297,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String profilesImported(int count) {
     return 'Tilføjede profiler: $count. De gemmes med OK.';
   }
+
+  @override
+  String get displayError => 'Denne del kunne ikke vises.';
+
+  @override
+  String get displayErrorNotice =>
+      'En del af siden kunne ikke vises. Åbn fanen igen, hvis noget mangler.';
 }

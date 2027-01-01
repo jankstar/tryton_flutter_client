@@ -640,5 +640,7 @@
   "configWriteFailed": "Die Datei konnte nicht geschrieben werden.",
   "trustCertificates": "Den Zertifikaten in „{file}“ vertrauen ({count} neu)? Die App akzeptiert dann jeden Server, der sich damit ausweist. Importieren Sie nur Dateien aus einer vertrauenswürdigen Quelle.",
   "certificatesImported": "Hinzugefügte Zertifikate: {count}",
-  "profilesImported": "Hinzugefügte Profile: {count}. Sie werden mit OK gespeichert."
+  "profilesImported": "Hinzugefügte Profile: {count}. Sie werden mit OK gespeichert.",
+  "displayError": "Dieser Teil konnte nicht angezeigt werden.",
+  "displayErrorNotice": "Ein Teil der Seite konnte nicht angezeigt werden. Öffnen Sie den Tab erneut, falls etwas fehlt."
 }

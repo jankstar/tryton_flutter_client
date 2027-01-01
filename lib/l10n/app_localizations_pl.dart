@@ -1301,4 +1301,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String profilesImported(int count) {
     return 'Dodane profile: $count. Zostaną zapisane po wybraniu OK.';
   }
+
+  @override
+  String get displayError => 'Nie można wyświetlić tej części.';
+
+  @override
+  String get displayErrorNotice =>
+      'Nie można wyświetlić części strony. Jeśli czegoś brakuje, otwórz kartę ponownie.';
 }

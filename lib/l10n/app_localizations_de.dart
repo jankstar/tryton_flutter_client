@@ -1305,4 +1305,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String profilesImported(int count) {
     return 'Hinzugefügte Profile: $count. Sie werden mit OK gespeichert.';
   }
+
+  @override
+  String get displayError => 'Dieser Teil konnte nicht angezeigt werden.';
+
+  @override
+  String get displayErrorNotice =>
+      'Ein Teil der Seite konnte nicht angezeigt werden. Öffnen Sie den Tab erneut, falls etwas fehlt.';
 }
