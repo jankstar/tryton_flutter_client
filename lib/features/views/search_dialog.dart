@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +9,7 @@ import '../../core/l10n/locale_provider.dart';
 import '../../core/model/model.dart' hide TextField;
 import '../../core/rpc/error_processing.dart';
 import '../../core/screen/screen.dart';
+import '../../core/theme/tryton_sizes.dart';
 import '../model/field_support.dart';
 import '../model/model_service.dart';
 import 'form_dialog.dart';
@@ -268,10 +271,11 @@ class _SearchDialogState extends ConsumerState<SearchDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final view = _screen.currentView;
-    final content = Column(
+    Widget content(bool low) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
+        // (always a child: the ones below keep their state)
+        if (low) const SizedBox.shrink() else Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
           child: Text(l.searchTitle(widget.title),
               style: Theme.of(context).textTheme.titleMedium),
@@ -291,7 +295,9 @@ class _SearchDialogState extends ConsumerState<SearchDialog> {
         Expanded(
           child: view == null || _screen.group.isEmpty
               ? Center(child: Text(l.noRecordsFound))
-              : TreeView(
+              : _atLeast(
+                  TrytonSizes.of(context).headerHeight + 32,
+                  TreeView(
                   screen: _screen,
                   view: view,
                   controller: _table,
@@ -302,9 +308,10 @@ class _SearchDialogState extends ConsumerState<SearchDialog> {
                   onActivate: _activate,
                   onSelectionChanged: () => setState(() {}),
                   onEndReached: _searchMore,
+                  ),
                 ),
         ),
-        Container(
+        if (!low) Container(
           alignment: Alignment.centerRight,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(_screen.statusText,
@@ -313,7 +320,9 @@ class _SearchDialogState extends ConsumerState<SearchDialog> {
                   fontSize: 11, color: Theme.of(context).colorScheme.outline)),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          padding: low
+              ? const EdgeInsets.symmetric(horizontal: 16)
+              : const EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: Wrap(
             alignment: WrapAlignment.end,
             spacing: 8,
@@ -346,13 +355,24 @@ class _SearchDialogState extends ConsumerState<SearchDialog> {
     );
   }
 
+  /// [child] with at least [height]: in less room (small phone, on-screen
+  /// keyboard) its lower part is cut off instead of overflowing.
+  static Widget _atLeast(double height, Widget child) => ClipRect(
+        child: LayoutBuilder(builder: (_, box) {
+          final h = math.max(height, box.maxHeight);
+          return OverflowBox(
+              alignment: Alignment.topCenter,
+              minHeight: h,
+              maxHeight: h,
+              child: child);
+        }),
+      );
+
   /// Like the form dialog: at least 90 % of the window's width, 90 % of
-  /// its height (the list fills it); narrow windows (< 600 px) full
-  /// screen.
-  static Widget _frame(Size size, Widget child) {
-    if (size.width < formDialogFullscreenWidth) {
-      return Dialog.fullscreen(child: SafeArea(child: child));
-    }
+  /// its height (the list fills it); small windows ([dialogIsFullscreen])
+  /// full screen.
+  static Widget _frame(Size size, Widget Function(bool low) content) {
+    if (dialogIsFullscreen(size)) return fullscreenDialog(content);
     return Dialog(
       insetPadding: EdgeInsets.symmetric(
           horizontal: size.width * 0.05, vertical: size.height * 0.05),
@@ -360,7 +380,7 @@ class _SearchDialogState extends ConsumerState<SearchDialog> {
         key: const ValueKey('search-dialog-frame'),
         width: size.width * 0.9,
         height: size.height * 0.9,
-        child: child,
+        child: content(false),
       ),
     );
   }

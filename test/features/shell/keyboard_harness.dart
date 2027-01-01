@@ -118,6 +118,11 @@ FakeFormRpc keyboardServer() {
     'model.test.line.search': (_) => [11, 12],
     'model.test.line.search_count': (_) => 2,
     'model.ir.model.search_read': (_) => <dynamic>[],
+    // all rights: without an answer the forms are read only
+    'model.ir.model.access.get_access': (p) => {
+          for (final model in p[0] as List)
+            '$model': {'read': 1, 'write': 1, 'create': 1, 'delete': 1}
+        },
     'model.ir.model.get_notification': (_) => <String, dynamic>{},
   });
 }

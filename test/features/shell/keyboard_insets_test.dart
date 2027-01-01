@@ -164,4 +164,98 @@ void main() {
           margins: 0);
     });
   }
+
+  group('phone in landscape: dialogs are full screen', () {
+    const phone = Size(852, 393);
+
+    /// The form in a tab of the phone, the notch at the sides.
+    Future<void> pumpPhone(WidgetTester tester) async {
+      await pump(tester, phone);
+      tester.view.padding =
+          const FakeViewPadding(left: 59, right: 59, bottom: 21);
+      tester.view.viewPadding =
+          const FakeViewPadding(left: 59, right: 59, bottom: 21);
+      await pumpFrames(tester);
+    }
+
+    Future<void> show(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder);
+      await pumpFrames(tester);
+    }
+
+    /// The dialog [button] belongs to takes the window; with the keyboard
+    /// the focused [field] and [button] stay above it.
+    Future<void> expectFullscreen(
+        WidgetTester tester, Finder field, Finder button) async {
+      final dialog = find.byType(Dialog);
+      expect(tester.takeException(), isNull);
+      expect(find.ancestor(of: button, matching: dialog), findsOneWidget);
+      await tester.tap(field);
+      for (final height in [210.0, 240.0, 280.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: height);
+        tester.view.padding = const FakeViewPadding(left: 59, right: 59);
+        await pumpFrames(tester);
+        expect(tester.takeException(), isNull, reason: 'keyboard $height');
+        final bottom = phone.height - height;
+        expect(tester.getRect(button).bottom, lessThanOrEqualTo(bottom));
+        final focused = tester.getRect(find.descendant(
+            of: field, matching: find.byType(EditableText), matchRoot: true));
+        expect(focused.top, greaterThanOrEqualTo(0));
+        expect(focused.top, lessThan(tester.getRect(button).top));
+      }
+    }
+
+    Finder inDialog(Finder finder) =>
+        find.descendant(of: find.byType(Dialog), matching: finder);
+
+    testWidgets('search', (tester) async {
+      await pumpPhone(tester);
+      await show(tester, textFieldOf('Party'));
+      await tester.tap(textFieldOf('Party'));
+      await pumpFrames(tester);
+      await tester.enterText(textFieldOf('Party'), 'L');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await pumpFrames(tester);
+      await expectFullscreen(tester, inDialog(find.byType(TextField)).first,
+          inDialog(find.byType(FilledButton)).last);
+    });
+
+    testWidgets('form popup', (tester) async {
+      await pumpPhone(tester);
+      await show(tester, find.text('L11'));
+      await tap(tester, find.text('L11'));
+      await expectFullscreen(tester, inDialog(find.byType(TextField)).first,
+          inDialog(find.byType(FilledButton)).last);
+    });
+
+    testWidgets('enlarged list', (tester) async {
+      await pumpPhone(tester);
+      await show(tester, key('x2m-more').evaluate().isEmpty
+          ? key('x2m-enlarge')
+          : key('x2m-more'));
+      if (key('x2m-enlarge').hitTestable().evaluate().isNotEmpty) {
+        await tap(tester, key('x2m-enlarge'));
+      } else {
+        await tap(tester, key('x2m-more'));
+        await tap(tester, key('x2m-more-enlarge'));
+      }
+      for (final button in ['x2m-next', 'x2m-switch']) {
+        await tap(tester, inDialog(key(button)));
+      }
+      final field = inDialog(find.byType(TextField)).last;
+      await tester.tap(field);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 210);
+      await pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+      expect(tester.getRect(field).top, inInclusiveRange(0, 393 - 210));
+    });
+
+    testWidgets('enlarged text', (tester) async {
+      await pumpPhone(tester);
+      await show(tester, key('text-enlarge').first);
+      await tap(tester, key('text-enlarge').first);
+      await expectFullscreen(
+          tester, inDialog(find.byType(TextField)), key('text-enlarged-ok'));
+    });
+  });
 }

@@ -5,7 +5,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 
 import '../../core/l10n/locale_provider.dart';
 import '../../core/theme/tryton_sizes.dart';
-import 'form_dialog.dart' show formDialogFullscreenWidth;
+import 'form_dialog.dart' show dialogIsFullscreen, fullscreenDialog;
 import 'record_richtext.dart' show richTextToolbar;
 import 'richtext_html.dart';
 import 'text_overflow.dart';
@@ -198,23 +198,26 @@ class _EnlargedFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final size = MediaQuery.sizeOf(context);
-    final content = CallbackShortcuts(
+    Widget content(bool low) => CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () =>
             Navigator.of(context).pop(),
       },
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+        padding: low
+            ? const EdgeInsets.symmetric(horizontal: 20)
+            : const EdgeInsets.fromLTRB(20, 16, 20, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title,
+            // (always a child: the text below keeps its state)
+            if (low) const SizedBox.shrink() else Text(title,
                 style: Theme.of(context).textTheme.titleMedium,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis),
-            const SizedBox(height: 12),
+            SizedBox(height: low ? 4 : 12),
             Expanded(child: child),
-            const SizedBox(height: 12),
+            SizedBox(height: low ? 0 : 12),
             Wrap(
               alignment: WrapAlignment.end,
               spacing: 8,
@@ -245,16 +248,14 @@ class _EnlargedFrame extends StatelessWidget {
         ),
       ),
     );
-    if (size.width < formDialogFullscreenWidth) {
-      return Dialog.fullscreen(child: SafeArea(child: content));
-    }
+    if (dialogIsFullscreen(size)) return fullscreenDialog(content);
     return Dialog(
       insetPadding: EdgeInsets.zero,
       child: SizedBox(
         key: const ValueKey('text-enlarged-frame'),
         width: size.width * 0.8,
         height: size.height * 0.8,
-        child: content,
+        child: content(false),
       ),
     );
   }

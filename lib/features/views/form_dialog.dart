@@ -82,8 +82,33 @@ String breadcrumbTitle(List<String> breadcrumb, String? title) {
   return parts.length > 3 ? '… › $shown' : shown;
 }
 
-/// Below this window width the form popup is full screen.
+/// Below this window width the dialogs (form popup, search, enlarged
+/// list or text) are full screen.
 const double formDialogFullscreenWidth = 600;
+
+/// Below this window height (a phone in landscape) they are full screen
+/// too: margins would leave too little above the on-screen keyboard.
+const double formDialogFullscreenHeight = 480;
+
+/// The dialogs take the whole window of [size].
+bool dialogIsFullscreen(Size size) =>
+    size.width < formDialogFullscreenWidth ||
+    size.height < formDialogFullscreenHeight;
+
+/// Below this height of its content a full-screen dialog leaves out what
+/// is not needed for typing (title, tool bar, status): a phone in
+/// landscape with the on-screen keyboard.
+const double dialogLowHeight = 240;
+
+/// Full-screen dialog; [builder] gets whether it is low now
+/// ([dialogLowHeight]).
+Widget fullscreenDialog(Widget Function(bool low) builder) =>
+    Dialog.fullscreen(
+      child: SafeArea(
+        child: LayoutBuilder(
+            builder: (_, box) => builder(box.maxHeight < dialogLowHeight)),
+      ),
+    );
 
 /// Share of the window (width and height) of an enlarged x2many widget
 /// ([enlargedDialog]).
@@ -92,18 +117,13 @@ const double enlargedDialogFactor = 0.95;
 /// Least distance of [enlargedDialog] to every side of the safe area.
 const double enlargedDialogMargin = 16;
 
-/// Below this window height (a phone in landscape) [enlargedDialog] is
-/// full screen too, not only below [formDialogFullscreenWidth].
-const double enlargedDialogFullscreenHeight = 480;
-
 /// Frame of an enlarged widget: [enlargedDialogFactor] of the window with
 /// at least [enlargedDialogMargin] around it, very small windows full
 /// screen. To be shown with `showDialog`, whose SafeArea keeps it off the
 /// notch and the home indicator (the margin counts from there).
 Widget enlargedDialog(BuildContext context, {required Widget child}) {
   final size = MediaQuery.sizeOf(context);
-  if (size.width < formDialogFullscreenWidth ||
-      size.height < enlargedDialogFullscreenHeight) {
+  if (dialogIsFullscreen(size)) {
     return Dialog.fullscreen(child: child);
   }
   return Dialog(
@@ -427,18 +447,24 @@ class _FormDialogState extends ConsumerState<FormDialog> {
         },
         child: _frame(
           size,
-          Column(
+          (low) => Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
+                // (always a child: the ones below keep their state)
+                if (low) const SizedBox.shrink() else Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
                   child: Text(title,
                       style: Theme.of(context).textTheme.titleMedium,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),
                 ),
-                if (widget.x2many) _buildToolbar(),
+                if (low)
+                  const SizedBox.shrink()
+                else if (widget.x2many)
+                  _buildToolbar()
+                else
+                  const SizedBox.shrink(),
                 if (_message != null)
                   Container(
                     key: const ValueKey('form-dialog-invalid'),
@@ -486,11 +512,9 @@ class _FormDialogState extends ConsumerState<FormDialog> {
   }
 
   /// At least 90 % of the window's width, as high as the content up to
-  /// 90 % of its height; narrow windows (< 600 px) full screen.
-  static Widget _frame(Size size, Widget child) {
-    if (size.width < formDialogFullscreenWidth) {
-      return Dialog.fullscreen(child: SafeArea(child: child));
-    }
+  /// 90 % of its height; small windows ([dialogIsFullscreen]) full screen.
+  static Widget _frame(Size size, Widget Function(bool low) content) {
+    if (dialogIsFullscreen(size)) return fullscreenDialog(content);
     return Dialog(
       insetPadding: EdgeInsets.symmetric(
           horizontal: size.width * 0.05, vertical: size.height * 0.05),
@@ -499,7 +523,7 @@ class _FormDialogState extends ConsumerState<FormDialog> {
         width: size.width * 0.9,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: size.height * 0.9),
-          child: child,
+          child: content(false),
         ),
       ),
     );
